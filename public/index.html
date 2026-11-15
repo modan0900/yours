@@ -86,7 +86,7 @@
 
   <!-- 右側メインエリア -->
   <main class="flex-1 h-full flex flex-col bg-gray-50 relative overflow-hidden w-full">
-    <header class="border-b border-gray-200 bg-white px-4 md:px-8 py-3 md:py-4 flex-shrink-0 z-10 shadow-sm">
+    <header class="border-b border-gray-200 bg-white px-4 md:px-8 py-3.5 md:py-4 flex-shrink-0 z-10 shadow-sm">
       <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
         
         <!-- 上段（広い画面では左側）：日付表示 ＋ 狭い画面用メインボタン -->
@@ -101,16 +101,16 @@
             </div>
           </div>
 
-          <!-- 狭い画面（xl未満）用：AIスケジュール構築ボタン -->
-          <button onclick="generateSchedule(false)" class="xl:hidden h-9 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 rounded-lg font-bold shadow-sm shadow-indigo-200 transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap flex-shrink-0">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <!-- 狭い画面（xl未満）用：大きめのAIスケジュール構築ボタン -->
+          <button onclick="generateSchedule(false)" class="xl:hidden h-11 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-4 sm:px-5 rounded-xl font-extrabold shadow-md shadow-indigo-200/80 transition-all inline-flex items-center justify-center gap-2 text-xs sm:text-sm whitespace-nowrap flex-shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles text-sm sm:text-base"></i>
             <span class="hidden sm:inline">AIスケジュール構築</span>
             <span class="sm:hidden">AI構築</span>
           </button>
         </div>
 
-        <!-- 下段（広い画面では右側）：コンディション・振り返り・リスケジュール・メインボタン -->
-        <div class="flex flex-wrap items-center justify-between sm:justify-start xl:justify-end gap-2">
+        <!-- 下段（広い画面では右側）：コンディション・振り返り・リスケジュール・大きめメインボタン -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-start xl:justify-end gap-2.5">
           <!-- コンディション選択 -->
           <div class="inline-flex items-center h-9 bg-gray-100 p-1 rounded-lg border border-gray-200 flex-shrink-0" title="今日のコンディションを選択">
             <button type="button" onclick="setCondition('great')" id="cond-great" class="cond-btn h-7 px-2.5 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800 whitespace-nowrap">
@@ -125,7 +125,7 @@
           </div>
 
           <!-- 右側アクションボタン群 -->
-          <div class="inline-flex items-center gap-2 flex-shrink-0">
+          <div class="inline-flex items-center gap-2.5 flex-shrink-0">
             <!-- 過去3週間の振り返りボタン（3日目から有効化） -->
             <button id="reviewBtn" onclick="openReviewModal()" disabled class="h-9 bg-gray-100 text-gray-400 border border-gray-200 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-not-allowed" title="3日分の記録が溜まると解放されます">
               <i id="reviewBtnIcon" class="fa-solid fa-lock"></i>
@@ -139,9 +139,9 @@
               <span id="delayedCountBadge" class="hidden bg-white text-amber-700 text-[10px] px-1.5 py-0.5 rounded-full font-black leading-none">0</span>
             </button>
 
-            <!-- 広い画面（xl以上）用：AIスケジュール構築ボタン -->
-            <button onclick="generateSchedule(false)" class="hidden xl:inline-flex h-9 bg-indigo-600 hover:bg-indigo-700 text-white px-4 rounded-lg font-bold shadow-sm shadow-indigo-200 transition-all items-center justify-center gap-2 text-xs whitespace-nowrap">
-              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <!-- 広い画面（xl以上）用：大きめのAIスケジュール構築ボタン -->
+            <button onclick="generateSchedule(false)" class="hidden xl:inline-flex h-11 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-6 rounded-xl font-extrabold shadow-md shadow-indigo-200/80 transition-all items-center justify-center gap-2 text-sm whitespace-nowrap">
+              <i class="fa-solid fa-wand-magic-sparkles text-base"></i>
               <span>AIスケジュール構築</span>
             </button>
           </div>
@@ -379,7 +379,8 @@
       await setDoc(doc(db, "users", window.currentUser.uid), {
         routines: state.routines,
         todos: state.todos,
-        schedule: state.schedule
+        schedule: state.schedule,
+        history: state.history || {}
       });
     } catch(e) {
       console.error("Firestore Save Error:", e);
@@ -394,10 +395,12 @@
         appState.routines = data.routines || [];
         appState.todos = data.todos || [];
         appState.schedule = data.schedule || {};
+        appState.history = data.history || {};
         
         localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
         localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
         localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
+        localStorage.setItem('ai_arch_history', JSON.stringify(appState.history));
         
         if(typeof updateUI === 'function') updateUI();
       }
@@ -411,7 +414,8 @@
   let appState = {
     routines: [],
     todos: [],
-    schedule: {}, 
+    schedule: {},
+    history: {}, // 学習用実績アーカイブ（タイムラインから消えても保持される）
     currentCalendarDate: new Date(),
     selectedDate: new Date(),
     condition: 'normal'
@@ -473,9 +477,13 @@
     appState.routines = JSON.parse(localStorage.getItem('ai_arch_routines')) || [];
     appState.todos = JSON.parse(localStorage.getItem('ai_arch_todos')) || [];
     appState.schedule = JSON.parse(localStorage.getItem('ai_arch_schedule')) || {};
+    appState.history = JSON.parse(localStorage.getItem('ai_arch_history')) || {};
     const savedCond = localStorage.getItem('ai_arch_condition') || 'normal';
     setCondition(savedCond);
     
+    // 既存のスケジュール実績を学習データに同期
+    archiveTasksToHistory();
+
     document.getElementById('todoDeadline').valueAsDate = new Date();
     
     const labelsContainer = document.getElementById('timeLabels');
@@ -501,10 +509,89 @@
     }
   }
 
+  // --- 学習用履歴アーカイブに実績を保存（タイムラインから消えても残す） ---
+  function archiveTasksToHistory() {
+    if (!appState.history || typeof appState.history !== 'object') {
+      appState.history = {};
+    }
+    for (const [dateStr, tasks] of Object.entries(appState.schedule)) {
+      if (!Array.isArray(tasks)) continue;
+      tasks.forEach(t => {
+        if (t.status === 'success' || t.status === 'overtime' || t.status === 'failed') {
+          if (!appState.history[dateStr]) appState.history[dateStr] = [];
+          const existingIdx = appState.history[dateStr].findIndex(h => h.id === t.id);
+          const record = {
+            id: t.id,
+            todoId: t.todoId || null,
+            title: t.title,
+            startTime: t.startTime,
+            endTime: t.endTime,
+            status: t.status
+          };
+          if (existingIdx !== -1) {
+            appState.history[dateStr][existingIdx] = record;
+          } else {
+            appState.history[dateStr].push(record);
+          }
+        }
+      });
+    }
+  }
+
+  // --- 過去3週間の統合実績データを取得（history + 現在のscheduleをマージ） ---
+  function getMergedPerformanceData(includeToday = true) {
+    const now = new Date();
+    const threeWeeksAgo = new Date(now);
+    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
+    const startStr = toDateString(threeWeeksAgo);
+    const endStr = toDateString(now);
+
+    const merged = {};
+
+    const addRecords = (sourceObj) => {
+      for (const [dStr, tasks] of Object.entries(sourceObj || {})) {
+        if (dStr < startStr) continue;
+        if (includeToday ? dStr > endStr : dStr >= endStr) continue;
+        if (!Array.isArray(tasks) || tasks.length === 0) continue;
+
+        if (!merged[dStr]) merged[dStr] = [];
+        tasks.forEach(t => {
+          const exists = merged[dStr].some(m =>
+            (t.id && m.id === t.id) ||
+            (m.title === t.title && m.startTime === t.startTime && m.endTime === t.endTime)
+          );
+          if (!exists) {
+            merged[dStr].push({
+              id: t.id,
+              title: t.title,
+              startTime: t.startTime,
+              endTime: t.endTime,
+              status: t.status || null
+            });
+          } else {
+            const idx = merged[dStr].findIndex(m =>
+              (t.id && m.id === t.id) ||
+              (m.title === t.title && m.startTime === t.startTime && m.endTime === t.endTime)
+            );
+            if (idx !== -1 && t.status) {
+              merged[dStr][idx].status = t.status;
+            }
+          }
+        });
+      }
+    };
+
+    addRecords(appState.history);
+    addRecords(appState.schedule);
+    return merged;
+  }
+
   function saveData() {
+    archiveTasksToHistory();
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
     localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
+    localStorage.setItem('ai_arch_history', JSON.stringify(appState.history));
     cachedReviewHtml = null;
     
     if(window.saveToFirestore && window.currentUser) {
@@ -522,6 +609,38 @@
   }
 
   function generateId() { return Math.random().toString(36).substr(2, 9); }
+
+  // --- 親タスク（todo）が全ブロック完了したか判定し、完了していれば一覧から非表示にする ---
+  function checkAndCompleteParentTodos() {
+    const allScheduledBlocks = [];
+    for (const tasks of Object.values(appState.schedule)) {
+      if (Array.isArray(tasks)) {
+        tasks.forEach(t => allScheduledBlocks.push(t));
+      }
+    }
+
+    const newlyCompletedTitles = [];
+
+    appState.todos.forEach(todo => {
+      if (todo.completed) return;
+
+      // todoId で紐づくブロックを優先抽出。なければタイトルのベース文字列で照合
+      let relatedBlocks = allScheduledBlocks.filter(b => b.todoId && b.todoId === todo.id);
+      if (relatedBlocks.length === 0) {
+        const baseKeyword = todo.title.split(/[\s 0-9０-９]/)[0].trim();
+        if (baseKeyword.length >= 2) {
+          relatedBlocks = allScheduledBlocks.filter(b => !b.todoId && b.title.includes(baseKeyword));
+        }
+      }
+
+      if (relatedBlocks.length > 0 && relatedBlocks.every(b => b.status === 'success')) {
+        todo.completed = true;
+        newlyCompletedTitles.push(todo.title);
+      }
+    });
+
+    return newlyCompletedTitles;
+  }
 
   // --- リスケジュールボタンの件数バッジ・強調更新 ---
   function updateRescheduleButtonState() {
@@ -552,19 +671,8 @@
 
   // --- 過去3週間の記録日数カウントと振り返りボタン状態更新 ---
   function getRecordedDaysCount() {
-    const now = new Date();
-    const threeWeeksAgo = new Date(now);
-    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
-    const startStr = toDateString(threeWeeksAgo);
-    const todayStr = toDateString(now);
-
-    let count = 0;
-    for (const [dateStr, tasks] of Object.entries(appState.schedule)) {
-      if (dateStr >= startStr && dateStr <= todayStr && Array.isArray(tasks) && tasks.length > 0) {
-        count++;
-      }
-    }
-    return count;
+    const merged = getMergedPerformanceData(true);
+    return Object.keys(merged).length;
   }
 
   function updateReviewButtonState() {
@@ -610,31 +718,24 @@
     const contentEl = document.getElementById('reviewContent');
     const summaryEl = document.getElementById('reviewStatsSummary');
 
-    const now = new Date();
-    const threeWeeksAgo = new Date(now);
-    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
-    const startStr = toDateString(threeWeeksAgo);
-    const todayStr = toDateString(now);
-
+    const mergedData = getMergedPerformanceData(true);
     const historyData = {};
     let successCount = 0;
     let overtimeCount = 0;
     let failedCount = 0;
 
-    for (const [dateStr, tasks] of Object.entries(appState.schedule)) {
-      if (dateStr >= startStr && dateStr <= todayStr && Array.isArray(tasks) && tasks.length > 0) {
-        historyData[dateStr] = tasks.map(t => {
-          if (t.status === 'success') successCount++;
-          else if (t.status === 'overtime') overtimeCount++;
-          else if (t.status === 'failed') failedCount++;
-          return {
-            title: t.title,
-            startTime: t.startTime,
-            endTime: t.endTime,
-            status: t.status || 'unmarked'
-          };
-        });
-      }
+    for (const [dateStr, tasks] of Object.entries(mergedData)) {
+      historyData[dateStr] = tasks.map(t => {
+        if (t.status === 'success') successCount++;
+        else if (t.status === 'overtime') overtimeCount++;
+        else if (t.status === 'failed') failedCount++;
+        return {
+          title: t.title,
+          startTime: t.startTime,
+          endTime: t.endTime,
+          status: t.status || 'unmarked'
+        };
+      });
     }
 
     summaryEl.innerHTML = `
@@ -800,7 +901,8 @@ ${JSON.stringify(historyData, null, 2)}`;
     const now = new Date();
     now.setHours(0,0,0,0);
 
-    c.innerHTML = appState.todos.filter(t=>!t.completed).map(t => {
+    // 全部完了したタスク（completed: true）は表示から除外（学習データとしては保持）
+    c.innerHTML = appState.todos.filter(t => !t.completed).map(t => {
       const target = new Date(t.deadline); target.setHours(0,0,0,0);
       const daysLeft = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
       const daysText = daysLeft >= 0 ? `残り${daysLeft}日` : '期限切れ';
@@ -999,15 +1101,18 @@ ${JSON.stringify(historyData, null, 2)}`;
     const nextStatus = (currentStatus === status) ? null : status;
     appState.schedule[dateStr][taskIndex].status = nextStatus;
 
-    saveData();
-    renderTimeline();
-    updateReviewButtonState();
-    updateRescheduleButtonState();
+    // 親タスクが全部完了したか確認して一覧から消去（学習データには保持）
+    const completedParents = checkAndCompleteParentTodos();
 
-    if (nextStatus === null) {
+    saveData();
+    updateUI();
+
+    if (completedParents.length > 0) {
+      showToast(`「${completedParents.join('」「')}」をすべて完了しました！`, 'success');
+    } else if (nextStatus === null) {
       showToast('ステータスの選択を解除しました', 'info');
     } else if (nextStatus === 'success') {
-      showToast('「完了」として記録しました', 'success');
+      showToast('「完了」を記録しました（次の再構築時に予定から整理されます）', 'success');
     } else if (nextStatus === 'overtime') {
       showToast('「時間超過」を記録しました。すべて選択後に「リスケジュール」を押してください', 'info');
     } else if (nextStatus === 'failed') {
@@ -1017,8 +1122,31 @@ ${JSON.stringify(historyData, null, 2)}`;
 
   // --- AI スケジュール生成・一括リスケジュール ---
   async function generateSchedule(isReschedule = false) {
+    // 実行前に現在の実績を学習データへ保存
+    archiveTasksToHistory();
+
     const activeTodos = appState.todos.filter(t => !t.completed);
-    if (activeTodos.length === 0) return showToast('未完了のタスクがありません', 'error');
+
+    // 未完了タスクがすべて終わっている場合でも、完了済みタスクをタイムラインから消去する
+    if (activeTodos.length === 0) {
+      let removedSuccessCount = 0;
+      for (const [dStr, tasks] of Object.entries(appState.schedule)) {
+        if (Array.isArray(tasks)) {
+          const beforeLen = tasks.length;
+          appState.schedule[dStr] = tasks.filter(t => t.status !== 'success');
+          removedSuccessCount += (beforeLen - appState.schedule[dStr].length);
+          if (appState.schedule[dStr].length === 0) {
+            delete appState.schedule[dStr];
+          }
+        }
+      }
+      if (removedSuccessCount > 0) {
+        saveData();
+        updateUI();
+        return showToast('完了したタスクをスケジュールから消去しました（学習データには保存済み）', 'success');
+      }
+      return showToast('未完了のタスクがありません', 'error');
+    }
 
     const overlay = document.getElementById('loadingOverlay');
     const loadingTitle = document.getElementById('loadingTitle');
@@ -1026,7 +1154,7 @@ ${JSON.stringify(historyData, null, 2)}`;
 
     if (isReschedule) {
       loadingTitle.innerText = '選択した実績をもとに一括リスケジュール中...';
-      loadingSub.innerText = '完了・超過・失敗のすべてを反映して残りの計画を組み直しています';
+      loadingSub.innerText = '完了タスクを整理し、超過・失敗分を反映して残りの計画を組み直しています';
     } else {
       loadingTitle.innerText = 'AIがスケジュールを構築中...';
       loadingSub.innerText = '残り日数とタスク量、今日のコンディションから最適な計画を立てています';
@@ -1051,26 +1179,12 @@ ${JSON.stringify(historyData, null, 2)}`;
         activeDaysOfWeek: (r.days || [0,1,2,3,4,5,6]).map(d => DAY_NAMES[d])
       }));
 
-      // 過去3週間のパフォーマンスデータを抽出
-      const pastPerformance = {};
-      const threeWeeksAgo = new Date(now);
-      threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
-
-      for(let d = new Date(threeWeeksAgo); d < now; d.setDate(d.getDate()+1)) {
-        const dStr = toDateString(d);
-        if(appState.schedule[dStr]) {
-          pastPerformance[dStr] = appState.schedule[dStr].map(t => ({
-            title: t.title,
-            startTime: t.startTime,
-            endTime: t.endTime,
-            status: t.status
-          }));
-        }
-      }
+      // 過去3週間の統合パフォーマンスデータ（タイムラインから消した完了履歴も含む）
+      const pastPerformance = getMergedPerformanceData(false);
 
       // リスケジュール時用：今日（および選択日）でユーザーが選択した全タスクのステータス実績
       const currentDayFeedback = [];
-      const fixedCompletedSlotsToday = [];
+      const fixedUnfinishedSlotsToday = [];
       const checkDates = Array.from(new Set([todayStr, selectedStr]));
 
       checkDates.forEach(dStr => {
@@ -1079,13 +1193,15 @@ ${JSON.stringify(historyData, null, 2)}`;
             if (t.status) {
               currentDayFeedback.push({
                 date: dStr,
+                todoId: t.todoId || null,
                 title: t.title,
                 startTime: t.startTime,
                 endTime: t.endTime,
                 status: t.status
               });
-              if (dStr === todayStr) {
-                fixedCompletedSlotsToday.push({
+              // successは消去されるため、今日残るのは overtime / failed のみ
+              if (dStr === todayStr && (t.status === 'overtime' || t.status === 'failed')) {
+                fixedUnfinishedSlotsToday.push({
                   title: t.title,
                   startTime: t.startTime,
                   endTime: t.endTime,
@@ -1106,11 +1222,11 @@ ${JSON.stringify(historyData, null, 2)}`;
         pastPerformance: pastPerformance,
         mode: isReschedule ? 'Batch Reschedule (Reflect all user-selected statuses below)' : 'Initial Planning',
         selectedTaskResults: isReschedule ? currentDayFeedback : [],
-        lockedTodaySlots: isReschedule ? fixedCompletedSlotsToday : []
+        lockedTodaySlots: isReschedule ? fixedUnfinishedSlotsToday : []
       };
 
       const prompt = `あなたはユーザーの専属AIマネージャーです。
-ユーザーから提供されたタスク(todos)を、**現在時刻から各タスクの期限日(deadline)までの複数日**にわたって分散し、スケジュールを作成してください。
+ユーザーから提供された未完了タスク(todos)を、**現在時刻から各タスクの期限日(deadline)までの複数日**にわたって分散し、スケジュールを作成してください。
 
 【厳守する絶対ルール】
 1. **複数日の出力必須**: 今日1日だけのスケジュールではなく、タスクの期限日までの残り日数を計算し、日付ごとに作業を適切に分割（例: ページ数を日数で割るなど）して、対象となる**すべての日付キー（YYYY-MM-DD）**を含むJSONを出力すること。
@@ -1119,20 +1235,20 @@ ${JSON.stringify(historyData, null, 2)}`;
 4. **睡眠時間の確保**: 深夜0:00〜早朝6:00まではタスクを配置しないこと。
 5. **一括リスケジュール対応（mode が Batch Reschedule の場合）**:
    - \`selectedTaskResults\` に含まれるユーザーの最新評価（\`success\`=完了、\`overtime\`=時間超過、\`failed\`=失敗・未実施）を**すべて**確認すること。
-   - \`success\` の分は完了済みとして扱い、\`overtime\`（やり残し・延長が必要だった分）と \`failed\`（丸ごと未実施になった分）の作業量をすべて合算して、今日の残り時間および明日〜期限日までの日程に現実的に再配分すること。
-   - また、今日（${todayStr}）の \`lockedTodaySlots\` にある時間帯にはすでに実績ブロックが残るため、それらと時間帯が重複しないように配置すること。
+   - \`success\` の分は完了済みとして除外し、\`overtime\`（やり残し・延長が必要だった分）と \`failed\`（丸ごと未実施になった分）の作業量をすべて合算して、今日の残り時間および明日〜期限日までの日程に現実的に再配分すること。
+   - また、今日（${todayStr}）の \`lockedTodaySlots\` にある時間帯とは重複しないように配置すること。
 6. **パーソナライズ**: 提供された \`pastPerformance\` (過去3週間のスケジュール実施履歴) を分析し、ユーザーの過去の傾向（集中しやすい時間帯や、失敗・超過しやすいタスク量）を学習・反映させ、現実的で達成可能なスケジュールを組むこと。
 7. **今日のコンディション反映**: 提供された \`userCondition\` に応じて負荷を調整すること。「疲れ気味」の場合は1回あたりの作業時間を短め（30〜45分程度）にして間に休憩を挟み、期限に余裕がある作業は翌日以降へ回して今日の負担を軽くすること。「絶好調」の場合は集中して進められるようメリハリをつけて配置すること。
-8. **出力フォーマット**: 出力は必ず以下のJSON構造のみとし、マークダウン（\`\`\`json等）を含めないこと。
+8. **todoIdの付与と出力フォーマット**: 各ブロックには元となった \`todos\` の \`id\` を \`todoId\` として必ず付与し、以下のJSON構造のみを出力すること（マークダウン記号は不要）。
 
 【出力JSON構造】
 {
   "schedule": {
     "2026-10-25": [
-      { "title": "数学 1〜5ページ", "startTime": "19:30", "endTime": "20:30", "status": null }
+      { "todoId": "元のtodoのid", "title": "数学 1〜5ページ", "startTime": "19:30", "endTime": "20:30", "status": null }
     ],
     "2026-10-26": [
-      { "title": "数学 6〜10ページ", "startTime": "16:00", "endTime": "17:00", "status": null }
+      { "todoId": "元のtodoのid", "title": "数学 6〜10ページ", "startTime": "16:00", "endTime": "17:00", "status": null }
     ]
   }
 }
@@ -1178,20 +1294,33 @@ ${JSON.stringify(context, null, 2)}`;
         throw new Error("不正なJSON構造: scheduleオブジェクトが見つかりません");
       }
 
-      // 過去履歴は消さずに保持し、今日以降の未確定予定を更新する
-      if (!isReschedule) {
-        Object.keys(appState.schedule).forEach(dStr => {
-          if (dStr >= todayStr) {
+      // 完了済み（status === 'success'）タスクを全日程のタイムラインから消去（学習データには保存済み）
+      Object.keys(appState.schedule).forEach(dStr => {
+        if (Array.isArray(appState.schedule[dStr])) {
+          appState.schedule[dStr] = appState.schedule[dStr].filter(t => t.status !== 'success');
+          if (appState.schedule[dStr].length === 0) {
             delete appState.schedule[dStr];
           }
-        });
-      }
+        }
+      });
+
+      // 今日以降の未確定予定をクリア（リスケジュール時の今日のovertime/failedのみ保持）
+      Object.keys(appState.schedule).forEach(dStr => {
+        if (dStr >= todayStr) {
+          if (isReschedule && dStr === todayStr) {
+            appState.schedule[dStr] = appState.schedule[dStr].filter(t => t.status === 'overtime' || t.status === 'failed');
+          } else {
+            delete appState.schedule[dStr];
+          }
+        }
+      });
 
       for (const [dateStr, tasks] of Object.entries(parsed.schedule)) {
         if (dateStr < todayStr) continue;
         
         const formattedTasks = tasks.map(t => ({
           id: generateId(),
+          todoId: t.todoId || null,
           title: t.title,
           startTime: t.startTime,
           endTime: t.endTime,
@@ -1200,8 +1329,8 @@ ${JSON.stringify(context, null, 2)}`;
         }));
 
         if (isReschedule && dateStr === todayStr) {
-          const existingRecorded = (appState.schedule[dateStr] || []).filter(t => t.status === 'success' || t.status === 'overtime' || t.status === 'failed');
-          appState.schedule[dateStr] = [...existingRecorded, ...formattedTasks];
+          const existingUnfinished = appState.schedule[dateStr] || [];
+          appState.schedule[dateStr] = [...existingUnfinished, ...formattedTasks];
         } else {
           appState.schedule[dateStr] = formattedTasks;
         }
@@ -1216,7 +1345,7 @@ ${JSON.stringify(context, null, 2)}`;
       
       showToast(
         isReschedule
-          ? '選択した実績をもとに残りのスケジュールを一括再構築しました'
+          ? '完了タスクを整理し、残りのスケジュールを一括再構築しました'
           : 'コンディションと過去実績を反映して最適化しました',
         'success'
       );
