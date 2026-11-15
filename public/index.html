@@ -1,639 +1,1151 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yours AI - 専属AIスケジュールマネージャー</title>
+  <meta charset="UTF-8">
+  <!-- スマホでの意図しないズームを防ぐため maximum-scale=1.0 を追加 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>AI学習スケジュール・アーキテクト</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap');
-    body { font-family: 'Inter', 'Noto Sans JP', sans-serif; background-color: #f8fafc; }
-    .condition-btn.active { border-color: #4f46e5; background-color: #eef2ff; color: #3730a3; box-shadow: 0 2px 6px rgba(79, 70, 229, 0.15); }
+  /* スクロールバーのカスタマイズ */
+  ::-webkit-scrollbar { width: 4px; height: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  
+  /* タイムラインのグリッド背景 (1時間 = 60px) */
+  .timeline-grid {
+    height: 1440px; /* 24時間 * 60px */
+    background-image: linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
+    background-size: 100% 60px;
+  }
+
+  /* トーストアニメーション */
+  .toast-enter { transform: translateY(100%); opacity: 0; }
+  .toast-enter-active { transform: translateY(0); opacity: 1; transition: all 0.3s ease-out; }
+  .toast-leave-active { transform: translateY(100%); opacity: 0; transition: all 0.3s ease-in; }
+
+  /* ローディングオーバーレイ */
+  #loadingOverlay { backdrop-filter: blur(4px); }
+  
+  /* カスタムチェックボックス */
+  .day-cb:checked + span { background-color: #4f46e5; color: white; border-color: #4f46e5; }
   </style>
 </head>
-<body class="text-slate-800 pb-20">
+<body class="h-screen w-screen overflow-hidden flex bg-gray-50 text-slate-800 font-sans">
 
-  <!-- ヘッダー -->
-  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 py-3.5 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">Y</div>
-        <div>
-          <h1 class="font-bold text-lg leading-tight text-slate-900">Yours AI</h1>
-          <p class="text-xs text-slate-500">過去3週間の実績を学習する専属マネージャー</p>
-        </div>
+  <!-- モバイル用 サイドバー背景（バックドロップ） -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-gray-900/50 z-30 hidden md:hidden transition-opacity"></div>
+
+  <!-- 左サイドバー (スマホではドロワー、PCでは固定) -->
+  <aside id="sidebar" class="fixed md:relative z-40 w-[85%] max-w-[340px] md:w-80 flex-shrink-0 h-full overflow-y-auto bg-white border-r border-gray-200 flex flex-col p-5 space-y-6 shadow-2xl md:shadow-sm transition-transform duration-300 transform -translate-x-full md:translate-x-0">
+  
+    <!-- ヘッダー -->
+    <div class="border-b border-gray-100 pb-4 flex justify-between items-start">
+      <div>
+        <h1 class="text-base font-bold text-indigo-700 flex items-center gap-2">
+          <i class="fa-solid fa-brain"></i> AIスケジュール・アーキテクト
+        </h1>
+        <p class="text-xs text-gray-500 mt-1">プロフェッショナル学習プランナー</p>
       </div>
-      <div class="flex items-center gap-2">
-        <span id="streakBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
-          記録日数: 0日目
-        </span>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-5xl mx-auto px-4 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-    <!-- 左カラム：コンディション・タスク入力・振り返り -->
-    <div class="lg:col-span-5 space-y-5">
-
-      <!-- 1. 今日のコンディション設定 -->
-      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h2 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
-            <span>🩺</span> 今日のコンディション
-          </h2>
-          <span id="conditionHint" class="text-xs text-indigo-600 font-medium">標準ペースで配置</span>
-        </div>
-        <div class="grid grid-cols-3 gap-2.5" id="conditionGroup">
-          <button type="button" data-cond="great" class="condition-btn border border-slate-200 rounded-xl p-2.5 text-center transition hover:bg-slate-50">
-            <div class="text-xl mb-1">🔥</div>
-            <div class="text-xs font-bold">絶好調</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">高負荷・前倒し</div>
-          </button>
-          <button type="button" data-cond="normal" class="condition-btn active border border-slate-200 rounded-xl p-2.5 text-center transition hover:bg-slate-50">
-            <div class="text-xl mb-1">😊</div>
-            <div class="text-xs font-bold">普通</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">実績ベース補正</div>
-          </button>
-          <button type="button" data-cond="tired" class="condition-btn border border-slate-200 rounded-xl p-2.5 text-center transition hover:bg-slate-50">
-            <div class="text-xl mb-1">😴</div>
-            <div class="text-xs font-bold">疲れ気味</div>
-            <div class="text-[10px] text-slate-500 mt-0.5">負荷軽減・休憩多め</div>
-          </button>
-        </div>
-      </section>
-
-      <!-- 2. タスク＆固定予定の登録 -->
-      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <h2 class="font-bold text-sm text-slate-800 mb-3 flex items-center gap-1.5">
-          <span>📝</span> 今日のタスクを追加
-        </h2>
-        <form id="taskForm" class="space-y-3">
-          <div>
-            <input type="text" id="taskTitle" required placeholder="例：数学ワーク p.24〜30、英単語暗記"
-              class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">見積もり時間（分）</label>
-              <input type="number" id="taskDuration" value="45" min="10" max="300" step="5" required
-                class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">優先度・期限</label>
-              <select id="taskPriority" class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                <option value="high">最優先（今日中必須）</option>
-                <option value="medium" selected>通常（できれば今日）</option>
-                <option value="low">余裕あり（明日でも可）</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">活動開始時刻</label>
-              <input type="time" id="startTime" value="16:00"
-                class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-500 mb-1">就寝・終了時刻</label>
-              <input type="time" id="endTime" value="23:00"
-                class="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-            </div>
-          </div>
-          <button type="submit" class="w-full py-2 bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold rounded-xl transition">
-            ＋ リストに追加
-          </button>
-        </form>
-
-        <!-- 未完了タスク一覧 -->
-        <div class="mt-4 pt-3 border-t border-slate-100">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-bold text-slate-600">待機中のタスク (<span id="taskCount">0</span>)</span>
-            <button type="button" id="clearTasksBtn" class="text-[11px] text-slate-400 hover:text-rose-500">すべて削除</button>
-          </div>
-          <ul id="taskList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></ul>
-        </div>
-      </section>
-
-      <!-- 3. 過去3週間の振り返り分析（最低3日目から解放） -->
-      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-2">
-          <h2 class="font-bold text-sm text-slate-800 flex items-center gap-1.5">
-            <span>📊</span> 過去3週間の振り返り分析
-          </h2>
-          <span id="reviewStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">
-            3日目から解放
-          </span>
-        </div>
-        <p class="text-xs text-slate-500 mb-3 leading-relaxed">
-          過去21日間の「完了・時間超過・未完了」データから、あなたの集中できる時間帯や見積もりのクセをAIが分析します。
-        </p>
-
-        <!-- 解放までのプログレス表示 -->
-        <div id="reviewLockBox" class="bg-slate-50 border border-slate-200 rounded-xl p-3 mb-3">
-          <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
-            <span>データ蓄積状況</span>
-            <span id="reviewProgressText">0 / 3日目</span>
-          </div>
-          <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
-            <div id="reviewProgressBar" class="bg-indigo-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-          <p id="reviewLockHint" class="text-[11px] text-slate-500 mt-2">
-            ※3日分の実績を記録すると分析レポートが使えるようになります。
-          </p>
-        </div>
-
-        <button type="button" id="generateReviewBtn" disabled
-          class="w-full py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-200 text-slate-400 cursor-not-allowed">
-          <span>🔒 3日分の記録で振り返りを開始</span>
+      <div class="flex items-center gap-1">
+        <!-- 設定モーダルを開く歯車ボタン -->
+        <button onclick="toggleSettingsModal()" class="text-gray-400 hover:text-indigo-600 p-1.5 text-lg transition-colors" title="アカウント・固定ルーティン設定">
+          <i class="fa-solid fa-gear"></i>
         </button>
-
-        <!-- 振り返りレポート表示エリア -->
-        <div id="reviewResultBox" class="hidden mt-4 pt-4 border-t border-slate-100 space-y-3 text-xs">
-          <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
-            <div class="font-bold text-emerald-800 mb-1">✨ あなたの強み・勝ちパターン</div>
-            <p id="reviewStrength" class="text-emerald-900 leading-relaxed"></p>
-          </div>
-          <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
-            <div class="font-bold text-amber-800 mb-1">⚠️ つまずき・超過の傾向</div>
-            <p id="reviewWeakness" class="text-amber-900 leading-relaxed"></p>
-          </div>
-          <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3">
-            <div class="font-bold text-indigo-800 mb-1">💡 マネージャーからの改善提案</div>
-            <p id="reviewAdvice" class="text-indigo-900 leading-relaxed"></p>
-          </div>
-        </div>
-      </section>
-
-    </div>
-
-    <!-- 右カラム：AIスケジュール生成＆タイムライン＆実績記録 -->
-    <div class="lg:col-span-7 space-y-5">
-
-      <!-- アクションバー -->
-      <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-5 text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 class="font-bold text-base">今日の最適プランを構築</h2>
-          <p class="text-xs text-indigo-100 mt-0.5">体調と過去3週間の実績から無理のない時間割を作成します</p>
-        </div>
-        <button type="button" id="buildScheduleBtn"
-          class="bg-white text-indigo-700 hover:bg-indigo-50 font-bold text-sm px-5 py-2.5 rounded-xl shadow-sm transition shrink-0 flex items-center justify-center gap-2">
-          <span>✨ AIスケジュール構築</span>
+        <!-- モバイル用 閉じるボタン -->
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-gray-600 p-1 text-xl">
+          <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
+    </div>
 
-      <!-- マネージャーからの作戦ブリーフィング -->
-      <div id="managerBriefing" class="hidden bg-white rounded-2xl p-4 border-l-4 border-indigo-600 border-y border-r border-slate-200 shadow-sm">
-        <div class="flex items-center gap-2 text-xs font-bold text-indigo-700 mb-1">
-          <span>👔 専属マネージャーの作戦メモ</span>
+    <!-- タスク追加 -->
+    <div class="space-y-2">
+      <h2 class="text-sm font-bold text-indigo-800 flex items-center gap-1">
+        <i class="fa-solid fa-list-check text-indigo-400"></i> タスクと期限
+      </h2>
+      <div id="todosList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+      <div class="bg-indigo-50 p-3 rounded-md border border-indigo-100 space-y-2">
+        <input type="text" id="todoName" placeholder="やること (例: 数学 10ページ)" class="w-full px-2 py-2 border border-indigo-200 rounded outline-none text-base md:text-sm">
+        <div>
+          <label class="block text-[10px] text-indigo-500 mb-1">いつまでに終わらせる？ (期限日)</label>
+          <input type="date" id="todoDeadline" class="w-full px-2 py-1.5 border border-indigo-200 rounded outline-none text-indigo-900 font-bold text-base md:text-sm">
         </div>
-        <p id="managerBriefingText" class="text-sm text-slate-700 leading-relaxed"></p>
+        <button onclick="addTodo()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 rounded font-bold text-sm mt-1 transition-colors">
+          タスクを追加
+        </button>
       </div>
+    </div>
 
-      <!-- タイムライン表示 -->
-      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm min-h-[340px]">
-        <div class="flex items-center justify-between mb-4">
-          <h3 class="font-bold text-sm text-slate-800">📅 今日のタイムライン</h3>
-          <span class="text-[11px] text-slate-400">完了後に結果を押すとAIが学習します</span>
+    <!-- ミニカレンダー -->
+    <div class="flex-1 min-h-[240px] flex flex-col pt-4 border-t border-gray-100 mt-auto">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-sm font-bold text-gray-700" id="miniCalendarMonthYear">YYYY年 M月</h2>
+        <div class="flex gap-2 text-gray-500">
+          <button onclick="changeMonth(-1)" class="hover:text-gray-800 px-3 py-1 bg-gray-100 rounded text-sm"><i class="fa-solid fa-chevron-left"></i></button>
+          <button onclick="changeMonth(1)" class="hover:text-gray-800 px-3 py-1 bg-gray-100 rounded text-sm"><i class="fa-solid fa-chevron-right"></i></button>
+        </div>
+      </div>
+      <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-gray-400 mb-1">
+        <div class="text-red-400">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-blue-400">土</div>
+      </div>
+      <div id="miniCalendarGrid" class="grid grid-cols-7 gap-1 text-sm md:text-xs">
+        <!-- Javascriptで生成 -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- 右側メインエリア -->
+  <main class="flex-1 h-full flex flex-col bg-gray-50 relative overflow-hidden w-full">
+  
+    <!-- メインヘッダー (レスポンシブ) -->
+    <header class="h-auto py-3 md:py-0 md:h-20 border-b border-gray-200 bg-white flex flex-wrap justify-between items-center gap-2 px-4 md:px-8 flex-shrink-0 z-10 shadow-sm">
+      <div class="flex items-center gap-3 md:gap-0">
+        <!-- ハンバーガーメニュー (スマホのみ) -->
+        <button onclick="toggleSidebar()" class="md:hidden text-gray-600 hover:text-indigo-600 text-2xl p-1">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div>
+          <h2 class="text-lg md:text-3xl font-black text-gray-800 tracking-tight" id="mainDateDisplay">MM月DD日 (曜)</h2>
+          <p class="text-xs md:text-sm font-medium text-gray-500 mt-0.5 md:mt-1" id="mainDateSubDisplay">Selected Schedule</p>
+        </div>
+      </div>
+      
+      <!-- アクションエリア（コンディション・振り返り・AI構築） -->
+      <div class="flex items-center gap-2 ml-auto">
+        <!-- コンディション選択 -->
+        <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200" title="今日のコンディションを選択">
+          <button type="button" onclick="setCondition('great')" id="cond-great" class="cond-btn px-2 py-1 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800">
+            絶好調
+          </button>
+          <button type="button" onclick="setCondition('normal')" id="cond-normal" class="cond-btn px-2 py-1 rounded-md text-xs font-bold transition-all bg-white text-indigo-700 shadow-sm">
+            普通
+          </button>
+          <button type="button" onclick="setCondition('tired')" id="cond-tired" class="cond-btn px-2 py-1 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800">
+            疲れ気味
+          </button>
         </div>
 
-        <div id="scheduleContainer" class="space-y-3">
-          <div class="text-center py-14 text-slate-400 text-sm">
-            左側からタスクを追加し、「AIスケジュール構築」を押してください。
-          </div>
-        </div>
-      </section>
+        <!-- 過去3週間の振り返りボタン（3日目から有効化） -->
+        <button id="reviewBtn" onclick="openReviewModal()" disabled class="bg-gray-100 text-gray-400 border border-gray-200 px-3 py-2 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed" title="3日分の記録が溜まると解放されます">
+          <i id="reviewBtnIcon" class="fa-solid fa-lock"></i>
+          <span id="reviewBtnText">振り返り (0/3日)</span>
+        </button>
 
-      <!-- 直近の実績ログ（過去3週間＝21日間保持） -->
-      <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-sm text-slate-800">🗂️ 学習済みの実績データ（直近21日間）</h3>
-          <span id="historyCount" class="text-xs text-slate-500">0件</span>
-        </div>
-        <div id="historyList" class="space-y-1.5 max-h-48 overflow-y-auto text-xs"></div>
-      </section>
+        <!-- AIスケジュール構築ボタン -->
+        <button onclick="generateSchedule()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 md:px-5 md:py-2.5 rounded-lg font-bold shadow-md shadow-indigo-200 transition-all flex items-center gap-2 text-xs md:text-sm">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hidden sm:inline">AIスケジュール構築</span><span class="sm:hidden">AI構築</span>
+        </button>
+      </div>
+    </header>
 
+    <!-- 24時間 縦型タイムライン -->
+    <div class="flex-1 overflow-y-auto relative scroll-smooth" id="timelineScroll">
+      <div class="timeline-grid w-full relative" id="timelineContainer">
+      
+        <!-- 時間ラベル -->
+        <div id="timeLabels" class="absolute left-0 top-0 bottom-0 w-12 md:w-16 border-r border-gray-200 bg-white/50 z-0"></div>
+        
+        <!-- 現在時刻(NOW)ライン -->
+        <div id="currentTimeLine" class="absolute left-12 md:left-16 right-0 h-[2px] bg-red-500 z-30 hidden pointer-events-none flex items-center">
+          <div class="w-3 h-3 rounded-full bg-red-500 absolute -left-1.5 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></div>
+        </div>
+
+        <!-- スケジュールブロック描画領域 -->
+        <div id="eventsContainer" class="absolute top-0 bottom-0 left-12 md:left-16 right-2 md:right-6 ml-2 md:ml-3 mr-1 md:mr-3">
+          <!-- Javascriptで生成 -->
+        </div>
+      </div>
     </div>
   </main>
 
-  <!-- 実績記録用モーダル（要因タグ選択） -->
-  <div id="recordModal" class="hidden fixed inset-0 bg-slate-900/50 z-50 flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
-      <h3 class="font-bold text-base text-slate-800" id="modalTitle">実績を記録する</h3>
-      <p class="text-xs text-slate-500" id="modalTaskName"></p>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-2">振り返りメモ（任意・1タップ）</label>
-        <div class="flex flex-wrap gap-1.5" id="tagButtons">
-          <button type="button" data-tag="集中できた" class="tag-opt px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-indigo-50">集中できた</button>
-          <button type="button" data-tag="思ったより量が多い" class="tag-opt px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-indigo-50">思ったより量が多い</button>
-          <button type="button" data-tag="眠気・疲れが出た" class="tag-opt px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-indigo-50">眠気・疲れが出た</button>
-          <button type="button" data-tag="スマホ・誘惑に負けた" class="tag-opt px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-indigo-50">スマホ・誘惑に負けた</button>
-          <button type="button" data-tag="予定外の用事が入った" class="tag-opt px-2.5 py-1 rounded-lg border border-slate-200 text-xs hover:bg-indigo-50">予定外の用事が入った</button>
+  <!-- 過去3週間の振り返りモーダル -->
+  <div id="reviewModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/60">
+        <h3 class="text-base md:text-lg font-bold text-indigo-900 flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-indigo-600"></i> 過去3週間の行動振り返り
+        </h3>
+        <button onclick="closeReviewModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <div class="p-6 overflow-y-auto space-y-4">
+        <!-- 集計サマリーバッジ -->
+        <div id="reviewStatsSummary" class="grid grid-cols-3 gap-2 text-center"></div>
+
+        <!-- AI分析結果表示エリア -->
+        <div id="reviewContent" class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-700 leading-relaxed space-y-3">
+          <div class="flex flex-col items-center justify-center py-8 text-gray-500">
+            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
+            <p class="text-xs font-bold">過去3週間の実績データを分析中...</p>
+          </div>
         </div>
       </div>
-      <div class="flex justify-end gap-2 pt-2">
-        <button type="button" id="cancelModalBtn" class="px-4 py-2 text-xs font-semibold text-slate-500 hover:bg-slate-100 rounded-xl">キャンセル</button>
-        <button type="button" id="confirmRecordBtn" class="px-4 py-2 text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 rounded-xl">記録して学習させる</button>
+
+      <div class="px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
+        <button onclick="generateWeeklyReview(true)" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+          <i class="fa-solid fa-rotate-right"></i> 最新データで再分析
+        </button>
+        <button onclick="closeReviewModal()" class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">
+          閉じる
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- トースト通知 -->
-  <div id="toast" class="hidden fixed bottom-5 right-5 max-w-sm bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg z-50"></div>
-
-  <script>
-    // --- 状態管理 ---
-    const STORAGE_KEYS = {
-      TASKS: 'yours_tasks_v2',
-      HISTORY: 'yours_history_v2',
-      SCHEDULE: 'yours_schedule_v2',
-      CONDITION: 'yours_condition_v2'
-    };
-
-    let tasks = JSON.parse(localStorage.getItem(STORAGE_KEYS.TASKS) || '[]');
-    let history = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY) || '[]');
-    let currentSchedule = JSON.parse(localStorage.getItem(STORAGE_KEYS.SCHEDULE) || 'null');
-    let currentCondition = localStorage.getItem(STORAGE_KEYS.CONDITION) || 'normal';
-
-    // モーダル用一時変数
-    let pendingRecord = null;
-    let selectedTag = '';
-
-    // 今日の日付文字列 (YYYY-MM-DD)
-    function getTodayStr() {
-      const d = new Date();
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    }
-
-    // 過去21日以内の履歴のみ保持
-    function pruneOldHistory() {
-      const now = new Date();
-      history = history.filter(item => {
-        const itemDate = new Date(item.date);
-        const diffDays = (now - itemDate) / (1000 * 60 * 60 * 24);
-        return diffDays <= 21;
-      });
-      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(history));
-    }
-
-    // トースト表示
-    function showToast(msg, isError = false) {
-      const toast = document.getElementById('toast');
-      toast.textContent = msg;
-      toast.className = `fixed bottom-5 right-5 max-w-sm text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg z-50 ${isError ? 'bg-rose-600' : 'bg-slate-900'}`;
-      toast.classList.remove('hidden');
-      setTimeout(() => toast.classList.add('hidden'), 4000);
-    }
-
-    // --- コンディション切り替え ---
-    const conditionLabels = {
-      great: '🔥 高負荷・前倒しモード',
-      normal: '😊 標準ペース（実績補正）',
-      tired: '😴 負荷軽減・こまめ休憩モード'
-    };
-
-    function updateConditionUI() {
-      document.querySelectorAll('.condition-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.cond === currentCondition);
-      });
-      document.getElementById('conditionHint').textContent = conditionLabels[currentCondition];
-    }
-
-    document.querySelectorAll('.condition-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        currentCondition = btn.dataset.cond;
-        localStorage.setItem(STORAGE_KEYS.CONDITION, currentCondition);
-        updateConditionUI();
-        showToast(`コンディションを「${btn.querySelector('.font-bold').textContent}」に変更しました`);
-      });
-    });
-
-    // --- タスク管理 ---
-    function renderTasks() {
-      const list = document.getElementById('taskList');
-      document.getElementById('taskCount').textContent = tasks.length;
-      if (tasks.length === 0) {
-        list.innerHTML = '<li class="text-xs text-slate-400 text-center py-3">タスクはまだありません</li>';
-        return;
-      }
-      const pBadge = {
-        high: '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 font-bold">最優先</span>',
-        medium: '<span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-bold">通常</span>',
-        low: '<span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 font-bold">余裕あり</span>'
-      };
-      list.innerHTML = tasks.map((t, idx) => `
-        <li class="flex items-center justify-between bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/80">
-          <div class="min-w-0 pr-2">
-            <div class="flex items-center gap-1.5">
-              ${pBadge[t.priority] || ''}
-              <span class="text-xs font-semibold text-slate-800 truncate">${t.title}</span>
+  <!-- 設定モーダル (アカウント・固定ルーティン) -->
+  <div id="settingsModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+        <h3 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa-solid fa-gear text-indigo-600"></i> アプリ設定
+        </h3>
+        <button onclick="toggleSettingsModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      
+      <div class="p-6 overflow-y-auto space-y-8">
+        <!-- アカウント登録・ログイン（大きめUI） -->
+        <div class="space-y-3">
+          <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
+            <i class="fa-solid fa-cloud text-indigo-500"></i> アカウント・データ同期
+          </h4>
+          <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col gap-3 relative">
+            <div id="userInfo" class="items-center gap-3 hidden py-1">
+              <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-base border border-indigo-200 flex-shrink-0">
+                <i class="fa-solid fa-envelope"></i>
+              </div>
+              <div class="flex-1 overflow-hidden">
+                <div id="userName" class="text-sm font-bold text-gray-800 truncate"></div>
+                <div class="text-xs text-green-600 font-bold mt-0.5"><i class="fa-solid fa-cloud-check"></i> クラウド同期有効</div>
+              </div>
+              <button id="logoutBtn" onclick="logoutUser()" class="px-3 py-1.5 bg-white border border-gray-300 hover:bg-gray-100 text-gray-600 rounded-lg text-xs font-bold transition-colors">
+                ログアウト
+              </button>
             </div>
-            <div class="text-[11px] text-slate-500 mt-0.5">目安: ${t.duration}分</div>
+            
+            <div id="authForm" class="space-y-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">メールアドレス</label>
+                <input type="email" id="authEmail" placeholder="example@email.com" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-base bg-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">パスワード (6文字以上)</label>
+                <input type="password" id="authPassword" placeholder="••••••••" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-base bg-white">
+              </div>
+              <div class="flex gap-3 pt-2">
+                <button onclick="loginWithEmail()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-3 rounded-lg text-sm font-bold transition-colors shadow-md shadow-indigo-100">
+                  ログイン
+                </button>
+                <button onclick="signupWithEmail()" class="flex-1 bg-white border border-gray-300 hover:bg-gray-100 text-gray-700 py-3 rounded-lg text-sm font-bold transition-colors shadow-sm">
+                  新規登録
+                </button>
+              </div>
+            </div>
           </div>
-          <button type="button" onclick="removeTask(${idx})" class="text-slate-400 hover:text-rose-500 text-xs px-1.5">✕</button>
-        </li>
-      `).join('');
-    }
+        </div>
 
-    window.removeTask = function(idx) {
-      tasks.splice(idx, 1);
-      localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
-      renderTasks();
-    };
+        <!-- 固定ルーティン設定 -->
+        <div class="space-y-3 pt-4 border-t border-gray-100">
+          <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
+            <i class="fa-solid fa-clock text-indigo-500"></i> 固定ルーティン
+          </h4>
+          <div id="routinesList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+          <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
+            <input type="text" id="routineName" placeholder="予定名 (例: 学校、アルバイト)" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-base md:text-sm bg-white">
+            <div class="flex gap-3">
+              <div class="w-1/2">
+                <label class="block text-xs text-gray-500 mb-1">開始時刻</label>
+                <input type="time" id="routineStart" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-base md:text-sm bg-white">
+              </div>
+              <div class="w-1/2">
+                <label class="block text-xs text-gray-500 mb-1">終了時刻</label>
+                <input type="time" id="routineEnd" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-base md:text-sm bg-white">
+              </div>
+            </div>
+            <!-- 曜日選択 -->
+            <div class="pt-1">
+              <label class="block text-xs text-gray-500 mb-1.5">繰り返す曜日</label>
+              <div class="flex justify-between gap-1.5">
+                <label class="cursor-pointer flex-1 text-center"><input type="checkbox" value="0" class="routine-day hidden day-cb"><span class="block py-2 border border-gray-300 bg-white rounded-md text-xs font-bold text-red-500 hover:bg-gray-100 transition-colors">日</span></label>
+                <label class="cursor-pointer flex-1 text-center"><input type="checkbox" value="1" class="routine-day hidden day-cb" checked><span class="block py-2 border border-gray-300 bg-white rounded-md text-xs font-bold hover:bg-gray-100 transition-colors">月</span></label>
+                <label class="cursor-pointer flex-1 text-center"><input type="checkbox" value="2" class="routine-day hidden day-cb" checked><span class="block py-2 border border-gray-300 bg-white rounded-md text-xs font-bold hover:bg-gray-100 transition-colors">火</span></label>
+                <label class="cursor-pointer flex-1 text-center"><input type="checkbox" value="3" class="routine-day hidden day-cb" checked><span class="block py-2 border border-gray-300 bg-white rounded-md text-xs font-bold hover:bg-gray-100 transition-colors">水</span></label>
+                <label class="cursor-pointer flex-1 text-center"><input type="checkbox" value="4" class="routine-day hidden day-cb" checked><span class="block py-2 border border-gray-300 bg-white rounded-md text-xs font-bold hover:bg-gray-100 transition-colors">木</span></label>
+                <label class="cursor-pointer flex-1 text-center"><input type="checkbox" value="5" class="routine-day hidden day-cb" checked><span class="block py-2 border border-gray-300 bg-white rounded-md text-xs font-bold hover:bg-gray-100 transition-colors">金</span></label>
+                <label class="cursor-pointer flex-1 text-center"><input type="checkbox" value="6" class="routine-day hidden day-cb"><span class="block py-2 border border-gray-300 bg-white rounded-md text-xs font-bold text-blue-500 hover:bg-gray-100 transition-colors">土</span></label>
+              </div>
+            </div>
+            <button onclick="addRoutine()" class="w-full bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 text-indigo-700 py-2.5 rounded-lg font-bold text-sm mt-1 transition-colors">
+              ルーティンを追加
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    document.getElementById('taskForm').addEventListener('submit', e => {
-      e.preventDefault();
-      const title = document.getElementById('taskTitle').value.trim();
-      const duration = parseInt(document.getElementById('taskDuration').value, 10);
-      const priority = document.getElementById('taskPriority').value;
-      if (!title) return;
-      tasks.push({ title, duration, priority });
-      localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
-      document.getElementById('taskTitle').value = '';
-      renderTasks();
-    });
+  <!-- ローディングオーバーレイ -->
+  <div id="loadingOverlay" class="fixed inset-0 bg-white/80 z-50 hidden flex-col items-center justify-center text-center px-4">
+    <i class="fa-solid fa-circle-notch fa-spin text-5xl text-indigo-600 mb-4"></i>
+    <h3 class="text-xl font-bold text-gray-800">AIがスケジュールを構築中...</h3>
+    <p class="text-sm text-gray-500 mt-2">残り日数とタスク量、今日のコンディションから最適な計画を立てています</p>
+  </div>
 
-    document.getElementById('clearTasksBtn').addEventListener('click', () => {
-      tasks = [];
-      localStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(tasks));
-      renderTasks();
-    });
+  <!-- トースト通知コンテナ (スマホでは中央下部、PCでは右下) -->
+  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-6 flex flex-col gap-2 z-[60] pointer-events-none w-[90%] md:w-auto max-w-sm"></div>
 
-    // --- 振り返り機能（最低3日目から解放）のUI更新 ---
-    function updateReviewAvailability() {
-      pruneOldHistory();
-      const uniqueDays = new Set(history.map(h => h.date)).size;
-      const badge = document.getElementById('streakBadge');
-      const statusBadge = document.getElementById('reviewStatusBadge');
-      const progressText = document.getElementById('reviewProgressText');
-      const progressBar = document.getElementById('reviewProgressBar');
-      const lockHint = document.getElementById('reviewLockHint');
-      const btn = document.getElementById('generateReviewBtn');
+  <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-      badge.textContent = `記録日数: ${uniqueDays}日目`;
-      const capped = Math.min(uniqueDays, 3);
-      progressText.textContent = `${uniqueDays} / 3日目`;
-      progressBar.style.width = `${(capped / 3) * 100}%`;
+  const firebaseConfig = {
+    apiKey: "AIzaSyA3FOta2oadEXVAENbHmUdXscxp8y6Iv24",
+    authDomain: "yours-20219.firebaseapp.com",
+    projectId: "yours-20219",
+    storageBucket: "yours-20219.firebasestorage.app",
+    messagingSenderId: "616109647509",
+    appId: "1:616109647509:web:a1918d4795711645c39d9c",
+    measurementId: "G-1V160PS8CE"
+  };
 
-      if (uniqueDays >= 3) {
-        statusBadge.textContent = '✨ 分析可能';
-        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800';
-        lockHint.textContent = `過去3週間分（${uniqueDays}日分・計${history.length}件）の実績から分析できます。`;
-        btn.disabled = false;
-        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm cursor-pointer';
-        btn.innerHTML = '<span>📊 過去3週間の振り返りを生成</span>';
+  let app, auth, db;
+  
+  if(firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+    
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        window.currentUser = user;
+        document.getElementById('authForm').classList.add('hidden');
+        document.getElementById('userInfo').classList.remove('hidden');
+        document.getElementById('userInfo').classList.add('flex');
+        document.getElementById('userName').innerText = user.email;
+        
+        await loadFromFirestore(user.uid);
       } else {
-        const remain = 3 - uniqueDays;
-        statusBadge.textContent = `あと${remain}日で解放`;
-        statusBadge.className = 'text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800';
-        lockHint.textContent = `※最低3日分の実績記録が必要です（あと${remain}日分の記録で解放）。`;
-        btn.disabled = true;
-        btn.className = 'w-full py-2.5 px-4 rounded-xl text-sm font-bold transition flex items-center justify-center gap-2 bg-slate-200 text-slate-400 cursor-not-allowed';
-        btn.innerHTML = `<span>🔒 3日分の記録で振り返りを開始</span>`;
+        window.currentUser = null;
+        document.getElementById('authForm').classList.remove('hidden');
+        document.getElementById('userInfo').classList.add('hidden');
+        document.getElementById('userInfo').classList.remove('flex');
+      }
+    });
+  }
+
+  window.loginWithEmail = () => {
+    if(!auth) return showToast('Firebaseの設定が行われていません。', 'error');
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    if(!email || !password) return showToast('メールアドレスとパスワードを入力してください', 'error');
+    
+    signInWithEmailAndPassword(auth, email, password).catch(err => {
+      console.error(err);
+      showToast('ログインに失敗しました: ' + err.message, 'error');
+    });
+  };
+
+  window.signupWithEmail = () => {
+    if(!auth) return showToast('Firebaseの設定が行われていません。', 'error');
+    const email = document.getElementById('authEmail').value.trim();
+    const password = document.getElementById('authPassword').value;
+    if(!email || !password) return showToast('メールアドレスとパスワードを入力してください', 'error');
+    if(password.length < 6) return showToast('パスワードは6文字以上で入力してください', 'error');
+    
+    createUserWithEmailAndPassword(auth, email, password)
+      .then(async (userCredential) => {
+        if(window.saveToFirestore) {
+          window.currentUser = userCredential.user;
+          await window.saveToFirestore(appState);
+        }
+        showToast('アカウント登録が完了しました！', 'success');
+      })
+      .catch(err => {
+        console.error(err);
+        showToast('登録に失敗しました: ' + err.message, 'error');
+      });
+  };
+
+  window.logoutUser = () => {
+    if(auth) signOut(auth);
+    showToast('ログアウトしました', 'info');
+  };
+
+  window.saveToFirestore = async (state) => {
+    if(!db || !window.currentUser) return;
+    try {
+      await setDoc(doc(db, "users", window.currentUser.uid), {
+        routines: state.routines,
+        todos: state.todos,
+        schedule: state.schedule
+      });
+    } catch(e) {
+      console.error("Firestore Save Error:", e);
+    }
+  };
+
+  async function loadFromFirestore(uid) {
+    try {
+      const docSnap = await getDoc(doc(db, "users", uid));
+      if (docSnap.exists()) {
+        const data = docSnap.data();
+        appState.routines = data.routines || [];
+        appState.todos = data.todos || [];
+        appState.schedule = data.schedule || {};
+        
+        localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
+        localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
+        localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
+        
+        if(typeof updateUI === 'function') updateUI();
+      }
+    } catch (e) {
+      console.error("Firestore Load Error:", e);
+    }
+  }
+  </script>
+  <script>
+  // --- 状態管理 ---
+  let appState = {
+    routines: [],
+    todos: [],
+    schedule: {}, 
+    currentCalendarDate: new Date(),
+    selectedDate: new Date(),
+    condition: 'normal' // 'great' | 'normal' | 'tired'
+  };
+
+  let cachedReviewHtml = null;
+
+  const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
+
+  const CONDITION_LABELS = {
+    great: '絶好調（集中力が高く、少し多めや難易度の高いタスクも積極的にこなせる状態）',
+    normal: '普通（標準的なペースと集中力）',
+    tired: '疲れ気味（集中力が落ちているため、1回の作業時間を短めに区切り、休憩や余裕時間を多めに確保すべき状態）'
+  };
+
+  function toDateString(date) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+  }
+
+  // コンディション切り替え
+  function setCondition(cond) {
+    appState.condition = cond;
+    localStorage.setItem('ai_arch_condition', cond);
+
+    document.querySelectorAll('.cond-btn').forEach(btn => {
+      btn.classList.remove('bg-white', 'text-indigo-700', 'text-emerald-700', 'text-amber-700', 'shadow-sm');
+      btn.classList.add('text-gray-500');
+    });
+
+    const activeBtn = document.getElementById(`cond-${cond}`);
+    if (activeBtn) {
+      activeBtn.classList.remove('text-gray-500');
+      activeBtn.classList.add('bg-white', 'shadow-sm');
+      if (cond === 'great') activeBtn.classList.add('text-emerald-700');
+      else if (cond === 'tired') activeBtn.classList.add('text-amber-700');
+      else activeBtn.classList.add('text-indigo-700');
+    }
+  }
+
+  // スマホ用サイドバー開閉
+  function toggleSidebar() {
+    const sidebar = document.getElementById('sidebar');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    sidebar.classList.toggle('-translate-x-full');
+    backdrop.classList.toggle('hidden');
+  }
+
+  // 設定モーダル開閉
+  function toggleSettingsModal() {
+    const modal = document.getElementById('settingsModal');
+    if (modal.classList.contains('hidden')) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    } else {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+  }
+
+  // --- 初期化 ---
+  document.addEventListener('DOMContentLoaded', () => {
+    appState.routines = JSON.parse(localStorage.getItem('ai_arch_routines')) || [];
+    appState.todos = JSON.parse(localStorage.getItem('ai_arch_todos')) || [];
+    appState.schedule = JSON.parse(localStorage.getItem('ai_arch_schedule')) || {};
+    const savedCond = localStorage.getItem('ai_arch_condition') || 'normal';
+    setCondition(savedCond);
+    
+    document.getElementById('todoDeadline').valueAsDate = new Date();
+    
+    const labelsContainer = document.getElementById('timeLabels');
+    let labelsHtml = '';
+    for(let i = 0; i < 24; i++) {
+      labelsHtml += `<div class="absolute w-full text-center text-xs font-bold text-gray-400" style="top: ${i * 60 - 8}px;">${i}:00</div>`;
+    }
+    labelsContainer.innerHTML = labelsHtml;
+
+    updateUI();
+    
+    setTimeout(scrollToCurrentTime, 100);
+    setInterval(renderTimeline, 60000);
+  });
+
+  function scrollToCurrentTime() {
+    const now = new Date();
+    if(toDateString(appState.selectedDate) === toDateString(now)) {
+      const scroll = document.getElementById('timelineScroll');
+      scroll.scrollTop = Math.max(0, (now.getHours() * 60 + now.getMinutes()) - 120);
+    } else {
+      document.getElementById('timelineScroll').scrollTop = 6 * 60;
+    }
+  }
+
+  function saveData() {
+    localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
+    localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
+    localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
+    cachedReviewHtml = null; // データ更新時は振り返りキャッシュをリセット
+    
+    if(window.saveToFirestore && window.currentUser) {
+      window.saveToFirestore(appState);
+    }
+  }
+
+  function updateUI() {
+    renderRoutines();
+    renderTodos();
+    renderMiniCalendar();
+    renderTimeline();
+    updateReviewButtonState();
+  }
+
+  function generateId() { return Math.random().toString(36).substr(2, 9); }
+
+  // --- 過去3週間の記録日数カウントと振り返りボタン状態更新 ---
+  function getRecordedDaysCount() {
+    const now = new Date();
+    const threeWeeksAgo = new Date(now);
+    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
+    const startStr = toDateString(threeWeeksAgo);
+    const todayStr = toDateString(now);
+
+    let count = 0;
+    for (const [dateStr, tasks] of Object.entries(appState.schedule)) {
+      if (dateStr >= startStr && dateStr <= todayStr && Array.isArray(tasks) && tasks.length > 0) {
+        count++;
+      }
+    }
+    return count;
+  }
+
+  function updateReviewButtonState() {
+    const btn = document.getElementById('reviewBtn');
+    const icon = document.getElementById('reviewBtnIcon');
+    const text = document.getElementById('reviewBtnText');
+    if (!btn) return;
+
+    const daysCount = getRecordedDaysCount();
+    if (daysCount >= 3) {
+      btn.disabled = false;
+      btn.className = "bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-2 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm cursor-pointer";
+      icon.className = "fa-solid fa-chart-line text-indigo-600";
+      text.innerHTML = `<span class="hidden sm:inline">3週間振り返り</span><span class="sm:hidden">振り返り</span>`;
+      btn.title = `過去3週間の記録（${daysCount}日分）を振り返る`;
+    } else {
+      btn.disabled = true;
+      btn.className = "bg-gray-100 text-gray-400 border border-gray-200 px-3 py-2 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed";
+      icon.className = "fa-solid fa-lock";
+      text.innerText = `振り返り (${daysCount}/3日)`;
+      btn.title = `最低3日目の記録から使用できます（現在 ${daysCount}/3日目）`;
+    }
+  }
+
+  // --- 振り返りモーダル操作とAI分析 ---
+  function openReviewModal() {
+    if (getRecordedDaysCount() < 3) {
+      return showToast('振り返り機能は3日目の記録から利用できます', 'info');
+    }
+    const modal = document.getElementById('reviewModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    generateWeeklyReview(false);
+  }
+
+  function closeReviewModal() {
+    const modal = document.getElementById('reviewModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  async function generateWeeklyReview(forceRefresh = false) {
+    const contentEl = document.getElementById('reviewContent');
+    const summaryEl = document.getElementById('reviewStatsSummary');
+
+    const now = new Date();
+    const threeWeeksAgo = new Date(now);
+    threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
+    const startStr = toDateString(threeWeeksAgo);
+    const todayStr = toDateString(now);
+
+    const historyData = {};
+    let successCount = 0;
+    let overtimeCount = 0;
+    let failedCount = 0;
+    let totalCount = 0;
+
+    for (const [dateStr, tasks] of Object.entries(appState.schedule)) {
+      if (dateStr >= startStr && dateStr <= todayStr && Array.isArray(tasks) && tasks.length > 0) {
+        historyData[dateStr] = tasks.map(t => {
+          totalCount++;
+          if (t.status === 'success') successCount++;
+          else if (t.status === 'overtime') overtimeCount++;
+          else if (t.status === 'failed') failedCount++;
+          return {
+            title: t.title,
+            startTime: t.startTime,
+            endTime: t.endTime,
+            status: t.status || 'unmarked'
+          };
+        });
       }
     }
 
-    // --- 実績ログ描画 ---
-    function renderHistory() {
-      const container = document.getElementById('historyList');
-      document.getElementById('historyCount').textContent = `${history.length}件`;
-      if (history.length === 0) {
-        container.innerHTML = '<p class="text-slate-400 text-center py-3">まだ実績データがありません。スケジュール実行後に記録しましょう。</p>';
-        return;
-      }
-      const statusMap = {
-        completed: { label: '完了', cls: 'bg-emerald-100 text-emerald-800' },
-        overtime: { label: '時間超過', cls: 'bg-amber-100 text-amber-800' },
-        failed: { label: '未完了', cls: 'bg-rose-100 text-rose-800' }
-      };
-      container.innerHTML = [...history].reverse().map(h => {
-        const st = statusMap[h.status] || statusMap.completed;
-        return `
-          <div class="flex items-center justify-between py-1.5 px-2.5 rounded-lg bg-slate-50 border border-slate-100">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="text-[10px] text-slate-400 shrink-0">${h.date.slice(5)}</span>
-              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${st.cls}">${st.label}</span>
-              <span class="truncate font-medium text-slate-700">${h.title}</span>
-            </div>
-            <span class="text-[10px] text-slate-500 shrink-0 ml-2">${h.tag ? `#${h.tag}` : `${h.duration}分`}</span>
-          </div>
-        `;
-      }).join('');
+    summaryEl.innerHTML = `
+      <div class="bg-green-50 border border-green-200 rounded-lg p-2">
+        <div class="text-[11px] font-bold text-green-700">完了</div>
+        <div class="text-lg font-black text-green-800">${successCount}<span class="text-xs font-normal ml-0.5">件</span></div>
+      </div>
+      <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-2">
+        <div class="text-[11px] font-bold text-yellow-700">時間超過</div>
+        <div class="text-lg font-black text-yellow-800">${overtimeCount}<span class="text-xs font-normal ml-0.5">件</span></div>
+      </div>
+      <div class="bg-red-50 border border-red-200 rounded-lg p-2">
+        <div class="text-[11px] font-bold text-red-700">未実施・失敗</div>
+        <div class="text-lg font-black text-red-800">${failedCount}<span class="text-xs font-normal ml-0.5">件</span></div>
+      </div>
+    `;
+
+    if (cachedReviewHtml && !forceRefresh) {
+      contentEl.innerHTML = cachedReviewHtml;
+      return;
     }
 
-    // --- Gemini API 呼び出し共通関数 ---
-    async function callGeminiJSON(promptText) {
-      const res = await fetch('/api/schedule', {
+    contentEl.innerHTML = `
+      <div class="flex flex-col items-center justify-center py-8 text-gray-500">
+        <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
+        <p class="text-xs font-bold">専属マネージャーが過去3週間の傾向を分析中...</p>
+      </div>
+    `;
+
+    try {
+      const reviewPrompt = `あなたはユーザーの専属学習マネージャーAIです。
+提供された過去最大3週間（21日間）のスケジュール実績データをもとに、ユーザーの行動傾向を簡潔で分かりやすく振り返ってください。
+
+【分析の観点】
+1. 全体の達成傾向と集中しやすい時間帯
+2. 時間超過(overtime)や失敗(failed)が起きやすいパターン（もし未記録unmarkedが多い場合は、完了ボタンでの記録を優しく促す）
+3. 明日からのスケジュール管理に向けた具体的なワンポイントアドバイス
+
+【出力ルール】
+- 必ず以下のJSON形式のみで出力してください（マークダウン記号は不要）。
+{
+  "goodPoints": "よくできている点・強み（2文程度）",
+  "cautionPoints": "つまずきやすい傾向・注意点（2文程度）",
+  "nextAdvice": "専属マネージャーからの具体的アドバイス（2文程度）"
+}
+
+【過去3週間の実績データ】
+${JSON.stringify(historyData, null, 2)}`;
+
+      const response = await fetch('/api/schedule', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          generationConfig: { responseMimeType: 'application/json' }
+          contents: [{ parts: [{ text: reviewPrompt }] }],
+          generationConfig: {
+            temperature: 0.3,
+            responseMimeType: "application/json"
+          }
         })
       });
-      const data = await res.json();
-      if (!res.ok || data.error) {
-        throw new Error(data.error?.message || `HTTPエラー (${res.status})`);
-      }
-      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-      const cleaned = rawText.replace(/```json\n?|```/g, '').trim();
-      return JSON.parse(cleaned);
-    }
 
-    // --- AIスケジュール構築 ---
-    document.getElementById('buildScheduleBtn').addEventListener('click', async () => {
-      if (tasks.length === 0) {
-        showToast('先にタスクを1つ以上追加してください', true);
-        return;
-      }
-      const btn = document.getElementById('buildScheduleBtn');
-      const startTime = document.getElementById('startTime').value;
-      const endTime = document.getElementById('endTime').value;
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error?.message || "HTTP " + response.status);
 
-      btn.disabled = true;
-      btn.innerHTML = '<span class="animate-spin">⏳</span> AIが構築中...';
-
-      const condInstruction = {
-        great: 'ユーザーは今日「絶好調」です。重いタスクや最優先タスクを前半に集中配置し、休憩は短めにして効率を最大化してください。',
-        normal: 'ユーザーは今日「普通」の体調です。過去3週間の実績傾向（時間超過しやすいタスクは余裕を持たせる等）を踏まえてバランス良く組んでください。',
-        tired: 'ユーザーは今日「疲れ気味」です。無理をさせず、1ブロック30〜45分以内に区切ってこまめに休憩を入れてください。優先度が「余裕あり(low)」のタスクは今日やらず翌日以降に回す判断をし、その旨をアドバイスに書いてください。'
-      }[currentCondition];
-
-      const recentHistory = history.slice(-30);
-
-      const prompt = `あなたはユーザーの行動データを学習する専属AIスケジュールマネージャーです。
-以下の条件と過去3週間の実績データをもとに、今日の最適スケジュールを作成してください。
-
-【今日の条件】
-- コンディション: ${currentCondition} (${condInstruction})
-- 活動可能時間: ${startTime} 〜 ${endTime}
-- 今日のタスク一覧: ${JSON.stringify(tasks)}
-
-【過去3週間の実績履歴（直近最大30件）】
-${recentHistory.length > 0 ? JSON.stringify(recentHistory) : 'まだ履歴がありません（初回利用）'}
-
-【出力フォーマット（厳密なJSONのみ）】
-{
-  "briefing": "今日のコンディションと過去実績を踏まえた、専属マネージャーからの温かい作戦コメント（2〜3文）",
-  "blocks": [
-    {
-      "time": "16:00 - 16:45",
-      "title": "タスク名または休憩",
-      "type": "task または break",
-      "duration": 45,
-      "reason": "なぜこの時間帯・長さにしたかの短い理由（1文）"
-    }
-  ]
-}`;
-
-      try {
-        const result = await callGeminiJSON(prompt);
-        currentSchedule = result;
-        localStorage.setItem(STORAGE_KEYS.SCHEDULE, JSON.stringify(result));
-        renderSchedule();
-        showToast('今日のスケジュールを構築しました！');
-      } catch (err) {
-        showToast(`AI生成エラー: ${err.message}`, true);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = '<span>✨ AIスケジュール構築</span>';
-      }
-    });
-
-    // --- タイムライン描画 ---
-    function renderSchedule() {
-      const container = document.getElementById('scheduleContainer');
-      const briefingBox = document.getElementById('managerBriefing');
-      const briefingText = document.getElementById('managerBriefingText');
-
-      if (!currentSchedule || !currentSchedule.blocks) return;
-
-      if (currentSchedule.briefing) {
-        briefingBox.classList.remove('hidden');
-        briefingText.textContent = currentSchedule.briefing;
+      let aiText = data.candidates[0].content.parts[0].text.trim();
+      aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const firstBrace = aiText.indexOf('{');
+      const lastBrace = aiText.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        aiText = aiText.substring(firstBrace, lastBrace + 1);
       }
 
-      container.innerHTML = currentSchedule.blocks.map((b, i) => {
-        if (b.type === 'break') {
-          return `
-            <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-teal-50/70 border border-teal-100 text-teal-800 text-xs">
-              <span class="font-bold shrink-0">${b.time}</span>
-              <span>☕ ${b.title}（${b.duration}分）</span>
-              <span class="text-teal-600 text-[11px] ml-auto hidden sm:inline">${b.reason || ''}</span>
+      const parsed = JSON.parse(aiText);
+      const html = `
+        <div class="space-y-3">
+          <div class="bg-white p-3 rounded-lg border border-green-100">
+            <div class="text-xs font-bold text-green-700 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-thumbs-up"></i> 強み・うまくいっている点
             </div>
-          `;
-        }
-        return `
-          <div class="p-4 rounded-xl border border-slate-200 bg-white hover:border-indigo-300 transition shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-              <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-md">${b.time}</span>
-              <span class="text-[11px] text-slate-400">予定: ${b.duration}分</span>
-            </div>
-            <div class="font-bold text-sm text-slate-800 mb-1">${b.title}</div>
-            <p class="text-xs text-slate-500 mb-3">💡 ${b.reason || ''}</p>
-            <div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
-              <button type="button" onclick="openRecordModal(${i}, 'completed')" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition">✅ 完了</button>
-              <button type="button" onclick="openRecordModal(${i}, 'overtime')" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition">⏰ 時間超過</button>
-              <button type="button" onclick="openRecordModal(${i}, 'failed')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">💦 未完了</button>
-            </div>
+            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${parsed.goodPoints || ''}</p>
           </div>
-        `;
-      }).join('');
+          <div class="bg-white p-3 rounded-lg border border-amber-100">
+            <div class="text-xs font-bold text-amber-700 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass-chart"></i> 注意したいパターン
+            </div>
+            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${parsed.cautionPoints || ''}</p>
+          </div>
+          <div class="bg-indigo-50/70 p-3 rounded-lg border border-indigo-100">
+            <div class="text-xs font-bold text-indigo-700 mb-1 flex items-center gap-1.5">
+              <i class="fa-solid fa-user-tie"></i> マネージャーからの提案
+            </div>
+            <p class="text-xs md:text-sm text-indigo-950 font-medium leading-relaxed">${parsed.nextAdvice || ''}</p>
+          </div>
+        </div>
+      `;
+      cachedReviewHtml = html;
+      contentEl.innerHTML = html;
+    } catch (e) {
+      console.error("Review Error:", e);
+      contentEl.innerHTML = `<p class="text-xs text-red-600 font-bold py-4 text-center">振り返りの生成に失敗しました: ${e.message}</p>`;
+    }
+  }
+
+  // --- ルーティン管理 ---
+  function addRoutine() {
+    const name = document.getElementById('routineName').value.trim();
+    const start = document.getElementById('routineStart').value;
+    const end = document.getElementById('routineEnd').value;
+    
+    const checkboxes = document.querySelectorAll('.routine-day:checked');
+    const days = Array.from(checkboxes).map(cb => parseInt(cb.value));
+
+    if (!name || !start || !end) return showToast('ルーティンの全項目を入力してください', 'error');
+    if (days.length === 0) return showToast('曜日を1つ以上選択してください', 'error');
+
+    appState.routines.push({ id: generateId(), name, start, end, days });
+    document.getElementById('routineName').value = '';
+    
+    saveData(); 
+    updateUI();
+  }
+
+  function deleteRoutine(id) {
+    appState.routines = appState.routines.filter(r => r.id !== id);
+    saveData(); updateUI();
+  }
+
+  function renderRoutines() {
+    const c = document.getElementById('routinesList');
+    c.innerHTML = appState.routines.map(r => {
+      const rDays = r.days || [0,1,2,3,4,5,6];
+      const daysStr = rDays.length === 7 ? '毎日' : rDays.map(d => DAY_NAMES[d]).join('・');
+      
+      return `
+      <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded border border-gray-200 text-xs shadow-sm">
+        <div class="truncate">
+          <div class="font-bold text-gray-700 text-sm">${r.name}</div>
+          <div class="text-[10px] text-gray-500 mt-0.5">${daysStr} | ${r.start}-${r.end}</div>
+        </div>
+        <button onclick="deleteRoutine('${r.id}')" class="text-red-400 hover:text-red-600 p-2"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+      `}).join('');
+  }
+
+  // --- タスク管理 ---
+  function addTodo() {
+    const name = document.getElementById('todoName').value.trim();
+    const deadline = document.getElementById('todoDeadline').value;
+    if (!name || !deadline) return showToast('タスク名と期限日を入力してください', 'error');
+
+    appState.todos.push({ id: generateId(), title: name, deadline, completed: false });
+    document.getElementById('todoName').value = '';
+    saveData(); updateUI();
+  }
+
+  function deleteTodo(id) {
+    appState.todos = appState.todos.filter(t => t.id !== id);
+    saveData(); updateUI();
+  }
+
+  function renderTodos() {
+    const c = document.getElementById('todosList');
+    const now = new Date();
+    now.setHours(0,0,0,0);
+
+    c.innerHTML = appState.todos.filter(t=>!t.completed).map(t => {
+      const target = new Date(t.deadline); target.setHours(0,0,0,0);
+      const daysLeft = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
+      const daysText = daysLeft >= 0 ? `残り${daysLeft}日` : '期限切れ';
+      const color = daysLeft < 2 ? 'text-red-600 font-bold' : 'text-indigo-600';
+      return `
+      <div class="flex justify-between items-center bg-white px-3 py-2 rounded border border-indigo-100 shadow-sm">
+        <div class="truncate pr-2">
+          <span class="font-bold text-gray-800 text-sm block truncate">${t.title}</span>
+          <span class="text-xs ${color} block mt-0.5">${t.deadline} (${daysText})</span>
+        </div>
+        <button onclick="deleteTodo('${t.id}')" class="text-red-400 hover:text-red-600 p-2"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+      `}).join('');
+  }
+
+  // --- ミニカレンダー ---
+  function changeMonth(delta) {
+    appState.currentCalendarDate.setMonth(appState.currentCalendarDate.getMonth() + delta);
+    renderMiniCalendar();
+  }
+
+  function selectDate(dateString) {
+    appState.selectedDate = new Date(dateString);
+    updateUI();
+    scrollToCurrentTime();
+    if(window.innerWidth < 768) toggleSidebar();
+  }
+
+  function renderMiniCalendar() {
+    const year = appState.currentCalendarDate.getFullYear();
+    const month = appState.currentCalendarDate.getMonth();
+    document.getElementById('miniCalendarMonthYear').innerText = `${year}年 ${month + 1}月`;
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    
+    let html = '';
+    for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+
+    const todayStr = toDateString(new Date());
+    const selectedStr = toDateString(appState.selectedDate);
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const d = new Date(year, month, day);
+      const dateStr = toDateString(d);
+      
+      const isSelected = dateStr === selectedStr;
+      const isToday = dateStr === todayStr;
+      const hasTasks = (appState.schedule[dateStr] && appState.schedule[dateStr].length > 0);
+      
+      let cls = 'aspect-square rounded flex items-center justify-center cursor-pointer relative transition-all font-medium ';
+      if (isSelected) cls += 'bg-indigo-600 text-white shadow-md';
+      else if (isToday) cls += 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+      else cls += 'hover:bg-gray-100 text-gray-700';
+
+      html += `
+      <div class="${cls}" onclick="selectDate('${dateStr}')">
+        ${day}
+        ${hasTasks && !isSelected ? `<div class="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-blue-500"></div>` : ''}
+        ${hasTasks && isSelected ? `<div class="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-white opacity-80"></div>` : ''}
+      </div>
+      `;
+    }
+    document.getElementById('miniCalendarGrid').innerHTML = html;
+  }
+
+  // --- 縦型タイムライン描画 ---
+  function renderTimeline() {
+    const dateStr = toDateString(appState.selectedDate);
+    const currentDayOfWeek = appState.selectedDate.getDay();
+    
+    document.getElementById('mainDateDisplay').innerText = `${appState.selectedDate.getMonth() + 1}月${appState.selectedDate.getDate()}日 (${DAY_NAMES[currentDayOfWeek]})`;
+    
+    const now = new Date();
+    const todayStr = toDateString(now);
+    const isToday = dateStr === todayStr;
+    document.getElementById('mainDateSubDisplay').innerText = isToday ? "Today's Schedule" : "Scheduled Plan";
+
+    const cLine = document.getElementById('currentTimeLine');
+    if (isToday) {
+      cLine.style.display = 'flex';
+      cLine.style.top = `${now.getHours() * 60 + now.getMinutes()}px`;
+    } else {
+      cLine.style.display = 'none';
     }
 
-    // --- 実績記録モーダル制御 ---
-    window.openRecordModal = function(blockIdx, status) {
-      const block = currentSchedule.blocks[blockIdx];
-      pendingRecord = {
-        date: getTodayStr(),
-        timeSlot: block.time,
-        title: block.title,
-        duration: block.duration,
-        status: status,
-        condition: currentCondition
+    const eventsContainer = document.getElementById('eventsContainer');
+    eventsContainer.innerHTML = '';
+
+    let todaysEvents = [];
+
+    appState.routines.forEach(r => {
+      const rDays = r.days || [0,1,2,3,4,5,6];
+      if (rDays.includes(currentDayOfWeek)) {
+        todaysEvents.push({...r, type: 'routine', title: r.name, startTime: r.start, endTime: r.end});
+      }
+    });
+
+    if (appState.schedule[dateStr]) {
+      appState.schedule[dateStr].forEach(t => todaysEvents.push({...t, type: 'task'}));
+    }
+
+    todaysEvents.forEach(ev => {
+      const [startH, startM] = ev.startTime.split(':').map(Number);
+      let [endH, endM] = ev.endTime.split(':').map(Number);
+      if(endH < startH || (endH === startH && endM < startM)) endH += 24; 
+
+      const top = startH * 60 + startM;
+      const height = (endH * 60 + endM) - top;
+
+      if (ev.type === 'routine') {
+        eventsContainer.innerHTML += `
+        <div class="absolute left-0 right-0 bg-gray-200/60 border-l-4 border-gray-400 rounded-r-md p-1.5 md:p-2 pointer-events-none flex flex-col justify-center overflow-hidden z-10" 
+        style="top: ${top}px; height: ${height}px;">
+          <span class="text-xs md:text-sm font-bold text-gray-500 truncate">${ev.title}</span>
+          <span class="text-[10px] md:text-xs text-gray-400">${ev.startTime} - ${ev.endTime}</span>
+        </div>
+        `;
+      } else {
+        const isPast = dateStr < todayStr || (isToday && (endH * 60 + endM) < (now.getHours() * 60 + now.getMinutes()));
+        
+        let bgClass = 'bg-blue-50 border-blue-500 text-blue-900 shadow-sm';
+        if (ev.status === 'success') bgClass = 'bg-green-50 border-green-500 text-green-900 opacity-80';
+        if (ev.status === 'overtime') bgClass = 'bg-yellow-50 border-yellow-500 text-yellow-900';
+        if (ev.status === 'failed') bgClass = 'bg-red-50 border-red-500 text-red-900';
+        if (isPast && !ev.status) bgClass = 'bg-gray-100 border-gray-400 text-gray-600 opacity-70';
+
+        eventsContainer.innerHTML += `
+        <div class="absolute left-0 right-0 ${bgClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col z-20 hover:z-40 focus:z-40 outline-none cursor-pointer" 
+        style="top: ${top}px; height: ${height}px;" tabindex="0">
+        
+          <!-- テキスト表示部 -->
+          <div class="flex-1 pointer-events-none overflow-hidden p-1.5 md:p-2">
+            <span class="text-sm md:text-base font-bold block truncate leading-tight">${ev.title}</span>
+            <span class="text-[10px] md:text-xs font-semibold opacity-70 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
+          </div>
+          
+          <!-- アクションメニュー -->
+          <div class="absolute bottom-0 translate-y-[95%] left-0 right-0 flex justify-around items-center bg-white/95 backdrop-blur-md border border-gray-100 rounded-md p-1.5 md:py-2 opacity-0 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 transition-all shadow-xl z-50 pointer-events-auto transform scale-95 group-hover:scale-100 group-focus:scale-100">
+            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'success')" class="flex-1 mx-0.5 bg-green-50 text-green-600 hover:bg-green-100 py-1.5 rounded text-xs font-black transition-colors" title="完了">
+              <i class="fa-solid fa-circle-check"></i> 完了
+            </button>
+            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'overtime')" class="flex-1 mx-0.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 py-1.5 rounded text-xs font-black transition-colors" title="時間超過">
+              <i class="fa-solid fa-clock"></i> 超過
+            </button>
+            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'failed')" class="flex-1 mx-0.5 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded text-xs font-black transition-colors" title="失敗・未実施">
+              <i class="fa-solid fa-xmark"></i> 失敗
+            </button>
+          </div>
+          
+          <!-- ステータスアイコン -->
+          ${ev.status ? `
+          <div class="absolute top-1 md:top-2 right-1.5 md:right-3 text-sm md:text-lg opacity-80 pointer-events-none bg-white/50 rounded-full px-1">
+            ${ev.status === 'success' ? '<i class="fa-solid fa-circle-check text-green-500"></i>' : ''}
+            ${ev.status === 'overtime' ? '<i class="fa-solid fa-circle-exclamation text-yellow-500"></i>' : ''}
+            ${ev.status === 'failed' ? '<i class="fa-solid fa-circle-xmark text-red-500"></i>' : ''}
+          </div>
+          ` : ''}
+        </div>
+        `;
+      }
+    });
+  }
+
+  // --- トースト ---
+  function showToast(msg, type = 'info') {
+    const c = document.getElementById('toastContainer');
+    const t = document.createElement('div');
+    const colors = { 'info': 'bg-blue-600', 'success': 'bg-green-600', 'error': 'bg-red-600' };
+    const icons = { 'info': 'fa-info-circle', 'success': 'fa-check-circle', 'error': 'fa-triangle-exclamation' };
+
+    t.className = `flex items-center gap-3 px-4 py-3 md:px-5 md:py-4 rounded-lg shadow-xl text-white text-xs md:text-sm font-bold pointer-events-auto toast-enter-active ${colors[type]}`;
+    t.innerHTML = `<i class="fa-solid ${icons[type]} text-lg md:text-xl"></i><span class="flex-1">${msg}</span>`;
+    c.appendChild(t);
+
+    setTimeout(() => {
+      t.classList.remove('toast-enter-active'); t.classList.add('toast-leave-active');
+      setTimeout(() => t.remove(), 300);
+    }, 4000);
+  }
+
+  // --- タスクのフィードバック ---
+  async function handleTaskFeedback(dateStr, taskId, status) {
+    const taskIndex = appState.schedule[dateStr].findIndex(t => t.id === taskId);
+    if(taskIndex === -1) return;
+
+    appState.schedule[dateStr][taskIndex].status = status;
+    saveData();
+    renderTimeline();
+    updateReviewButtonState();
+
+    if (status === 'success') {
+      showToast('タスク完了！素晴らしいです！', 'success');
+    } else {
+      showToast('遅れを検知しました。AIが残りのスケジュールを自動再構築します...', 'info');
+      await generateSchedule(true, status);
+    }
+  }
+
+  // --- AI スケジュール生成 ---
+  async function generateSchedule(isReschedule = false, triggerStatus = null) {
+    const activeTodos = appState.todos.filter(t => !t.completed);
+    if (activeTodos.length === 0) return showToast('未完了のタスクがありません', 'error');
+
+    const overlay = document.getElementById('loadingOverlay');
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+
+    if(window.innerWidth < 768 && !document.getElementById('sidebar').classList.contains('-translate-x-full')) {
+      toggleSidebar();
+    }
+
+    try {
+      const now = new Date();
+      
+      const contextRoutines = appState.routines.map(r => ({
+        name: r.name,
+        start: r.start,
+        end: r.end,
+        activeDaysOfWeek: (r.days || [0,1,2,3,4,5,6]).map(d => DAY_NAMES[d])
+      }));
+
+      // 過去3週間のパフォーマンスデータを抽出
+      const pastPerformance = {};
+      const threeWeeksAgo = new Date(now);
+      threeWeeksAgo.setDate(threeWeeksAgo.getDate() - 21);
+
+      for(let d = new Date(threeWeeksAgo); d < now; d.setDate(d.getDate()+1)) {
+        const dStr = toDateString(d);
+        if(appState.schedule[dStr]) {
+          pastPerformance[dStr] = appState.schedule[dStr].map(t => ({
+            title: t.title,
+            startTime: t.startTime,
+            endTime: t.endTime,
+            status: t.status // 'success', 'overtime', 'failed', null
+          }));
+        }
+      }
+
+      let context = {
+        currentTime: toDateString(now) + ` ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+        currentDayOfWeek: DAY_NAMES[now.getDay()],
+        userCondition: CONDITION_LABELS[appState.condition] || CONDITION_LABELS.normal,
+        routines: contextRoutines,
+        todos: activeTodos,
+        pastPerformance: pastPerformance,
+        mode: isReschedule ? `Reschedule (Reason: User ${triggerStatus} previous task)` : 'Initial Planning'
       };
-      selectedTag = '';
-      document.querySelectorAll('.tag-opt').forEach(b => b.classList.remove('bg-indigo-600', 'text-white', 'border-indigo-600'));
 
-      const statusText = { completed: '完了', overtime: '時間超過', failed: '未完了' }[status];
-      document.getElementById('modalTitle').textContent = `「${statusText}」として記録`;
-      document.getElementById('modalTaskName').textContent = `${block.time} / ${block.title}`;
-      document.getElementById('recordModal').classList.remove('hidden');
-    };
+      const prompt = `あなたは厳格でプロフェッショナルな学習プランナーAIです。
+ユーザーから提供されたタスク(todos)を、**現在時刻から各タスクの期限日(deadline)までの複数日**にわたって分散し、スケジュールを作成してください。
 
-    document.querySelectorAll('.tag-opt').forEach(btn => {
-      btn.addEventListener('click', () => {
-        selectedTag = btn.dataset.tag;
-        document.querySelectorAll('.tag-opt').forEach(b => {
-          const isSel = b === btn;
-          b.classList.toggle('bg-indigo-600', isSel);
-          b.classList.toggle('text-white', isSel);
-          b.classList.toggle('border-indigo-600', isSel);
-        });
-      });
-    });
+【厳守する絶対ルール】
+1. **複数日の出力必須**: 今日1日だけのスケジュールではなく、タスクの期限日までの残り日数を計算し、日付ごとに作業を適切に分割（例: ページ数を日数で割るなど）して、対象となる**すべての日付キー（YYYY-MM-DD）**を含むJSONを出力すること。
+2. **過去時間の禁止**: ユーザーの現在時刻は ${context.currentTime} です。今日（${toDateString(now)}）のスケジュールにおいて、開始時刻は絶対にこの時刻より未来に設定すること。
+3. **固定ルーティンの回避**: 提供された routines の時間帯には絶対にタスクを被せないこと。※routinesには「activeDaysOfWeek（有効な曜日）」が設定されているので、その曜日に合致する日のみ回避してください。
+4. **睡眠時間の確保**: 深夜0:00〜早朝6:00まではタスクを配置しないこと。
+5. **パーソナライズ**: 提供された \`pastPerformance\` (過去3週間のスケジュール実施履歴。status: success=完了, overtime=超過, failed=失敗) を分析し、ユーザーの過去の傾向（集中しやすい時間帯や、失敗・超過しやすいタスク量）を学習・反映させ、現実的で達成可能なパーソナライズされたスケジュールを組むこと。
+6. **今日のコンディション反映**: 提供された \`userCondition\` に応じて負荷を調整すること。「疲れ気味」の場合は1回あたりの作業時間を短め（30〜45分程度）にして間に休憩を挟み、期限に余裕がある作業は翌日以降へ回して今日の負担を軽くすること。「絶好調」の場合は集中して進められるようメリハリをつけて配置すること。
+7. **出力フォーマット**: 出力は必ず以下のJSON構造のみとし、マークダウン（\`\`\`json等）を含めないこと。
 
-    document.getElementById('cancelModalBtn').addEventListener('click', () => {
-      document.getElementById('recordModal').classList.add('hidden');
-    });
-
-    document.getElementById('confirmRecordBtn').addEventListener('click', () => {
-      if (!pendingRecord) return;
-      pendingRecord.tag = selectedTag;
-      history.push(pendingRecord);
-      pruneOldHistory();
-      renderHistory();
-      updateReviewAvailability();
-      document.getElementById('recordModal').classList.add('hidden');
-      showToast('実績を記録しました！次回のAI構築に反映されます。');
-    });
-
-    // --- 過去3週間の振り返り分析実行 ---
-    document.getElementById('generateReviewBtn').addEventListener('click', async () => {
-      const uniqueDays = new Set(history.map(h => h.date)).size;
-      if (uniqueDays < 3) {
-        showToast('振り返り分析は最低3日分の記録が必要です', true);
-        return;
-      }
-
-      const btn = document.getElementById('generateReviewBtn');
-      btn.disabled = true;
-      btn.innerHTML = '<span class="animate-spin">⏳</span> 3週間データを分析中...';
-
-      const prompt = `あなたはユーザーの専属AIマネージャーです。
-以下はユーザーの過去3週間（最大21日間・計${uniqueDays}日分）のタスク実行履歴です。
-このデータから行動傾向を分析し、温かく実践的な振り返りレポートを作成してください。
-
-【実績データ】
-${JSON.stringify(history)}
-
-【出力フォーマット（厳密なJSONのみ）】
+【出力JSON構造】
 {
-  "strength": "達成率が高い時間帯や得意な進め方など、褒めるべき強み（2文程度）",
-  "weakness": "時間超過や未完了が起きやすい時間帯・タスクの特徴や要因タグの傾向（2文程度）",
-  "advice": "明日からのスケジュール管理で意識すべき具体的な改善アクション（2文程度）"
-}`;
+  "schedule": {
+    "2026-10-25": [
+      { "title": "数学 1〜5ページ", "startTime": "19:30", "endTime": "20:30", "status": null }
+    ],
+    "2026-10-26": [
+      { "title": "数学 6〜10ページ", "startTime": "16:00", "endTime": "17:00", "status": null }
+    ]
+  }
+}
 
-      try {
-        const report = await callGeminiJSON(prompt);
-        document.getElementById('reviewStrength').textContent = report.strength;
-        document.getElementById('reviewWeakness').textContent = report.weakness;
-        document.getElementById('reviewAdvice').textContent = report.advice;
-        document.getElementById('reviewResultBox').classList.remove('hidden');
-        showToast('過去3週間の振り返りレポートを作成しました！');
-      } catch (err) {
-        showToast(`分析エラー: ${err.message}`, true);
-      } finally {
-        updateReviewAvailability();
+【現在の状況・入力データ】
+${JSON.stringify(context, null, 2)}`;
+
+      const response = await fetch('/api/schedule', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json"
+          }
+        })
+      });
+
+      const data = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(data.error?.message || "HTTP Request failed with status " + response.status);
       }
-    });
 
-    // 初期描画
-    updateConditionUI();
-    renderTasks();
-    renderHistory();
-    updateReviewAvailability();
-    if (currentSchedule) renderSchedule();
+      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+        throw new Error("APIから有効な応答が返されませんでした。安全フィルターにブロックされた可能性があります。");
+      }
+
+      let aiText = data.candidates[0].content.parts[0].text.trim();
+      aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
+      
+      const firstBrace = aiText.indexOf('{');
+      const lastBrace = aiText.lastIndexOf('}');
+      if(firstBrace !== -1 && lastBrace !== -1) {
+        aiText = aiText.substring(firstBrace, lastBrace + 1);
+      }
+
+      const parsed = JSON.parse(aiText);
+      if (!parsed.schedule || typeof parsed.schedule !== 'object') {
+        throw new Error("不正なJSON構造: scheduleオブジェクトが見つかりません");
+      }
+
+      const todayStr = toDateString(now);
+
+      // 過去3週間分の履歴データは消さずに保持し、今日以降の予定のみを更新対象にする
+      if (!isReschedule) {
+        Object.keys(appState.schedule).forEach(dStr => {
+          if (dStr >= todayStr) {
+            delete appState.schedule[dStr];
+          }
+        });
+      }
+
+      for (const [dateStr, tasks] of Object.entries(parsed.schedule)) {
+        if (dateStr < todayStr) continue;
+        
+        const formattedTasks = tasks.map(t => ({
+          id: generateId(),
+          title: t.title,
+          startTime: t.startTime,
+          endTime: t.endTime,
+          type: 'task',
+          status: null
+        }));
+
+        if (isReschedule && dateStr === todayStr) {
+          const existingCompleted = (appState.schedule[dateStr] || []).filter(t => t.status === 'success' || t.status === 'overtime' || t.status === 'failed');
+          appState.schedule[dateStr] = [...existingCompleted, ...formattedTasks];
+        } else {
+          appState.schedule[dateStr] = formattedTasks;
+        }
+      }
+
+      saveData();
+      updateUI();
+      
+      if(isReschedule) {
+        appState.selectedDate = now;
+        updateUI();
+      }
+      
+      showToast('コンディションと過去実績を反映して最適化しました', 'success');
+
+    } catch (error) {
+      console.error("API Error:", error);
+      showToast('AI生成エラー: ' + error.message, 'error');
+    } finally {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+  }
   </script>
 </body>
 </html>
