@@ -2,59 +2,48 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <!-- スマホでの意図しないズームを防ぐため maximum-scale=1.0 を追加 -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>yours</title>
+  <title>AI学習スケジュール・アーキテクト</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-  /* スクロールバーのカスタマイズ */
   ::-webkit-scrollbar { width: 4px; height: 4px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 2px; }
   ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
   
-  /* タイムラインのグリッド背景 (1時間 = 60px) */
   .timeline-grid {
-    height: 1440px; /* 24時間 * 60px */
+    height: 1440px;
     background-image: linear-gradient(to bottom, #e2e8f0 1px, transparent 1px);
     background-size: 100% 60px;
   }
 
-  /* トーストアニメーション */
   .toast-enter { transform: translateY(100%); opacity: 0; }
   .toast-enter-active { transform: translateY(0); opacity: 1; transition: all 0.3s ease-out; }
   .toast-leave-active { transform: translateY(100%); opacity: 0; transition: all 0.3s ease-in; }
 
-  /* ローディングオーバーレイ */
   #loadingOverlay { backdrop-filter: blur(4px); }
-  
-  /* カスタムチェックボックス */
   .day-cb:checked + span { background-color: #4f46e5; color: white; border-color: #4f46e5; }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex bg-gray-50 text-slate-800 font-sans">
 
-  <!-- モバイル用 サイドバー背景（バックドロップ） -->
+  <!-- モバイル用 サイドバー背景 -->
   <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-gray-900/50 z-30 hidden md:hidden transition-opacity"></div>
 
-  <!-- 左サイドバー (スマホではドロワー、PCでは固定) -->
+  <!-- 左サイドバー -->
   <aside id="sidebar" class="fixed md:relative z-40 w-[85%] max-w-[340px] md:w-80 flex-shrink-0 h-full overflow-y-auto bg-white border-r border-gray-200 flex flex-col p-5 space-y-6 shadow-2xl md:shadow-sm transition-transform duration-300 transform -translate-x-full md:translate-x-0">
-  
-    <!-- ヘッダー -->
     <div class="border-b border-gray-100 pb-4 flex justify-between items-start">
       <div>
         <h1 class="text-base font-bold text-indigo-700 flex items-center gap-2">
-          <i class="fa-solid fa-brain"></i> yours
+          <i class="fa-solid fa-brain"></i> AIスケジュール・アーキテクト
         </h1>
-        <p class="text-xs text-gray-500 mt-1">専属AIマネージャー</p>
+        <p class="text-xs text-gray-500 mt-1">プロフェッショナル学習プランナー</p>
       </div>
       <div class="flex items-center gap-1">
-        <!-- 設定モーダルを開く歯車ボタン -->
         <button onclick="toggleSettingsModal()" class="text-gray-400 hover:text-indigo-600 p-1.5 text-lg transition-colors" title="アカウント・固定ルーティン設定">
           <i class="fa-solid fa-gear"></i>
         </button>
-        <!-- モバイル用 閉じるボタン -->
         <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-gray-600 p-1 text-xl">
           <i class="fa-solid fa-xmark"></i>
         </button>
@@ -91,19 +80,14 @@
       <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-gray-400 mb-1">
         <div class="text-red-400">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-blue-400">土</div>
       </div>
-      <div id="miniCalendarGrid" class="grid grid-cols-7 gap-1 text-sm md:text-xs">
-        <!-- Javascriptで生成 -->
-      </div>
+      <div id="miniCalendarGrid" class="grid grid-cols-7 gap-1 text-sm md:text-xs"></div>
     </div>
   </aside>
 
   <!-- 右側メインエリア -->
   <main class="flex-1 h-full flex flex-col bg-gray-50 relative overflow-hidden w-full">
-  
-    <!-- メインヘッダー (レスポンシブ) -->
     <header class="h-auto py-3 md:py-0 md:h-20 border-b border-gray-200 bg-white flex flex-wrap justify-between items-center gap-2 px-4 md:px-8 flex-shrink-0 z-10 shadow-sm">
       <div class="flex items-center gap-3 md:gap-0">
-        <!-- ハンバーガーメニュー (スマホのみ) -->
         <button onclick="toggleSidebar()" class="md:hidden text-gray-600 hover:text-indigo-600 text-2xl p-1">
           <i class="fa-solid fa-bars"></i>
         </button>
@@ -113,8 +97,8 @@
         </div>
       </div>
       
-      <!-- アクションエリア（コンディション・振り返り・AI構築） -->
-      <div class="flex items-center gap-2 ml-auto">
+      <!-- アクションエリア -->
+      <div class="flex flex-wrap items-center gap-1.5 md:gap-2 ml-auto">
         <!-- コンディション選択 -->
         <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200" title="今日のコンディションを選択">
           <button type="button" onclick="setCondition('great')" id="cond-great" class="cond-btn px-2 py-1 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800">
@@ -129,13 +113,20 @@
         </div>
 
         <!-- 過去3週間の振り返りボタン（3日目から有効化） -->
-        <button id="reviewBtn" onclick="openReviewModal()" disabled class="bg-gray-100 text-gray-400 border border-gray-200 px-3 py-2 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed" title="3日分の記録が溜まると解放されます">
+        <button id="reviewBtn" onclick="openReviewModal()" disabled class="bg-gray-100 text-gray-400 border border-gray-200 px-2.5 py-2 md:px-3 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed" title="3日分の記録が溜まると解放されます">
           <i id="reviewBtnIcon" class="fa-solid fa-lock"></i>
           <span id="reviewBtnText">振り返り (0/3日)</span>
         </button>
 
+        <!-- まとめてリスケジュールボタン -->
+        <button id="rescheduleBtn" onclick="generateSchedule(true)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm" title="各タスクの完了・超過・失敗を選択したあと、まとめて残りの予定を再構築します">
+          <i class="fa-solid fa-arrows-rotate"></i>
+          <span>リスケジュール</span>
+          <span id="delayedCountBadge" class="hidden bg-white text-amber-700 text-[10px] px-1.5 py-0.5 rounded-full font-black leading-none">0</span>
+        </button>
+
         <!-- AIスケジュール構築ボタン -->
-        <button onclick="generateSchedule()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 md:px-5 md:py-2.5 rounded-lg font-bold shadow-md shadow-indigo-200 transition-all flex items-center gap-2 text-xs md:text-sm">
+        <button onclick="generateSchedule(false)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 md:px-5 md:py-2.5 rounded-lg font-bold shadow-md shadow-indigo-200 transition-all flex items-center gap-2 text-xs md:text-sm">
           <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hidden sm:inline">AIスケジュール構築</span><span class="sm:hidden">AI構築</span>
         </button>
       </div>
@@ -144,19 +135,11 @@
     <!-- 24時間 縦型タイムライン -->
     <div class="flex-1 overflow-y-auto relative scroll-smooth" id="timelineScroll">
       <div class="timeline-grid w-full relative" id="timelineContainer">
-      
-        <!-- 時間ラベル -->
         <div id="timeLabels" class="absolute left-0 top-0 bottom-0 w-12 md:w-16 border-r border-gray-200 bg-white/50 z-0"></div>
-        
-        <!-- 現在時刻(NOW)ライン -->
         <div id="currentTimeLine" class="absolute left-12 md:left-16 right-0 h-[2px] bg-red-500 z-30 hidden pointer-events-none flex items-center">
           <div class="w-3 h-3 rounded-full bg-red-500 absolute -left-1.5 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></div>
         </div>
-
-        <!-- スケジュールブロック描画領域 -->
-        <div id="eventsContainer" class="absolute top-0 bottom-0 left-12 md:left-16 right-2 md:right-6 ml-2 md:ml-3 mr-1 md:mr-3">
-          <!-- Javascriptで生成 -->
-        </div>
+        <div id="eventsContainer" class="absolute top-0 bottom-0 left-12 md:left-16 right-2 md:right-6 ml-2 md:ml-3 mr-1 md:mr-3"></div>
       </div>
     </div>
   </main>
@@ -174,10 +157,7 @@
       </div>
       
       <div class="p-6 overflow-y-auto space-y-4">
-        <!-- 集計サマリーバッジ -->
         <div id="reviewStatsSummary" class="grid grid-cols-3 gap-2 text-center"></div>
-
-        <!-- AI分析結果表示エリア -->
         <div id="reviewContent" class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-700 leading-relaxed space-y-3">
           <div class="flex flex-col items-center justify-center py-8 text-gray-500">
             <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
@@ -197,7 +177,7 @@
     </div>
   </div>
 
-  <!-- 設定モーダル (アカウント・固定ルーティン) -->
+  <!-- 設定モーダル -->
   <div id="settingsModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
@@ -210,7 +190,6 @@
       </div>
       
       <div class="p-6 overflow-y-auto space-y-8">
-        <!-- アカウント登録・ログイン（大きめUI） -->
         <div class="space-y-3">
           <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
             <i class="fa-solid fa-cloud text-indigo-500"></i> アカウント・データ同期
@@ -250,7 +229,6 @@
           </div>
         </div>
 
-        <!-- 固定ルーティン設定 -->
         <div class="space-y-3 pt-4 border-t border-gray-100">
           <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
             <i class="fa-solid fa-clock text-indigo-500"></i> 固定ルーティン
@@ -268,7 +246,6 @@
                 <input type="time" id="routineEnd" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-base md:text-sm bg-white">
               </div>
             </div>
-            <!-- 曜日選択 -->
             <div class="pt-1">
               <label class="block text-xs text-gray-500 mb-1.5">繰り返す曜日</label>
               <div class="flex justify-between gap-1.5">
@@ -293,11 +270,11 @@
   <!-- ローディングオーバーレイ -->
   <div id="loadingOverlay" class="fixed inset-0 bg-white/80 z-50 hidden flex-col items-center justify-center text-center px-4">
     <i class="fa-solid fa-circle-notch fa-spin text-5xl text-indigo-600 mb-4"></i>
-    <h3 class="text-xl font-bold text-gray-800">AIがスケジュールを構築中...</h3>
-    <p class="text-sm text-gray-500 mt-2">残り日数とタスク量、今日のコンディションから最適な計画を立てています</p>
+    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">AIがスケジュールを構築中...</h3>
+    <p class="text-sm text-gray-500 mt-2" id="loadingSub">残り日数とタスク量、今日のコンディションから最適な計画を立てています</p>
   </div>
 
-  <!-- トースト通知コンテナ (スマホでは中央下部、PCでは右下) -->
+  <!-- トースト通知コンテナ -->
   <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-6 flex flex-col gap-2 z-[60] pointer-events-none w-[90%] md:w-auto max-w-sm"></div>
 
   <script type="module">
@@ -419,7 +396,7 @@
     schedule: {}, 
     currentCalendarDate: new Date(),
     selectedDate: new Date(),
-    condition: 'normal' // 'great' | 'normal' | 'tired'
+    condition: 'normal'
   };
 
   let cachedReviewHtml = null;
@@ -436,7 +413,6 @@
     return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
   }
 
-  // コンディション切り替え
   function setCondition(cond) {
     appState.condition = cond;
     localStorage.setItem('ai_arch_condition', cond);
@@ -456,7 +432,6 @@
     }
   }
 
-  // スマホ用サイドバー開閉
   function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
@@ -464,7 +439,6 @@
     backdrop.classList.toggle('hidden');
   }
 
-  // 設定モーダル開閉
   function toggleSettingsModal() {
     const modal = document.getElementById('settingsModal');
     if (modal.classList.contains('hidden')) {
@@ -513,7 +487,7 @@
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
     localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
-    cachedReviewHtml = null; // データ更新時は振り返りキャッシュをリセット
+    cachedReviewHtml = null;
     
     if(window.saveToFirestore && window.currentUser) {
       window.saveToFirestore(appState);
@@ -526,9 +500,37 @@
     renderMiniCalendar();
     renderTimeline();
     updateReviewButtonState();
+    updateRescheduleButtonState();
   }
 
   function generateId() { return Math.random().toString(36).substr(2, 9); }
+
+  // --- リスケジュールボタンの件数バッジ・強調更新 ---
+  function updateRescheduleButtonState() {
+    const btn = document.getElementById('rescheduleBtn');
+    const badge = document.getElementById('delayedCountBadge');
+    if (!btn || !badge) return;
+
+    const todayStr = toDateString(new Date());
+    const selectedStr = toDateString(appState.selectedDate);
+    const targetDates = new Set([todayStr, selectedStr]);
+
+    let delayedCount = 0;
+    targetDates.forEach(dStr => {
+      if (appState.schedule[dStr]) {
+        delayedCount += appState.schedule[dStr].filter(t => t.status === 'overtime' || t.status === 'failed').length;
+      }
+    });
+
+    if (delayedCount > 0) {
+      btn.className = "bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-md shadow-amber-200";
+      badge.innerText = delayedCount;
+      badge.classList.remove('hidden');
+    } else {
+      btn.className = "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm";
+      badge.classList.add('hidden');
+    }
+  }
 
   // --- 過去3週間の記録日数カウントと振り返りボタン状態更新 ---
   function getRecordedDaysCount() {
@@ -556,13 +558,13 @@
     const daysCount = getRecordedDaysCount();
     if (daysCount >= 3) {
       btn.disabled = false;
-      btn.className = "bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-2 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm cursor-pointer";
+      btn.className = "bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-2 md:px-3 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm cursor-pointer";
       icon.className = "fa-solid fa-chart-line text-indigo-600";
       text.innerHTML = `<span class="hidden sm:inline">3週間振り返り</span><span class="sm:hidden">振り返り</span>`;
       btn.title = `過去3週間の記録（${daysCount}日分）を振り返る`;
     } else {
       btn.disabled = true;
-      btn.className = "bg-gray-100 text-gray-400 border border-gray-200 px-3 py-2 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed";
+      btn.className = "bg-gray-100 text-gray-400 border border-gray-200 px-2.5 py-2 md:px-3 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed";
       icon.className = "fa-solid fa-lock";
       text.innerText = `振り返り (${daysCount}/3日)`;
       btn.title = `最低3日目の記録から使用できます（現在 ${daysCount}/3日目）`;
@@ -600,12 +602,10 @@
     let successCount = 0;
     let overtimeCount = 0;
     let failedCount = 0;
-    let totalCount = 0;
 
     for (const [dateStr, tasks] of Object.entries(appState.schedule)) {
       if (dateStr >= startStr && dateStr <= todayStr && Array.isArray(tasks) && tasks.length > 0) {
         historyData[dateStr] = tasks.map(t => {
-          totalCount++;
           if (t.status === 'success') successCount++;
           else if (t.status === 'overtime') overtimeCount++;
           else if (t.status === 'failed') failedCount++;
@@ -905,35 +905,42 @@ ${JSON.stringify(historyData, null, 2)}`;
         const isPast = dateStr < todayStr || (isToday && (endH * 60 + endM) < (now.getHours() * 60 + now.getMinutes()));
         
         let bgClass = 'bg-blue-50 border-blue-500 text-blue-900 shadow-sm';
-        if (ev.status === 'success') bgClass = 'bg-green-50 border-green-500 text-green-900 opacity-80';
+        if (ev.status === 'success') bgClass = 'bg-green-50 border-green-500 text-green-900 opacity-85';
         if (ev.status === 'overtime') bgClass = 'bg-yellow-50 border-yellow-500 text-yellow-900';
         if (ev.status === 'failed') bgClass = 'bg-red-50 border-red-500 text-red-900';
         if (isPast && !ev.status) bgClass = 'bg-gray-100 border-gray-400 text-gray-600 opacity-70';
+
+        const successBtnStyle = ev.status === 'success'
+          ? 'bg-green-600 text-white ring-2 ring-green-300'
+          : 'bg-green-50 text-green-600 hover:bg-green-100';
+        const overtimeBtnStyle = ev.status === 'overtime'
+          ? 'bg-yellow-500 text-white ring-2 ring-yellow-300'
+          : 'bg-yellow-50 text-yellow-600 hover:bg-yellow-100';
+        const failedBtnStyle = ev.status === 'failed'
+          ? 'bg-red-600 text-white ring-2 ring-red-300'
+          : 'bg-red-50 text-red-600 hover:bg-red-100';
 
         eventsContainer.innerHTML += `
         <div class="absolute left-0 right-0 ${bgClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col z-20 hover:z-40 focus:z-40 outline-none cursor-pointer" 
         style="top: ${top}px; height: ${height}px;" tabindex="0">
         
-          <!-- テキスト表示部 -->
           <div class="flex-1 pointer-events-none overflow-hidden p-1.5 md:p-2">
             <span class="text-sm md:text-base font-bold block truncate leading-tight">${ev.title}</span>
             <span class="text-[10px] md:text-xs font-semibold opacity-70 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
           </div>
           
-          <!-- アクションメニュー -->
           <div class="absolute bottom-0 translate-y-[95%] left-0 right-0 flex justify-around items-center bg-white/95 backdrop-blur-md border border-gray-100 rounded-md p-1.5 md:py-2 opacity-0 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 transition-all shadow-xl z-50 pointer-events-auto transform scale-95 group-hover:scale-100 group-focus:scale-100">
-            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'success')" class="flex-1 mx-0.5 bg-green-50 text-green-600 hover:bg-green-100 py-1.5 rounded text-xs font-black transition-colors" title="完了">
+            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'success')" class="flex-1 mx-0.5 ${successBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="完了">
               <i class="fa-solid fa-circle-check"></i> 完了
             </button>
-            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'overtime')" class="flex-1 mx-0.5 bg-yellow-50 text-yellow-600 hover:bg-yellow-100 py-1.5 rounded text-xs font-black transition-colors" title="時間超過">
+            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'overtime')" class="flex-1 mx-0.5 ${overtimeBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="時間超過">
               <i class="fa-solid fa-clock"></i> 超過
             </button>
-            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'failed')" class="flex-1 mx-0.5 bg-red-50 text-red-600 hover:bg-red-100 py-1.5 rounded text-xs font-black transition-colors" title="失敗・未実施">
+            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'failed')" class="flex-1 mx-0.5 ${failedBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="失敗・未実施">
               <i class="fa-solid fa-xmark"></i> 失敗
             </button>
           </div>
           
-          <!-- ステータスアイコン -->
           ${ev.status ? `
           <div class="absolute top-1 md:top-2 right-1.5 md:right-3 text-sm md:text-lg opacity-80 pointer-events-none bg-white/50 rounded-full px-1">
             ${ev.status === 'success' ? '<i class="fa-solid fa-circle-check text-green-500"></i>' : ''}
@@ -961,33 +968,52 @@ ${JSON.stringify(historyData, null, 2)}`;
     setTimeout(() => {
       t.classList.remove('toast-enter-active'); t.classList.add('toast-leave-active');
       setTimeout(() => t.remove(), 300);
-    }, 4000);
+    }, 3500);
   }
 
-  // --- タスクのフィードバック ---
-  async function handleTaskFeedback(dateStr, taskId, status) {
+  // --- タスクのフィードバック（複数選択対応・即時再構築なし） ---
+  function handleTaskFeedback(dateStr, taskId, status) {
+    if (!appState.schedule[dateStr]) return;
     const taskIndex = appState.schedule[dateStr].findIndex(t => t.id === taskId);
     if(taskIndex === -1) return;
 
-    appState.schedule[dateStr][taskIndex].status = status;
+    const currentStatus = appState.schedule[dateStr][taskIndex].status;
+    const nextStatus = (currentStatus === status) ? null : status;
+    appState.schedule[dateStr][taskIndex].status = nextStatus;
+
     saveData();
     renderTimeline();
     updateReviewButtonState();
+    updateRescheduleButtonState();
 
-    if (status === 'success') {
-      showToast('タスク完了！素晴らしいです！', 'success');
-    } else {
-      showToast('遅れを検知しました。AIが残りのスケジュールを自動再構築します...', 'info');
-      await generateSchedule(true, status);
+    if (nextStatus === null) {
+      showToast('ステータスの選択を解除しました', 'info');
+    } else if (nextStatus === 'success') {
+      showToast('「完了」として記録しました', 'success');
+    } else if (nextStatus === 'overtime') {
+      showToast('「時間超過」を記録しました。すべて選択後に上の「リスケジュール」を押してください', 'info');
+    } else if (nextStatus === 'failed') {
+      showToast('「失敗」を記録しました。すべて選択後に上の「リスケジュール」を押してください', 'info');
     }
   }
 
-  // --- AI スケジュール生成 ---
-  async function generateSchedule(isReschedule = false, triggerStatus = null) {
+  // --- AI スケジュール生成・一括リスケジュール ---
+  async function generateSchedule(isReschedule = false) {
     const activeTodos = appState.todos.filter(t => !t.completed);
     if (activeTodos.length === 0) return showToast('未完了のタスクがありません', 'error');
 
     const overlay = document.getElementById('loadingOverlay');
+    const loadingTitle = document.getElementById('loadingTitle');
+    const loadingSub = document.getElementById('loadingSub');
+
+    if (isReschedule) {
+      loadingTitle.innerText = '選択した実績をもとに一括リスケジュール中...';
+      loadingSub.innerText = '完了・超過・失敗のすべてを反映して残りの計画を組み直しています';
+    } else {
+      loadingTitle.innerText = 'AIがスケジュールを構築中...';
+      loadingSub.innerText = '残り日数とタスク量、今日のコンディションから最適な計画を立てています';
+    }
+
     overlay.classList.remove('hidden');
     overlay.classList.add('flex');
 
@@ -997,6 +1023,8 @@ ${JSON.stringify(historyData, null, 2)}`;
 
     try {
       const now = new Date();
+      const todayStr = toDateString(now);
+      const selectedStr = toDateString(appState.selectedDate);
       
       const contextRoutines = appState.routines.map(r => ({
         name: r.name,
@@ -1017,19 +1045,50 @@ ${JSON.stringify(historyData, null, 2)}`;
             title: t.title,
             startTime: t.startTime,
             endTime: t.endTime,
-            status: t.status // 'success', 'overtime', 'failed', null
+            status: t.status
           }));
         }
       }
 
+      // リスケジュール時用：今日（および選択日）でユーザーが選択した全タスクのステータス実績
+      const currentDayFeedback = [];
+      const fixedCompletedSlotsToday = [];
+      const checkDates = Array.from(new Set([todayStr, selectedStr]));
+
+      checkDates.forEach(dStr => {
+        if (appState.schedule[dStr]) {
+          appState.schedule[dStr].forEach(t => {
+            if (t.status) {
+              currentDayFeedback.push({
+                date: dStr,
+                title: t.title,
+                startTime: t.startTime,
+                endTime: t.endTime,
+                status: t.status // 'success' | 'overtime' | 'failed'
+              });
+              if (dStr === todayStr) {
+                fixedCompletedSlotsToday.push({
+                  title: t.title,
+                  startTime: t.startTime,
+                  endTime: t.endTime,
+                  status: t.status
+                });
+              }
+            }
+          });
+        }
+      });
+
       let context = {
-        currentTime: toDateString(now) + ` ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+        currentTime: todayStr + ` ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
         currentDayOfWeek: DAY_NAMES[now.getDay()],
         userCondition: CONDITION_LABELS[appState.condition] || CONDITION_LABELS.normal,
         routines: contextRoutines,
         todos: activeTodos,
         pastPerformance: pastPerformance,
-        mode: isReschedule ? `Reschedule (Reason: User ${triggerStatus} previous task)` : 'Initial Planning'
+        mode: isReschedule ? 'Batch Reschedule (Reflect all user-selected statuses below)' : 'Initial Planning',
+        selectedTaskResults: isReschedule ? currentDayFeedback : [],
+        lockedTodaySlots: isReschedule ? fixedCompletedSlotsToday : []
       };
 
       const prompt = `あなたは厳格でプロフェッショナルな学習プランナーAIです。
@@ -1037,12 +1096,16 @@ ${JSON.stringify(historyData, null, 2)}`;
 
 【厳守する絶対ルール】
 1. **複数日の出力必須**: 今日1日だけのスケジュールではなく、タスクの期限日までの残り日数を計算し、日付ごとに作業を適切に分割（例: ページ数を日数で割るなど）して、対象となる**すべての日付キー（YYYY-MM-DD）**を含むJSONを出力すること。
-2. **過去時間の禁止**: ユーザーの現在時刻は ${context.currentTime} です。今日（${toDateString(now)}）のスケジュールにおいて、開始時刻は絶対にこの時刻より未来に設定すること。
+2. **過去時間の禁止**: ユーザーの現在時刻は ${context.currentTime} です。今日（${todayStr}）のスケジュールにおいて、開始時刻は絶対にこの時刻より未来に設定すること。
 3. **固定ルーティンの回避**: 提供された routines の時間帯には絶対にタスクを被せないこと。※routinesには「activeDaysOfWeek（有効な曜日）」が設定されているので、その曜日に合致する日のみ回避してください。
 4. **睡眠時間の確保**: 深夜0:00〜早朝6:00まではタスクを配置しないこと。
-5. **パーソナライズ**: 提供された \`pastPerformance\` (過去3週間のスケジュール実施履歴。status: success=完了, overtime=超過, failed=失敗) を分析し、ユーザーの過去の傾向（集中しやすい時間帯や、失敗・超過しやすいタスク量）を学習・反映させ、現実的で達成可能なパーソナライズされたスケジュールを組むこと。
-6. **今日のコンディション反映**: 提供された \`userCondition\` に応じて負荷を調整すること。「疲れ気味」の場合は1回あたりの作業時間を短め（30〜45分程度）にして間に休憩を挟み、期限に余裕がある作業は翌日以降へ回して今日の負担を軽くすること。「絶好調」の場合は集中して進められるようメリハリをつけて配置すること。
-7. **出力フォーマット**: 出力は必ず以下のJSON構造のみとし、マークダウン（\`\`\`json等）を含めないこと。
+5. **一括リスケジュール対応（mode が Batch Reschedule の場合）**:
+   - \`selectedTaskResults\` に含まれるユーザーの最新評価（\`success\`=完了、\`overtime\`=時間超過、\`failed\`=失敗・未実施）を**すべて**確認すること。
+   - \`success\` の分は完了済みとして扱い、\`overtime\`（やり残し・延長が必要だった分）と \`failed\`（丸ごと未実施になった分）の作業量をすべて合算して、今日の残り時間および明日〜期限日までの日程に現実的に再配分すること。
+   - また、今日（${todayStr}）の \`lockedTodaySlots\` にある時間帯にはすでに実績ブロックが残るため、それらと時間帯が重複しないように配置すること。
+6. **パーソナライズ**: 提供された \`pastPerformance\` (過去3週間のスケジュール実施履歴) を分析し、ユーザーの過去の傾向（集中しやすい時間帯や、失敗・超過しやすいタスク量）を学習・反映させ、現実的で達成可能なスケジュールを組むこと。
+7. **今日のコンディション反映**: 提供された \`userCondition\` に応じて負荷を調整すること。「疲れ気味」の場合は1回あたりの作業時間を短め（30〜45分程度）にして間に休憩を挟み、期限に余裕がある作業は翌日以降へ回して今日の負担を軽くすること。「絶好調」の場合は集中して進められるようメリハリをつけて配置すること。
+8. **出力フォーマット**: 出力は必ず以下のJSON構造のみとし、マークダウン（\`\`\`json等）を含めないこと。
 
 【出力JSON構造】
 {
@@ -1097,9 +1160,7 @@ ${JSON.stringify(context, null, 2)}`;
         throw new Error("不正なJSON構造: scheduleオブジェクトが見つかりません");
       }
 
-      const todayStr = toDateString(now);
-
-      // 過去3週間分の履歴データは消さずに保持し、今日以降の予定のみを更新対象にする
+      // 過去履歴は消さずに保持し、今日以降の未確定予定を更新する
       if (!isReschedule) {
         Object.keys(appState.schedule).forEach(dStr => {
           if (dStr >= todayStr) {
@@ -1121,22 +1182,26 @@ ${JSON.stringify(context, null, 2)}`;
         }));
 
         if (isReschedule && dateStr === todayStr) {
-          const existingCompleted = (appState.schedule[dateStr] || []).filter(t => t.status === 'success' || t.status === 'overtime' || t.status === 'failed');
-          appState.schedule[dateStr] = [...existingCompleted, ...formattedTasks];
+          const existingRecorded = (appState.schedule[dateStr] || []).filter(t => t.status === 'success' || t.status === 'overtime' || t.status === 'failed');
+          appState.schedule[dateStr] = [...existingRecorded, ...formattedTasks];
         } else {
           appState.schedule[dateStr] = formattedTasks;
         }
       }
 
       saveData();
-      updateUI();
       
       if(isReschedule) {
         appState.selectedDate = now;
-        updateUI();
       }
+      updateUI();
       
-      showToast('コンディションと過去実績を反映して最適化しました', 'success');
+      showToast(
+        isReschedule
+          ? '選択した実績をもとに残りのスケジュールを一括再構築しました'
+          : 'コンディションと過去実績を反映して最適化しました',
+        'success'
+      );
 
     } catch (error) {
       console.error("API Error:", error);
