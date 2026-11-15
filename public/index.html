@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>AI学習スケジュール・アーキテクト</title>
+  <title>yours - 専属AIマネージャー</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
@@ -35,10 +35,10 @@
   <aside id="sidebar" class="fixed md:relative z-40 w-[85%] max-w-[340px] md:w-80 flex-shrink-0 h-full overflow-y-auto bg-white border-r border-gray-200 flex flex-col p-5 space-y-6 shadow-2xl md:shadow-sm transition-transform duration-300 transform -translate-x-full md:translate-x-0">
     <div class="border-b border-gray-100 pb-4 flex justify-between items-start">
       <div>
-        <h1 class="text-base font-bold text-indigo-700 flex items-center gap-2">
-          <i class="fa-solid fa-brain"></i> AIスケジュール・アーキテクト
+        <h1 class="text-xl font-black text-indigo-700 flex items-center gap-2 tracking-tight">
+          <i class="fa-solid fa-brain"></i> yours
         </h1>
-        <p class="text-xs text-gray-500 mt-1">プロフェッショナル学習プランナー</p>
+        <p class="text-xs text-gray-500 mt-1 font-medium">専属AIマネージャー</p>
       </div>
       <div class="flex items-center gap-1">
         <button onclick="toggleSettingsModal()" class="text-gray-400 hover:text-indigo-600 p-1.5 text-lg transition-colors" title="アカウント・固定ルーティン設定">
@@ -86,49 +86,67 @@
 
   <!-- 右側メインエリア -->
   <main class="flex-1 h-full flex flex-col bg-gray-50 relative overflow-hidden w-full">
-    <header class="h-auto py-3 md:py-0 md:h-20 border-b border-gray-200 bg-white flex flex-wrap justify-between items-center gap-2 px-4 md:px-8 flex-shrink-0 z-10 shadow-sm">
-      <div class="flex items-center gap-3 md:gap-0">
-        <button onclick="toggleSidebar()" class="md:hidden text-gray-600 hover:text-indigo-600 text-2xl p-1">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-        <div>
-          <h2 class="text-lg md:text-3xl font-black text-gray-800 tracking-tight" id="mainDateDisplay">MM月DD日 (曜)</h2>
-          <p class="text-xs md:text-sm font-medium text-gray-500 mt-0.5 md:mt-1" id="mainDateSubDisplay">Selected Schedule</p>
-        </div>
-      </div>
-      
-      <!-- アクションエリア -->
-      <div class="flex flex-wrap items-center gap-1.5 md:gap-2 ml-auto">
-        <!-- コンディション選択 -->
-        <div class="flex items-center bg-gray-100 p-1 rounded-lg border border-gray-200" title="今日のコンディションを選択">
-          <button type="button" onclick="setCondition('great')" id="cond-great" class="cond-btn px-2 py-1 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800">
-            絶好調
-          </button>
-          <button type="button" onclick="setCondition('normal')" id="cond-normal" class="cond-btn px-2 py-1 rounded-md text-xs font-bold transition-all bg-white text-indigo-700 shadow-sm">
-            普通
-          </button>
-          <button type="button" onclick="setCondition('tired')" id="cond-tired" class="cond-btn px-2 py-1 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800">
-            疲れ気味
+    <header class="border-b border-gray-200 bg-white px-4 md:px-8 py-3 md:py-4 flex-shrink-0 z-10 shadow-sm">
+      <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        
+        <!-- 上段（広い画面では左側）：日付表示 ＋ 狭い画面用メインボタン -->
+        <div class="flex items-center justify-between gap-3 min-w-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <button onclick="toggleSidebar()" class="md:hidden text-gray-600 hover:text-indigo-600 text-2xl p-1 flex-shrink-0">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <div class="min-w-0">
+              <h2 class="text-lg md:text-2xl font-black text-gray-800 tracking-tight whitespace-nowrap" id="mainDateDisplay">MM月DD日 (曜)</h2>
+              <p class="text-xs font-medium text-gray-500 mt-0.5 whitespace-nowrap" id="mainDateSubDisplay">Selected Schedule</p>
+            </div>
+          </div>
+
+          <!-- 狭い画面（xl未満）用：AIスケジュール構築ボタン -->
+          <button onclick="generateSchedule(false)" class="xl:hidden h-9 bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 rounded-lg font-bold shadow-sm shadow-indigo-200 transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap flex-shrink-0">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span class="hidden sm:inline">AIスケジュール構築</span>
+            <span class="sm:hidden">AI構築</span>
           </button>
         </div>
 
-        <!-- 過去3週間の振り返りボタン（3日目から有効化） -->
-        <button id="reviewBtn" onclick="openReviewModal()" disabled class="bg-gray-100 text-gray-400 border border-gray-200 px-2.5 py-2 md:px-3 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed" title="3日分の記録が溜まると解放されます">
-          <i id="reviewBtnIcon" class="fa-solid fa-lock"></i>
-          <span id="reviewBtnText">振り返り (0/3日)</span>
-        </button>
+        <!-- 下段（広い画面では右側）：コンディション・振り返り・リスケジュール・メインボタン -->
+        <div class="flex flex-wrap items-center justify-between sm:justify-start xl:justify-end gap-2">
+          <!-- コンディション選択 -->
+          <div class="inline-flex items-center h-9 bg-gray-100 p-1 rounded-lg border border-gray-200 flex-shrink-0" title="今日のコンディションを選択">
+            <button type="button" onclick="setCondition('great')" id="cond-great" class="cond-btn h-7 px-2.5 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800 whitespace-nowrap">
+              絶好調
+            </button>
+            <button type="button" onclick="setCondition('normal')" id="cond-normal" class="cond-btn h-7 px-2.5 rounded-md text-xs font-bold transition-all bg-white text-indigo-700 shadow-sm whitespace-nowrap">
+              普通
+            </button>
+            <button type="button" onclick="setCondition('tired')" id="cond-tired" class="cond-btn h-7 px-2.5 rounded-md text-xs font-bold transition-all text-gray-500 hover:text-gray-800 whitespace-nowrap">
+              疲れ気味
+            </button>
+          </div>
 
-        <!-- まとめてリスケジュールボタン -->
-        <button id="rescheduleBtn" onclick="generateSchedule(true)" class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm" title="各タスクの完了・超過・失敗を選択したあと、まとめて残りの予定を再構築します">
-          <i class="fa-solid fa-arrows-rotate"></i>
-          <span>リスケジュール</span>
-          <span id="delayedCountBadge" class="hidden bg-white text-amber-700 text-[10px] px-1.5 py-0.5 rounded-full font-black leading-none">0</span>
-        </button>
+          <!-- 右側アクションボタン群 -->
+          <div class="inline-flex items-center gap-2 flex-shrink-0">
+            <!-- 過去3週間の振り返りボタン（3日目から有効化） -->
+            <button id="reviewBtn" onclick="openReviewModal()" disabled class="h-9 bg-gray-100 text-gray-400 border border-gray-200 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-not-allowed" title="3日分の記録が溜まると解放されます">
+              <i id="reviewBtnIcon" class="fa-solid fa-lock"></i>
+              <span id="reviewBtnText">振り返り (0/3日)</span>
+            </button>
 
-        <!-- AIスケジュール構築ボタン -->
-        <button onclick="generateSchedule(false)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3.5 py-2 md:px-5 md:py-2.5 rounded-lg font-bold shadow-md shadow-indigo-200 transition-all flex items-center gap-2 text-xs md:text-sm">
-          <i class="fa-solid fa-wand-magic-sparkles"></i> <span class="hidden sm:inline">AIスケジュール構築</span><span class="sm:hidden">AI構築</span>
-        </button>
+            <!-- まとめてリスケジュールボタン -->
+            <button id="rescheduleBtn" onclick="generateSchedule(true)" class="h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm" title="各タスクの完了・超過・失敗を選択したあと、まとめて残りの予定を再構築します">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>リスケジュール</span>
+              <span id="delayedCountBadge" class="hidden bg-white text-amber-700 text-[10px] px-1.5 py-0.5 rounded-full font-black leading-none">0</span>
+            </button>
+
+            <!-- 広い画面（xl以上）用：AIスケジュール構築ボタン -->
+            <button onclick="generateSchedule(false)" class="hidden xl:inline-flex h-9 bg-indigo-600 hover:bg-indigo-700 text-white px-4 rounded-lg font-bold shadow-sm shadow-indigo-200 transition-all items-center justify-center gap-2 text-xs whitespace-nowrap">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>AIスケジュール構築</span>
+            </button>
+          </div>
+        </div>
+
       </div>
     </header>
 
@@ -523,11 +541,11 @@
     });
 
     if (delayedCount > 0) {
-      btn.className = "bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-md shadow-amber-200";
+      btn.className = "h-9 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm shadow-amber-200";
       badge.innerText = delayedCount;
       badge.classList.remove('hidden');
     } else {
-      btn.className = "bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 py-2 md:px-4 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm";
+      btn.className = "h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm";
       badge.classList.add('hidden');
     }
   }
@@ -558,13 +576,13 @@
     const daysCount = getRecordedDaysCount();
     if (daysCount >= 3) {
       btn.disabled = false;
-      btn.className = "bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-2 md:px-3 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm shadow-sm cursor-pointer";
+      btn.className = "h-9 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm cursor-pointer";
       icon.className = "fa-solid fa-chart-line text-indigo-600";
       text.innerHTML = `<span class="hidden sm:inline">3週間振り返り</span><span class="sm:hidden">振り返り</span>`;
       btn.title = `過去3週間の記録（${daysCount}日分）を振り返る`;
     } else {
       btn.disabled = true;
-      btn.className = "bg-gray-100 text-gray-400 border border-gray-200 px-2.5 py-2 md:px-3 md:py-2.5 rounded-lg font-bold transition-all flex items-center gap-1.5 text-xs md:text-sm cursor-not-allowed";
+      btn.className = "h-9 bg-gray-100 text-gray-400 border border-gray-200 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-not-allowed";
       icon.className = "fa-solid fa-lock";
       text.innerText = `振り返り (${daysCount}/3日)`;
       btn.title = `最低3日目の記録から使用できます（現在 ${daysCount}/3日目）`;
@@ -642,12 +660,12 @@
     contentEl.innerHTML = `
       <div class="flex flex-col items-center justify-center py-8 text-gray-500">
         <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
-        <p class="text-xs font-bold">専属マネージャーが過去3週間の傾向を分析中...</p>
+        <p class="text-xs font-bold">専属AIマネージャーが過去3週間の傾向を分析中...</p>
       </div>
     `;
 
     try {
-      const reviewPrompt = `あなたはユーザーの専属学習マネージャーAIです。
+      const reviewPrompt = `あなたはユーザーの専属AIマネージャーです。
 提供された過去最大3週間（21日間）のスケジュール実績データをもとに、ユーザーの行動傾向を簡潔で分かりやすく振り返ってください。
 
 【分析の観点】
@@ -660,7 +678,7 @@
 {
   "goodPoints": "よくできている点・強み（2文程度）",
   "cautionPoints": "つまずきやすい傾向・注意点（2文程度）",
-  "nextAdvice": "専属マネージャーからの具体的アドバイス（2文程度）"
+  "nextAdvice": "専属AIマネージャーからの具体的アドバイス（2文程度）"
 }
 
 【過去3週間の実績データ】
@@ -706,7 +724,7 @@ ${JSON.stringify(historyData, null, 2)}`;
           </div>
           <div class="bg-indigo-50/70 p-3 rounded-lg border border-indigo-100">
             <div class="text-xs font-bold text-indigo-700 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-user-tie"></i> マネージャーからの提案
+              <i class="fa-solid fa-user-tie"></i> 専属AIマネージャーからの提案
             </div>
             <p class="text-xs md:text-sm text-indigo-950 font-medium leading-relaxed">${parsed.nextAdvice || ''}</p>
           </div>
@@ -991,9 +1009,9 @@ ${JSON.stringify(historyData, null, 2)}`;
     } else if (nextStatus === 'success') {
       showToast('「完了」として記録しました', 'success');
     } else if (nextStatus === 'overtime') {
-      showToast('「時間超過」を記録しました。すべて選択後に上の「リスケジュール」を押してください', 'info');
+      showToast('「時間超過」を記録しました。すべて選択後に「リスケジュール」を押してください', 'info');
     } else if (nextStatus === 'failed') {
-      showToast('「失敗」を記録しました。すべて選択後に上の「リスケジュール」を押してください', 'info');
+      showToast('「失敗」を記録しました。すべて選択後に「リスケジュール」を押してください', 'info');
     }
   }
 
@@ -1064,7 +1082,7 @@ ${JSON.stringify(historyData, null, 2)}`;
                 title: t.title,
                 startTime: t.startTime,
                 endTime: t.endTime,
-                status: t.status // 'success' | 'overtime' | 'failed'
+                status: t.status
               });
               if (dStr === todayStr) {
                 fixedCompletedSlotsToday.push({
@@ -1091,7 +1109,7 @@ ${JSON.stringify(historyData, null, 2)}`;
         lockedTodaySlots: isReschedule ? fixedCompletedSlotsToday : []
       };
 
-      const prompt = `あなたは厳格でプロフェッショナルな学習プランナーAIです。
+      const prompt = `あなたはユーザーの専属AIマネージャーです。
 ユーザーから提供されたタスク(todos)を、**現在時刻から各タスクの期限日(deadline)までの複数日**にわたって分散し、スケジュールを作成してください。
 
 【厳守する絶対ルール】
