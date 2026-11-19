@@ -27,6 +27,7 @@
   .day-cb:checked + span { background-color: #4f46e5; color: white; border-color: #4f46e5; }
   .role-rb:checked + div { background-color: #eef2ff; border-color: #4f46e5; color: #3730a3; }
   .course-rb:checked + div { background-color: #e0e7ff; border-color: #4338ca; color: #312e81; font-weight: 800; }
+  .qb-icon-rb:checked + div { background-color: #fff7ed; border-color: #f97316; color: #c2410c; }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex bg-gray-50 text-slate-800 font-sans">
@@ -49,7 +50,7 @@
         <p class="text-xs text-gray-500 mt-1 font-medium">専属AIマネージャー</p>
       </div>
       <div class="flex items-center gap-1">
-        <button onclick="toggleSettingsModal()" class="text-gray-400 hover:text-indigo-600 p-1.5 text-lg transition-colors" title="アカウント・固定ルーティン設定">
+        <button onclick="toggleSettingsModal()" class="text-gray-400 hover:text-indigo-600 p-1.5 text-lg transition-colors" title="アカウント・各種設定">
           <i class="fa-solid fa-gear"></i>
         </button>
         <button onclick="toggleSidebar()" class="md:hidden text-gray-400 hover:text-gray-600 p-1 text-xl">
@@ -58,7 +59,7 @@
       </div>
     </div>
 
-    <!-- 教員専用：生徒へのスケジュール配信パネル（教員ログイン時のみ表示・PDF読み込みもここに集約） -->
+    <!-- 教員専用：生徒へのスケジュール配信パネル -->
     <div id="teacherPanel" class="hidden bg-gradient-to-br from-teal-50 to-emerald-50 p-3.5 rounded-lg border border-teal-200 space-y-2.5 shadow-sm">
       <div class="flex items-center justify-between">
         <span class="text-xs font-extrabold text-teal-900 flex items-center gap-1.5">
@@ -70,12 +71,10 @@
         </button>
       </div>
 
-      <!-- 通常のスケジュール配信ボタン -->
       <button type="button" onclick="openTeacherBroadcastModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2 px-3 rounded-md font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
         <i class="fa-solid fa-paper-plane"></i> 生徒用スケジュールを作成・配信
       </button>
 
-      <!-- テスト時間割PDF読込・一斉配信ボタン（教員用パネルのみに表示） -->
       <input type="file" id="examPdfInput" accept="application/pdf,image/*" class="hidden" onchange="handleExamFileUpload(event)">
       <button type="button" onclick="document.getElementById('examPdfInput').click()" class="w-full bg-white hover:bg-teal-50 text-teal-800 border border-teal-300 py-2 px-3 rounded-md font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
         <i class="fa-solid fa-file-pdf text-teal-600"></i> テスト時間割PDFを読み込んで配信
@@ -190,6 +189,20 @@
 
       </div>
     </header>
+
+    <!-- ワンタップ割り込みバー（最大4つカスタム可能） -->
+    <div class="bg-orange-50/75 border-b border-orange-200/80 px-4 md:px-8 py-2 flex items-center justify-between gap-2 flex-shrink-0 z-10">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1">
+        <span class="text-[11px] font-extrabold text-orange-800 whitespace-nowrap flex items-center gap-1 flex-shrink-0">
+          <i class="fa-solid fa-bolt text-orange-500"></i> いまから割り込み:
+        </span>
+        <div id="quickInterruptButtonsBar" class="flex items-center gap-1.5 flex-nowrap"></div>
+      </div>
+      <button type="button" onclick="openQuickButtonSettings()" class="text-[11px] font-bold text-orange-700 hover:text-orange-950 bg-white hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-md whitespace-nowrap flex-shrink-0 transition-colors flex items-center gap-1" title="ワンタップボタンの追加・時間変更">
+        <i class="fa-solid fa-sliders"></i>
+        <span class="hidden sm:inline">ボタン編集</span>
+      </button>
+    </div>
 
     <!-- 24時間 縦型タイムライン -->
     <div class="flex-1 overflow-y-auto relative scroll-smooth" id="timelineScroll">
@@ -387,7 +400,7 @@
         </button>
       </div>
       
-      <div class="p-6 overflow-y-auto space-y-7">
+      <div id="settingsModalBody" class="p-6 overflow-y-auto space-y-7">
         <!-- アカウント登録・ログイン（生徒用 / 教員用） -->
         <div class="space-y-3">
           <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
@@ -424,7 +437,6 @@
             </div>
             
             <div id="authForm" class="space-y-3">
-              <!-- 新規登録時のアカウント種別選択 -->
               <div>
                 <label class="block text-xs font-bold text-gray-600 mb-1.5">新規登録時のアカウント種別</label>
                 <div class="grid grid-cols-2 gap-2">
@@ -445,7 +457,6 @@
                 </div>
               </div>
 
-              <!-- 生徒用選択時：新規登録時のコース選択 -->
               <div id="signupCourseSelectBox">
                 <label class="block text-xs font-bold text-gray-600 mb-1.5">生徒コース区分</label>
                 <div class="grid grid-cols-3 gap-1.5">
@@ -490,7 +501,6 @@
             <i class="fa-solid fa-link text-teal-600"></i> 生徒コース・教員クラス連携
           </h4>
 
-          <!-- 生徒用：コース変更（SG（文）/ SG（物理）/ SG（生物）） -->
           <div class="bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-200/80 space-y-2">
             <label class="block text-xs font-extrabold text-indigo-950">あなたの所属コース（テスト配信の自動振り分け用）</label>
             <div class="grid grid-cols-3 gap-1.5">
@@ -520,6 +530,81 @@
               <span class="font-bold text-teal-800"><i class="fa-solid fa-circle-check text-teal-600 mr-1"></i> 連携中: <strong id="connectedClassCodeLabel"></strong></span>
               <button type="button" onclick="disconnectTeacherClass()" class="text-red-500 hover:underline font-bold text-[11px]">解除</button>
             </div>
+          </div>
+        </div>
+
+        <!-- ワンタップ割り込みボタン設定（最大4つ） -->
+        <div id="quickButtonsSettingsSection" class="space-y-3 pt-4 border-t border-gray-100">
+          <div class="flex items-center justify-between">
+            <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-bolt text-orange-500"></i> ワンタップ割り込みボタン
+            </h4>
+            <span id="quickButtonsCountBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-full bg-orange-100 text-orange-800">0 / 4個</span>
+          </div>
+          <p class="text-xs text-gray-500 leading-relaxed">
+            ご飯・お風呂・ゲームなど時間が不特定な予定を4つまで登録できます。押した瞬間から設定時間分を割り込ませ、後ろの予定を自動スライドします。
+          </p>
+
+          <!-- 登録済みワンタップボタン一覧 -->
+          <div id="quickButtonsSettingsList" class="space-y-2"></div>
+
+          <!-- 新規作成フォーム（4個未満のとき表示） -->
+          <div id="quickButtonAddForm" class="bg-orange-50/60 p-4 rounded-xl border border-orange-200/80 space-y-3">
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-xs font-bold text-gray-600 mb-1">ボタン名</label>
+                <input type="text" id="qbLabelInput" maxlength="12" placeholder="例: ご飯 / ゲーム / 仮眠" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-sm bg-white focus:ring-2 focus:ring-orange-400">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-600 mb-1">時間 (分)</label>
+                <input type="number" id="qbDurationInput" min="5" max="240" step="5" value="30" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg outline-none text-sm font-bold text-center bg-white focus:ring-2 focus:ring-orange-400">
+              </div>
+            </div>
+
+            <!-- よく使う時間プリセット -->
+            <div class="flex items-center gap-1.5">
+              <span class="text-[11px] text-gray-500 font-bold">目安:</span>
+              <button type="button" onclick="setQbDurationPreset(15)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">15分</button>
+              <button type="button" onclick="setQbDurationPreset(30)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">30分</button>
+              <button type="button" onclick="setQbDurationPreset(45)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">45分</button>
+              <button type="button" onclick="setQbDurationPreset(60)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">60分</button>
+              <button type="button" onclick="setQbDurationPreset(90)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">90分</button>
+            </div>
+
+            <!-- アイコン選択 -->
+            <div>
+              <label class="block text-xs font-bold text-gray-600 mb-1">アイコン</label>
+              <div class="grid grid-cols-6 gap-1.5">
+                <label class="cursor-pointer">
+                  <input type="radio" name="qbIcon" value="fa-utensils" class="hidden qb-icon-rb" checked>
+                  <div class="py-2 border border-gray-300 bg-white rounded-lg text-center text-sm transition-all"><i class="fa-solid fa-utensils"></i></div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="qbIcon" value="fa-bath" class="hidden qb-icon-rb">
+                  <div class="py-2 border border-gray-300 bg-white rounded-lg text-center text-sm transition-all"><i class="fa-solid fa-bath"></i></div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="qbIcon" value="fa-gamepad" class="hidden qb-icon-rb">
+                  <div class="py-2 border border-gray-300 bg-white rounded-lg text-center text-sm transition-all"><i class="fa-solid fa-gamepad"></i></div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="qbIcon" value="fa-mug-hot" class="hidden qb-icon-rb">
+                  <div class="py-2 border border-gray-300 bg-white rounded-lg text-center text-sm transition-all"><i class="fa-solid fa-mug-hot"></i></div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="qbIcon" value="fa-bed" class="hidden qb-icon-rb">
+                  <div class="py-2 border border-gray-300 bg-white rounded-lg text-center text-sm transition-all"><i class="fa-solid fa-bed"></i></div>
+                </label>
+                <label class="cursor-pointer">
+                  <input type="radio" name="qbIcon" value="fa-bolt" class="hidden qb-icon-rb">
+                  <div class="py-2 border border-gray-300 bg-white rounded-lg text-center text-sm transition-all"><i class="fa-solid fa-bolt"></i></div>
+                </label>
+              </div>
+            </div>
+
+            <button type="button" onclick="addQuickButton()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-2.5 rounded-lg font-bold text-sm transition-colors shadow-sm">
+              ワンタップボタンを作成
+            </button>
           </div>
         </div>
 
@@ -692,6 +777,7 @@
         studentCourse: state.studentCourse || 'SG_BUN',
         classCode: state.classCode || '',
         joinedClassCode: state.joinedClassCode || '',
+        quickButtons: state.quickButtons || [],
         routines: state.routines,
         todos: state.todos,
         schedule: state.schedule,
@@ -702,7 +788,6 @@
     }
   };
 
-  // 教員用：自分の配信リストをFirestoreの classes/{classCode} に保存
   window.syncTeacherOwnClassDoc = async () => {
     if (!db || !window.currentUser || appState.role !== 'teacher') return;
     if (!appState.classCode) {
@@ -722,7 +807,6 @@
     }
   };
 
-  // 教員用：自分の配信リストをFirestoreから取得
   window.fetchTeacherOwnBroadcasts = async () => {
     if (!db || !window.currentUser || appState.role !== 'teacher') return;
     if (!appState.classCode) {
@@ -739,7 +823,6 @@
     }
   };
 
-  // 生徒用：連携中のクラスコードから最新の教員配信を取得
   window.fetchBroadcastsForStudent = async (code) => {
     const targetCode = (code || appState.joinedClassCode || '').trim().toUpperCase();
     if (!targetCode) {
@@ -783,6 +866,9 @@
         }
 
         appState.joinedClassCode = data.joinedClassCode || localStorage.getItem('ai_arch_joined_class') || '';
+        if (Array.isArray(data.quickButtons)) {
+          appState.quickButtons = data.quickButtons.slice(0, 4);
+        }
         appState.routines = data.routines || [];
         appState.todos = data.todos || [];
         appState.schedule = data.schedule || {};
@@ -792,6 +878,7 @@
         localStorage.setItem('ai_arch_student_course', appState.studentCourse);
         localStorage.setItem('ai_arch_class_code', appState.classCode);
         localStorage.setItem('ai_arch_joined_class', appState.joinedClassCode);
+        localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
         localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
         localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
         localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
@@ -829,14 +916,22 @@
     SG_SEIBUTSU: 'SG（生物）'
   };
 
+  // --- デフォルトのワンタップ割り込みボタン（最大4個までカスタム可） ---
+  const DEFAULT_QUICK_BUTTONS = [
+    { id: 'qb_default_1', label: 'ご飯', duration: 45, icon: 'fa-utensils' },
+    { id: 'qb_default_2', label: 'お風呂', duration: 30, icon: 'fa-bath' },
+    { id: 'qb_default_3', label: 'ゲーム', duration: 30, icon: 'fa-gamepad' }
+  ];
+
   // --- 状態管理 ---
   let appState = {
-    role: 'student', // 'student' | 'teacher'
-    studentCourse: 'SG_BUN', // 'SG_BUN' | 'SG_BUTSURI' | 'SG_SEIBUTSU'
+    role: 'student',
+    studentCourse: 'SG_BUN',
     classCode: '',
     joinedClassCode: '',
     ownBroadcasts: [],
     teacherBroadcasts: [],
+    quickButtons: [],
     routines: [],
     todos: [],
     schedule: {},
@@ -876,7 +971,18 @@
     return `${m}/${d}(${DAY_NAMES[dt.getDay()]})`;
   }
 
-  // 有効期間内かつ生徒自身のコース（SG文 / SG物理 / SG生物 / 全コース共通）に合致する教員配信を抽出
+  function timeToMinutes(timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function minutesToTime(totalMinutes) {
+    const clamped = Math.max(0, Math.min(23 * 60 + 59, Math.round(totalMinutes)));
+    const h = Math.floor(clamped / 60);
+    const m = clamped % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  }
+
   function getActiveTeacherBroadcasts() {
     if (appState.role === 'teacher') return [];
     const todayStr = toDateString(new Date());
@@ -943,6 +1049,18 @@
     }
   }
 
+  function openQuickButtonSettings() {
+    const modal = document.getElementById('settingsModal');
+    if (modal.classList.contains('hidden')) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    setTimeout(() => {
+      const section = document.getElementById('quickButtonsSettingsSection');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
   // --- 初期化 ---
   document.addEventListener('DOMContentLoaded', async () => {
     appState.role = localStorage.getItem('ai_arch_role') || 'student';
@@ -951,6 +1069,14 @@
     appState.joinedClassCode = localStorage.getItem('ai_arch_joined_class') || '';
     appState.ownBroadcasts = JSON.parse(localStorage.getItem('ai_arch_own_broadcasts')) || [];
     appState.teacherBroadcasts = JSON.parse(localStorage.getItem('ai_arch_teacher_broadcasts')) || [];
+
+    const savedQuickButtonsRaw = localStorage.getItem('ai_arch_quick_buttons');
+    if (savedQuickButtonsRaw === null) {
+      appState.quickButtons = [...DEFAULT_QUICK_BUTTONS];
+    } else {
+      appState.quickButtons = JSON.parse(savedQuickButtonsRaw) || [];
+    }
+
     appState.routines = JSON.parse(localStorage.getItem('ai_arch_routines')) || [];
     appState.todos = JSON.parse(localStorage.getItem('ai_arch_todos')) || [];
     appState.schedule = JSON.parse(localStorage.getItem('ai_arch_schedule')) || {};
@@ -991,12 +1117,320 @@
     }
   }
 
+  // --- ワンタップ割り込みボタン管理（最大4つ）＆割り込み実行 ---
+  function setQbDurationPreset(mins) {
+    const input = document.getElementById('qbDurationInput');
+    if (input) input.value = mins;
+  }
+
+  function addQuickButton() {
+    if ((appState.quickButtons || []).length >= 4) {
+      return showToast('ワンタップボタンは最大4つまで作成できます', 'error');
+    }
+    const label = document.getElementById('qbLabelInput').value.trim();
+    const duration = parseInt(document.getElementById('qbDurationInput').value, 10);
+    const iconEl = document.querySelector('input[name="qbIcon"]:checked');
+    const icon = iconEl ? iconEl.value : 'fa-bolt';
+
+    if (!label) {
+      return showToast('ボタン名を入力してください（例: ご飯、ゲーム）', 'error');
+    }
+    if (isNaN(duration) || duration < 5 || duration > 240) {
+      return showToast('時間は5分〜240分の間で設定してください', 'error');
+    }
+
+    appState.quickButtons.push({
+      id: generateId(),
+      label,
+      duration,
+      icon
+    });
+
+    document.getElementById('qbLabelInput').value = '';
+    saveData();
+    updateUI();
+    showToast(`「${label} (${duration}分)」ボタンを作成しました`, 'success');
+  }
+
+  function updateQuickButtonDuration(id, newDurationStr) {
+    const duration = parseInt(newDurationStr, 10);
+    if (isNaN(duration) || duration < 5 || duration > 240) {
+      showToast('時間は5分〜240分の間で設定してください', 'error');
+      renderQuickButtonsUI();
+      return;
+    }
+    const target = appState.quickButtons.find(b => b.id === id);
+    if (target) {
+      target.duration = duration;
+      saveData();
+      updateUI();
+      showToast(`「${target.label}」の時間を ${duration}分 に変更しました`, 'success');
+    }
+  }
+
+  function deleteQuickButton(id) {
+    appState.quickButtons = (appState.quickButtons || []).filter(b => b.id !== id);
+    saveData();
+    updateUI();
+    showToast('ワンタップボタンを削除しました', 'info');
+  }
+
+  function renderQuickButtonsUI() {
+    const buttons = appState.quickButtons || [];
+    const barContainer = document.getElementById('quickInterruptButtonsBar');
+    const settingsList = document.getElementById('quickButtonsSettingsList');
+    const addForm = document.getElementById('quickButtonAddForm');
+    const countBadge = document.getElementById('quickButtonsCountBadge');
+
+    if (barContainer) {
+      if (buttons.length === 0) {
+        barContainer.innerHTML = `<span class="text-[11px] text-gray-400">ボタン未登録（右の「ボタン編集」から4つまで作成できます）</span>`;
+      } else {
+        barContainer.innerHTML = buttons.map(b => `
+          <button type="button" onclick="triggerQuickInterrupt('${b.id}')" class="inline-flex items-center gap-1.5 bg-white hover:bg-orange-500 text-orange-900 hover:text-white border border-orange-300 px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap active:scale-95">
+            <i class="fa-solid ${b.icon || 'fa-bolt'}"></i>
+            <span>${b.label}</span>
+            <span class="text-[10px] opacity-80 font-bold">(${b.duration}分)</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    if (countBadge) {
+      countBadge.innerText = `${buttons.length} / 4個`;
+    }
+
+    if (settingsList) {
+      if (buttons.length === 0) {
+        settingsList.innerHTML = `<p class="text-xs text-gray-400 text-center py-2 bg-gray-50 rounded-lg border border-dashed border-gray-200">登録されているボタンはありません</p>`;
+      } else {
+        settingsList.innerHTML = buttons.map(b => `
+          <div class="flex items-center justify-between bg-orange-50/40 px-3 py-2 rounded-lg border border-orange-200 gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid ${b.icon || 'fa-bolt'}"></i>
+              </div>
+              <span class="font-bold text-gray-800 text-sm truncate">${b.label}</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <input type="number" min="5" max="240" step="5" value="${b.duration}" onchange="updateQuickButtonDuration('${b.id}', this.value)" class="w-16 px-2 py-1 border border-orange-300 rounded text-xs font-extrabold text-center bg-white text-orange-900 outline-none" title="時間を変更（分）">
+              <span class="text-xs font-bold text-gray-600">分</span>
+              <button type="button" onclick="deleteQuickButton('${b.id}')" class="text-red-400 hover:text-red-600 p-1.5 ml-1" title="削除">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    if (addForm) {
+      if (buttons.length >= 4) {
+        addForm.classList.add('hidden');
+      } else {
+        addForm.classList.remove('hidden');
+      }
+    }
+  }
+
+  // 固定予定（ルーティン・教員時間固定イベント）の区間リストを取得
+  function getFixedBlockedIntervalsForDate(dateStr) {
+    const [y, m, d] = dateStr.split('-').map(Number);
+    const dt = new Date(y, m - 1, d);
+    const dow = dt.getDay();
+    const intervals = [];
+
+    (appState.routines || []).forEach(r => {
+      const rDays = r.days || [0,1,2,3,4,5,6];
+      if (rDays.includes(dow)) {
+        const s = timeToMinutes(r.start);
+        let e = timeToMinutes(r.end);
+        if (e <= s) e = 24 * 60;
+        intervals.push({ start: s, end: e });
+      }
+    });
+
+    getActiveTeacherBroadcasts().forEach(b => {
+      if (b.mode === 'fixed_event' && b.startDate <= dateStr && dateStr <= b.endDate) {
+        const s = timeToMinutes(b.startTime);
+        let e = timeToMinutes(b.endTime);
+        if (e <= s) e = 24 * 60;
+        intervals.push({ start: s, end: e });
+      }
+    });
+
+    intervals.sort((a, b) => a.start - b.start);
+    return intervals;
+  }
+
+  // 指定開始時刻以降で、固定予定と重ならない最も早い空き枠を探索
+  function findNextAvailableSlot(dateStr, desiredStartMin, durationMin, occupiedIntervals) {
+    const fixedIntervals = getFixedBlockedIntervalsForDate(dateStr);
+    const allBlocks = [...fixedIntervals, ...occupiedIntervals].sort((a, b) => a.start - b.start);
+
+    let candidateStart = desiredStartMin;
+    let moved = true;
+    while (moved) {
+      moved = false;
+      const candidateEnd = candidateStart + durationMin;
+      for (const blk of allBlocks) {
+        if (candidateStart < blk.end && candidateEnd > blk.start) {
+          candidateStart = blk.end;
+          moved = true;
+          break;
+        }
+      }
+    }
+    return {
+      start: candidateStart,
+      end: candidateStart + durationMin
+    };
+  }
+
+  // ワンタップ割り込み実行：現在時刻から割り込み、後ろの予定を自動スライド
+  function triggerQuickInterrupt(buttonId) {
+    const btn = (appState.quickButtons || []).find(b => b.id === buttonId);
+    if (!btn) return;
+
+    const now = new Date();
+    const todayStr = toDateString(now);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+
+    if (nowMin >= 23 * 60 + 50) {
+      return showToast('日付が変わる直前のため割り込みできません', 'error');
+    }
+
+    const intStartMin = nowMin;
+    const intEndMin = Math.min(23 * 60 + 59, intStartMin + btn.duration);
+    const actualDuration = intEndMin - intStartMin;
+
+    if (!appState.schedule[todayStr]) {
+      appState.schedule[todayStr] = [];
+    }
+
+    const todaysTasks = [...appState.schedule[todayStr]].sort(
+      (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+    );
+
+    const keptTasks = [];
+    const tasksToSlide = [];
+
+    todaysTasks.forEach(t => {
+      const tStart = timeToMinutes(t.startTime);
+      const tEnd = timeToMinutes(t.endTime);
+
+      // 完了済み、またはすでに割り込み開始前に終わっているタスクはそのまま維持
+      if (t.status === 'success' || tEnd <= intStartMin) {
+        keptTasks.push(t);
+        return;
+      }
+
+      // 割り込み開始前から進行中だったタスクは、前半分を残し、残り分を後ろへスライド
+      if (tStart < intStartMin && tEnd > intStartMin) {
+        const elapsedMin = intStartMin - tStart;
+        const remainMin = tEnd - intStartMin;
+        if (elapsedMin >= 10) {
+          keptTasks.push({
+            ...t,
+            endTime: minutesToTime(intStartMin)
+          });
+        }
+        if (remainMin >= 10) {
+          tasksToSlide.push({
+            task: { ...t, id: elapsedMin >= 10 ? generateId() : t.id },
+            duration: remainMin
+          });
+        }
+        return;
+      }
+
+      // 割り込み開始時刻以降に始まる未完了タスクは後ろへスライド対象
+      tasksToSlide.push({
+        task: t,
+        duration: Math.max(15, tEnd - tStart)
+      });
+    });
+
+    // 割り込みブロックを作成
+    const interruptBlock = {
+      id: generateId(),
+      todoId: null,
+      isInterrupt: true,
+      title: btn.label,
+      startTime: minutesToTime(intStartMin),
+      endTime: minutesToTime(intEndMin),
+      type: 'task',
+      status: null
+    };
+
+    keptTasks.push(interruptBlock);
+
+    // すでに確定している今日の占有区間（保持タスク＋割り込みブロック）
+    const occupiedToday = keptTasks.map(t => ({
+      start: timeToMinutes(t.startTime),
+      end: timeToMinutes(t.endTime)
+    }));
+
+    let cursorMin = intEndMin;
+    let shiftedCount = 0;
+    let movedToTomorrowCount = 0;
+    const tomorrowStr = addDaysToDateStr(todayStr, 1);
+
+    tasksToSlide.forEach(({ task, duration }) => {
+      const slot = findNextAvailableSlot(todayStr, cursorMin, duration, occupiedToday);
+      if (slot.end <= 24 * 60) {
+        keptTasks.push({
+          ...task,
+          startTime: minutesToTime(slot.start),
+          endTime: minutesToTime(slot.end)
+        });
+        occupiedToday.push({ start: slot.start, end: slot.end });
+        cursorMin = slot.end;
+        shiftedCount++;
+      } else {
+        // 今日中に収まりきらない場合は翌日の空き時間（7:00以降）へ自動繰り越し
+        if (!appState.schedule[tomorrowStr]) appState.schedule[tomorrowStr] = [];
+        const occupiedTomorrow = appState.schedule[tomorrowStr].map(t => ({
+          start: timeToMinutes(t.startTime),
+          end: timeToMinutes(t.endTime)
+        }));
+        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 7 * 60, duration, occupiedTomorrow);
+        if (tomorrowSlot.end <= 24 * 60) {
+          appState.schedule[tomorrowStr].push({
+            ...task,
+            startTime: minutesToTime(tomorrowSlot.start),
+            endTime: minutesToTime(tomorrowSlot.end)
+          });
+          movedToTomorrowCount++;
+        }
+      }
+    });
+
+    keptTasks.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+    appState.schedule[todayStr] = keptTasks;
+
+    // 選択日を今日に合わせて表示
+    appState.selectedDate = now;
+    appState.currentCalendarDate = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    saveData();
+    updateUI();
+    scrollToCurrentTime();
+
+    let msg = `「${btn.label} (${actualDuration}分)」をいまから割り込みました！`;
+    if (movedToTomorrowCount > 0) {
+      msg += `（後ろの予定をスライドし、${movedToTomorrowCount}件を翌日へ繰り越しました）`;
+    } else if (shiftedCount > 0) {
+      msg += `（後ろの予定 ${shiftedCount}件を自動スライドしました）`;
+    }
+    showToast(msg, 'success');
+  }
+
   // --- アカウント種別・教員パネル・生徒連携UIの描画 ---
   function renderRoleAndBroadcastUI() {
     const isTeacher = appState.role === 'teacher';
     const myCourseLabel = COURSE_LABELS[appState.studentCourse] || 'SG（文）';
 
-    // ヘッダーバッジ
     const roleHeaderBadge = document.getElementById('roleHeaderBadge');
     if (roleHeaderBadge) {
       if (isTeacher) {
@@ -1008,7 +1442,6 @@
       }
     }
 
-    // 設定モーダル内の表示切替（生徒用のみに教員クラス連携を表示）
     const userRoleLabel = document.getElementById('userRoleLabel');
     const userAvatarIcon = document.getElementById('userAvatarIcon');
     const teacherClassCodeBox = document.getElementById('teacherClassCodeBox');
@@ -1032,7 +1465,6 @@
       if (sidebarClassCode) sidebarClassCode.innerText = appState.classCode || '------';
       if (teacherPanel) teacherPanel.classList.remove('hidden');
 
-      // 教員アカウントでは生徒用のクラス連携セクションと受信バナーを完全に非表示
       if (studentClassLinkSection) studentClassLinkSection.classList.add('hidden');
       if (studentBroadcastBanner) studentBroadcastBanner.classList.add('hidden');
 
@@ -1049,10 +1481,8 @@
       if (teacherClassCodeBox) teacherClassCodeBox.classList.add('hidden');
       if (teacherPanel) teacherPanel.classList.add('hidden');
 
-      // 生徒用のみ教員クラス連携セクションを表示
       if (studentClassLinkSection) studentClassLinkSection.classList.remove('hidden');
 
-      // コース選択ボタンのアクティブ状態更新
       ['SG_BUN', 'SG_BUTSURI', 'SG_SEIBUTSU'].forEach(cKey => {
         const btn = document.getElementById(`courseBtn-${cKey}`);
         if (!btn) return;
@@ -1078,7 +1508,6 @@
         if (connectedBox) connectedBox.classList.add('hidden');
       }
 
-      // 生徒側の有効な教員配信バナー
       const activeBroadcasts = getActiveTeacherBroadcasts();
       const countEl = document.getElementById('studentBroadcastCount');
       const previewEl = document.getElementById('studentBroadcastPreview');
@@ -1437,7 +1866,6 @@
     container.innerHTML = parsedExamSubjects.map((item, idx) => {
       const rawStart = item.examDate ? addDaysToDateStr(item.examDate, -7) : todayStr;
       const effectiveStart = rawStart < todayStr ? todayStr : rawStart;
-      // 試験前日までが対策勉強期間（テスト期間中の日も翌日以降の科目の勉強日に含まれ、最終日のみ勉強なし）
       const prepEnd = item.examDate ? addDaysToDateStr(item.examDate, -1) : todayStr;
 
       return `
@@ -1489,7 +1917,6 @@
     renderExamSubjectsList();
   }
 
-  // 教員が読み取ったテスト時間割をコース別に一斉配信
   async function confirmExamBroadcast() {
     if (appState.role !== 'teacher') return;
     const validSubjects = parsedExamSubjects.filter(s => s.subject.trim() && s.examDate);
@@ -1502,7 +1929,6 @@
 
     const newBroadcastItems = validSubjects.map(s => {
       const startDate = addDaysToDateStr(s.examDate, -7);
-      // 試験前日まで勉強を組み込む（テスト期間中の初日〜最終日前日も対象、最終日当日は対象外）
       let prepEndDate = addDaysToDateStr(s.examDate, -1);
       if (lastExamDate && prepEndDate >= lastExamDate) {
         prepEndDate = addDaysToDateStr(lastExamDate, -1);
@@ -1572,7 +1998,6 @@
     }
   }
 
-  // --- 過去3週間の統合実績データを取得 ---
   function getMergedPerformanceData(includeToday = true) {
     const now = new Date();
     const threeWeeksAgo = new Date(now);
@@ -1626,6 +2051,7 @@
     localStorage.setItem('ai_arch_student_course', appState.studentCourse);
     localStorage.setItem('ai_arch_class_code', appState.classCode);
     localStorage.setItem('ai_arch_joined_class', appState.joinedClassCode);
+    localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
     localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
@@ -1639,6 +2065,7 @@
 
   function updateUI() {
     renderRoleAndBroadcastUI();
+    renderQuickButtonsUI();
     renderRoutines();
     renderTodos();
     renderMiniCalendar();
@@ -1649,7 +2076,6 @@
 
   function generateId() { return Math.random().toString(36).substr(2, 9); }
 
-  // --- 親タスク（todo）が全ブロック完了したか判定 ---
   function checkAndCompleteParentTodos() {
     const allScheduledBlocks = [];
     for (const tasks of Object.values(appState.schedule)) {
@@ -1681,7 +2107,6 @@
     return newlyCompletedTitles;
   }
 
-  // --- リスケジュールボタンの件数バッジ・強調更新 ---
   function updateRescheduleButtonState() {
     const btn = document.getElementById('rescheduleBtn');
     const badge = document.getElementById('delayedCountBadge');
@@ -1708,7 +2133,6 @@
     }
   }
 
-  // --- 過去3週間の記録日数カウントと振り返りボタン状態更新 ---
   function getRecordedDaysCount() {
     const merged = getMergedPerformanceData(true);
     return Object.keys(merged).length;
@@ -1736,7 +2160,6 @@
     }
   }
 
-  // --- 振り返りモーダル操作とAI分析 ---
   function openReviewModal() {
     if (getRecordedDaysCount() < 3) {
       return showToast('振り返り機能は3日目の記録から利用できます', 'info');
@@ -1985,7 +2408,6 @@ ${JSON.stringify(historyData, null, 2)}`;
     const selectedStr = toDateString(appState.selectedDate);
     const activeBroadcasts = getActiveTeacherBroadcasts();
 
-    // 生徒自身のコース向け試験日を抽出
     const examDatesSet = new Set(
       activeBroadcasts.filter(b => b.mode === 'exam_prep' && b.examDate).map(b => b.examDate)
     );
@@ -2029,7 +2451,6 @@ ${JSON.stringify(historyData, null, 2)}`;
     const isToday = dateStr === todayStr;
     const activeBroadcasts = getActiveTeacherBroadcasts();
 
-    // 生徒のコース向けの試験当日表示
     const examsToday = activeBroadcasts.filter(b => b.mode === 'exam_prep' && b.examDate === dateStr);
     if (examsToday.length > 0) {
       const names = examsToday.map(e => e.subject || e.title.replace(/^【テスト対策】/, '').split('[')[0].trim()).join('・');
@@ -2059,7 +2480,6 @@ ${JSON.stringify(historyData, null, 2)}`;
       }
     });
 
-    // 有効期間内かつ該当コースの教員配信（時間固定予定）をタイムラインへ反映
     activeBroadcasts.forEach(b => {
       if (b.mode === 'fixed_event' && b.startDate <= dateStr && dateStr <= b.endDate) {
         todaysEvents.push({
@@ -2083,7 +2503,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       if(endH < startH || (endH === startH && endM < startM)) endH += 24; 
 
       const top = startH * 60 + startM;
-      const height = (endH * 60 + endM) - top;
+      const height = Math.max(22, (endH * 60 + endM) - top);
 
       if (ev.type === 'routine') {
         eventsContainer.innerHTML += `
@@ -2108,15 +2528,17 @@ ${JSON.stringify(historyData, null, 2)}`;
         const isPast = dateStr < todayStr || (isToday && (endH * 60 + endM) < (now.getHours() * 60 + now.getMinutes()));
         const isExamBlock = ev.title && ev.title.includes('テスト対策');
         const isTeacherBlock = ev.isTeacherBroadcast || (ev.title && ev.title.includes('教員配信'));
+        const isInterruptBlock = Boolean(ev.isInterrupt);
         
         let bgClass = 'bg-blue-50 border-blue-500 text-blue-900 shadow-sm';
-        if (isExamBlock) bgClass = 'bg-purple-50 border-purple-500 text-purple-950 shadow-sm';
+        if (isInterruptBlock) bgClass = 'bg-orange-50 border-orange-500 text-orange-950 shadow-sm';
+        else if (isExamBlock) bgClass = 'bg-purple-50 border-purple-500 text-purple-950 shadow-sm';
         else if (isTeacherBlock) bgClass = 'bg-teal-50 border-teal-500 text-teal-950 shadow-sm';
 
         if (ev.status === 'success') bgClass = 'bg-green-50 border-green-500 text-green-900 opacity-85';
         if (ev.status === 'overtime') bgClass = 'bg-yellow-50 border-yellow-500 text-yellow-900';
         if (ev.status === 'failed') bgClass = 'bg-red-50 border-red-500 text-red-900';
-        if (isPast && !ev.status) bgClass = 'bg-gray-100 border-gray-400 text-gray-600 opacity-70';
+        if (isPast && !ev.status && !isInterruptBlock) bgClass = 'bg-gray-100 border-gray-400 text-gray-600 opacity-70';
 
         const successBtnStyle = ev.status === 'success'
           ? 'bg-green-600 text-white ring-2 ring-green-300'
@@ -2133,7 +2555,10 @@ ${JSON.stringify(historyData, null, 2)}`;
         style="top: ${top}px; height: ${height}px;" tabindex="0">
         
           <div class="flex-1 pointer-events-none overflow-hidden p-1.5 md:p-2">
-            <span class="text-sm md:text-base font-bold block truncate leading-tight">${ev.title}</span>
+            <div class="flex items-center gap-1.5">
+              ${isInterruptBlock ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-orange-500 text-white whitespace-nowrap">割り込み</span>' : ''}
+              <span class="text-sm md:text-base font-bold block truncate leading-tight">${ev.title}</span>
+            </div>
             <span class="text-[10px] md:text-xs font-semibold opacity-70 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
           </div>
           
@@ -2211,7 +2636,6 @@ ${JSON.stringify(historyData, null, 2)}`;
   async function generateSchedule(isReschedule = false) {
     archiveTasksToHistory();
 
-    // 生徒アカウントの場合、生成前に最新の教員配信データを同期
     if (appState.role === 'student' && appState.joinedClassCode && window.fetchBroadcastsForStudent) {
       await window.fetchBroadcastsForStudent(appState.joinedClassCode);
     }
@@ -2252,7 +2676,7 @@ ${JSON.stringify(historyData, null, 2)}`;
 
     if (isReschedule) {
       loadingTitle.innerText = '選択した実績をもとに一括リスケジュール中...';
-      loadingSub.innerText = '完了タスクや期間終了データを整理し、有効な教員配信と残りタスクを組み直しています';
+      loadingSub.innerText = '完了タスクや割り込み予定を保持しつつ、残りの計画を組み直しています';
     } else {
       loadingTitle.innerText = 'AIがスケジュールを構築中...';
       loadingSub.innerText = 'コース別テスト対策・教員配信・今日のコンディションから最適な計画を立てています';
@@ -2277,7 +2701,6 @@ ${JSON.stringify(historyData, null, 2)}`;
         activeDaysOfWeek: (r.days || [0,1,2,3,4,5,6]).map(d => DAY_NAMES[d])
       }));
 
-      // 有効期間内かつコース一致の教員配信をAI用コンテキストに整形
       const mandatoryTeacherTasks = activeAutoBroadcasts.map(b => ({
         broadcastId: b.id,
         mode: b.mode || 'daily_task',
@@ -2302,6 +2725,19 @@ ${JSON.stringify(historyData, null, 2)}`;
       const currentDayFeedback = [];
       const fixedUnfinishedSlotsToday = [];
       const checkDates = Array.from(new Set([todayStr, selectedStr]));
+
+      // 今日すでに入れられたワンタップ割り込みブロックは維持し、AIに時間帯重複させない
+      const todayInterruptBlocks = (appState.schedule[todayStr] || []).filter(
+        t => t.isInterrupt && t.status !== 'success'
+      );
+      todayInterruptBlocks.forEach(ib => {
+        fixedUnfinishedSlotsToday.push({
+          title: ib.title,
+          startTime: ib.startTime,
+          endTime: ib.endTime,
+          status: 'interrupt_locked'
+        });
+      });
 
       checkDates.forEach(dStr => {
         if (appState.schedule[dStr]) {
@@ -2340,7 +2776,7 @@ ${JSON.stringify(historyData, null, 2)}`;
         pastPerformance: pastPerformance,
         mode: isReschedule ? 'Batch Reschedule (Reflect all user-selected statuses below)' : 'Initial Planning',
         selectedTaskResults: isReschedule ? currentDayFeedback : [],
-        lockedTodaySlots: isReschedule ? fixedUnfinishedSlotsToday : []
+        lockedTodaySlots: fixedUnfinishedSlotsToday
       };
 
       const prompt = `あなたは学生の専属AIマネージャーです。
@@ -2358,11 +2794,10 @@ ${JSON.stringify(historyData, null, 2)}`;
    - \`mandatoryTeacherTasks\` を出力するブロックには、必ず \`"isTeacherBroadcast": true\`, \`"broadcastId": "元のbroadcastId"\`, \`"broadcastEndDate": "元のendDate"\` を付与すること。
    - \`mandatoryTeacherFixedEvents\` に含まれる時間帯（\`startDate\` 〜 \`endDate\` の期間中）は教員が指定した固定予定のため、絶対に他のタスクを被せないこと。
 3. **過去時間の禁止**: ユーザーの現在時刻は ${context.currentTime} です。今日（${todayStr}）のスケジュールにおいて、開始時刻は絶対にこの時刻より未来に設定すること。
-4. **固定ルーティンの回避**: 提供された routines の時間帯（有効曜日）には絶対にタスクを被せないこと。
+4. **固定ルーティン・割り込み予定の回避**: 提供された routines の時間帯（有効曜日）、および今日（${todayStr}）の \`lockedTodaySlots\` にある時間帯には絶対にタスクを被せないこと。
 5. **睡眠時間の確保**: 深夜0:00〜早朝6:00まではタスクを配置しないこと。
 6. **一括リスケジュール対応（mode が Batch Reschedule の場合）**:
    - \`selectedTaskResults\` に含まれる評価のうち、個人タスクの \`success\` は完了済みとして除外し、\`overtime\` と \`failed\` の作業量を残りの日程に再配分すること。ただし \`mandatoryTeacherTasks\` は期間内（最終日を除く）であれば引き続き必ず毎日配置すること。
-   - 今日（${todayStr}）の \`lockedTodaySlots\` にある時間帯とは重複しないように配置すること。
 7. **パーソナライズ・コンディション反映**: \`pastPerformance\`（過去3週間の傾向）と \`userCondition\`（疲れ気味なら短時間区切り・休憩多め、絶好調なら集中配置）を反映すること。
 8. **出力フォーマット**: 以下のJSON構造のみを出力すること（マークダウン記号は不要）。
 
@@ -2417,7 +2852,7 @@ ${JSON.stringify(context, null, 2)}`;
         throw new Error("不正なJSON構造: scheduleオブジェクトが見つかりません");
       }
 
-      // 完了済み（status === 'success'）タスク、および期間が終了した教員配信ブロックをタイムラインから消去
+      // 完了済みタスクと期間終了した教員配信を整理
       Object.keys(appState.schedule).forEach(dStr => {
         if (Array.isArray(appState.schedule[dStr])) {
           appState.schedule[dStr] = appState.schedule[dStr].filter(t => {
@@ -2431,18 +2866,19 @@ ${JSON.stringify(context, null, 2)}`;
         }
       });
 
-      // 今日以降の未確定予定をクリア（リスケジュール時の今日のovertime/failedのみ保持）
+      // 今日以降の未確定予定をクリア（今日の割り込みブロック・リスケジュール時のovertime/failedは保持）
       Object.keys(appState.schedule).forEach(dStr => {
         if (dStr >= todayStr) {
-          if (isReschedule && dStr === todayStr) {
-            appState.schedule[dStr] = appState.schedule[dStr].filter(t => t.status === 'overtime' || t.status === 'failed');
+          if (dStr === todayStr) {
+            appState.schedule[dStr] = appState.schedule[dStr].filter(t =>
+              t.isInterrupt || (isReschedule && (t.status === 'overtime' || t.status === 'failed'))
+            );
           } else {
             delete appState.schedule[dStr];
           }
         }
       });
 
-      // 全テスト日程の最終日一覧を把握（最終日のみなしを確実に保証するため）
       const lastExamDatesSet = new Set(
         activeAutoBroadcasts.filter(b => b.mode === 'exam_prep' && b.lastExamDate).map(b => b.lastExamDate)
       );
@@ -2453,7 +2889,6 @@ ${JSON.stringify(context, null, 2)}`;
         
         const formattedTasks = tasks
           .filter(t => {
-            // テスト最終日にはテスト対策タスクを入れない（最終日のみなし）
             if (lastExamDatesSet.has(dateStr) && t.title && t.title.includes('テスト対策')) {
               return false;
             }
@@ -2476,20 +2911,19 @@ ${JSON.stringify(context, null, 2)}`;
           generatedDates.push(dateStr);
         }
 
-        if (isReschedule && dateStr === todayStr) {
-          const existingUnfinished = appState.schedule[dateStr] || [];
-          appState.schedule[dateStr] = [...existingUnfinished, ...formattedTasks];
+        if (dateStr === todayStr) {
+          const existingPreserved = appState.schedule[dateStr] || [];
+          appState.schedule[dateStr] = [...existingPreserved, ...formattedTasks];
         } else {
           appState.schedule[dateStr] = formattedTasks;
         }
       }
 
-      // 万一AIが有効期間内の教員配信タスクを配置し忘れた日があれば確実に補完（テスト最終日のみ除外）
       activeAutoBroadcasts.forEach(bc => {
         const effStart = bc.startDate < todayStr ? todayStr : bc.startDate;
         for (let dStr = effStart; dStr <= bc.endDate; dStr = addDaysToDateStr(dStr, 1)) {
           if (bc.mode === 'exam_prep' && bc.lastExamDate && dStr === bc.lastExamDate) {
-            continue; // 最終日のみなし
+            continue;
           }
           if (!appState.schedule[dStr]) appState.schedule[dStr] = [];
           const alreadyIncluded = appState.schedule[dStr].some(
