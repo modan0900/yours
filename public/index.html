@@ -28,6 +28,7 @@
   .role-rb:checked + div { background-color: #eef2ff; border-color: #4f46e5; color: #3730a3; }
   .course-rb:checked + div { background-color: #e0e7ff; border-color: #4338ca; color: #312e81; font-weight: 800; }
   .qb-icon-rb:checked + div { background-color: #fff7ed; border-color: #f97316; color: #c2410c; }
+  .ev-color-rb:checked + div { ring: 2px; border-width: 2px; font-weight: 800; }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex bg-gray-50 text-slate-800 font-sans">
@@ -190,9 +191,39 @@
       </div>
     </header>
 
+    <!-- タイムライン編集バー（Web風 前に戻る/次に進む・手動予定作成・この日をクリア） -->
+    <div class="bg-white border-b border-gray-200 px-4 md:px-8 py-1.5 flex items-center justify-between gap-2 flex-shrink-0 z-10">
+      <div class="flex items-center gap-2">
+        <!-- Webサイト風 戻る / 進む ボタン -->
+        <div class="inline-flex items-center rounded-lg border border-gray-300 bg-gray-50 p-0.5 shadow-sm" role="group" aria-label="履歴操作">
+          <button type="button" id="undoBtn" onclick="undoSchedule()" disabled class="px-2.5 py-1 rounded-md text-xs font-extrabold text-gray-400 disabled:cursor-not-allowed enabled:text-gray-700 enabled:hover:bg-white enabled:hover:text-indigo-700 transition-all inline-flex items-center gap-1" title="前の状態に戻す (Ctrl+Z)">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span class="hidden sm:inline">戻る</span>
+          </button>
+          <div class="w-[1px] h-4 bg-gray-300 mx-0.5"></div>
+          <button type="button" id="redoBtn" onclick="redoSchedule()" disabled class="px-2.5 py-1 rounded-md text-xs font-extrabold text-gray-400 disabled:cursor-not-allowed enabled:text-gray-700 enabled:hover:bg-white enabled:hover:text-indigo-700 transition-all inline-flex items-center gap-1" title="次の状態に進む (Ctrl+Y)">
+            <span class="hidden sm:inline">進む</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </div>
+
+        <!-- 手動で時間を設定してスケジュール作成 -->
+        <button type="button" onclick="openManualEventModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap">
+          <i class="fa-solid fa-plus"></i>
+          <span>予定を手動作成</span>
+        </button>
+      </div>
+
+      <!-- 表示中の日の未完了予定を一括クリア -->
+      <button type="button" onclick="clearSelectedDaySchedule()" class="inline-flex items-center gap-1 text-[11px] font-bold text-gray-500 hover:text-red-600 bg-gray-100 hover:bg-red-50 border border-gray-200 hover:border-red-200 px-2.5 py-1 rounded-md transition-colors whitespace-nowrap" title="表示中の日付の未完了予定をすべて削除します">
+        <i class="fa-solid fa-eraser"></i>
+        <span>この日の予定をクリア</span>
+      </button>
+    </div>
+
     <!-- ワンタップ割り込みバー（最大4つカスタム可能） -->
-    <div class="bg-orange-50/75 border-b border-orange-200/80 px-4 md:px-8 py-2 flex items-center justify-between gap-2 flex-shrink-0 z-10">
-      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 flex-1">
+    <div class="bg-orange-50/75 border-b border-orange-200/80 px-4 md:px-8 py-1.5 flex items-center justify-between gap-2 flex-shrink-0 z-10">
+      <div class="flex items-center gap-2 overflow-x-auto py-0.5 flex-1">
         <span class="text-[11px] font-extrabold text-orange-800 whitespace-nowrap flex items-center gap-1 flex-shrink-0">
           <i class="fa-solid fa-bolt text-orange-500"></i> いまから割り込み:
         </span>
@@ -204,10 +235,10 @@
       </button>
     </div>
 
-    <!-- 24時間 縦型タイムライン -->
+    <!-- 24時間 縦型タイムライン（空白クリックでその時刻から予定作成可能） -->
     <div class="flex-1 overflow-y-auto relative scroll-smooth" id="timelineScroll">
-      <div class="timeline-grid w-full relative" id="timelineContainer">
-        <div id="timeLabels" class="absolute left-0 top-0 bottom-0 w-12 md:w-16 border-r border-gray-200 bg-white/50 z-0"></div>
+      <div class="timeline-grid w-full relative cursor-cell" id="timelineContainer" onclick="handleTimelineBlankClick(event)" title="空き時間をクリックするとその時刻から予定を作成できます">
+        <div id="timeLabels" class="absolute left-0 top-0 bottom-0 w-12 md:w-16 border-r border-gray-200 bg-white/50 z-0 pointer-events-none"></div>
         <div id="currentTimeLine" class="absolute left-12 md:left-16 right-0 h-[2px] bg-red-500 z-30 hidden pointer-events-none flex items-center">
           <div class="w-3 h-3 rounded-full bg-red-500 absolute -left-1.5 shadow-[0_0_8px_rgba(239,68,68,0.8)]"></div>
         </div>
@@ -215,6 +246,95 @@
       </div>
     </div>
   </main>
+
+  <!-- 手動スケジュール作成・時間編集モーダル -->
+  <div id="manualEventModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/80">
+        <div>
+          <h3 class="text-base md:text-lg font-bold text-indigo-950 flex items-center gap-2">
+            <i class="fa-regular fa-calendar-plus text-indigo-600"></i>
+            <span id="manualModalTitle">スケジュールを手動で組む</span>
+          </h3>
+          <p class="text-[11px] text-indigo-700 mt-0.5">日時と開始・終了時刻を指定して直接タイムラインに配置します</p>
+        </div>
+        <button onclick="closeManualEventModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="manualEditOrigDate" value="">
+        <input type="hidden" id="manualEditTaskId" value="">
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">予定・タスク名 <span class="text-red-500">*</span></label>
+          <input type="text" id="manualTitle" placeholder="例: 英語ワーク p.12〜15 / 自主練 / 休憩" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+          <!-- 登録済みの未完了タスクからワンクリック引用 -->
+          <div id="manualTodoQuickChips" class="flex flex-wrap gap-1.5 mt-2"></div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">日付 <span class="text-red-500">*</span></label>
+          <input type="date" id="manualDate" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">開始時刻 <span class="text-red-500">*</span></label>
+            <input type="time" id="manualStartTime" value="18:00" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">終了時刻 <span class="text-red-500">*</span></label>
+            <input type="time" id="manualEndTime" value="19:00" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+          </div>
+        </div>
+
+        <!-- 開始時刻から終了時刻を自動セットするクイック時間ボタン -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[11px] text-gray-500 font-bold">所要時間から終了をセット:</span>
+          <button type="button" onclick="applyManualDurationPreset(15)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">+15分</button>
+          <button type="button" onclick="applyManualDurationPreset(30)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">+30分</button>
+          <button type="button" onclick="applyManualDurationPreset(45)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">+45分</button>
+          <button type="button" onclick="applyManualDurationPreset(60)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">+60分</button>
+          <button type="button" onclick="applyManualDurationPreset(90)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">+90分</button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">ブロックの種類</label>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="manualColorType" value="normal" class="hidden peer" checked>
+              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-blue-50/60 text-blue-900 peer-checked:border-blue-600 peer-checked:bg-blue-100 text-center text-xs font-bold transition-all">
+                通常タスク
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="manualColorType" value="exam" class="hidden peer">
+              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-purple-50/60 text-purple-900 peer-checked:border-purple-600 peer-checked:bg-purple-100 text-center text-xs font-bold transition-all">
+                テスト勉強
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="manualColorType" value="free" class="hidden peer">
+              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-orange-50/60 text-orange-900 peer-checked:border-orange-500 peer-checked:bg-orange-100 text-center text-xs font-bold transition-all">
+                自由・休憩
+              </div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeManualEventModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold">
+          キャンセル
+        </button>
+        <button type="button" onclick="saveManualEvent()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i> <span id="manualSubmitBtnText">スケジュールに追加</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 教員用：生徒スケジュール配信モーダル -->
   <div id="teacherBroadcastModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
@@ -545,10 +665,8 @@
             ご飯・お風呂・ゲームなど時間が不特定な予定を4つまで登録できます。押した瞬間から設定時間分を割り込ませ、後ろの予定を自動スライドします。
           </p>
 
-          <!-- 登録済みワンタップボタン一覧 -->
           <div id="quickButtonsSettingsList" class="space-y-2"></div>
 
-          <!-- 新規作成フォーム（4個未満のとき表示） -->
           <div id="quickButtonAddForm" class="bg-orange-50/60 p-4 rounded-xl border border-orange-200/80 space-y-3">
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
@@ -561,7 +679,6 @@
               </div>
             </div>
 
-            <!-- よく使う時間プリセット -->
             <div class="flex items-center gap-1.5">
               <span class="text-[11px] text-gray-500 font-bold">目安:</span>
               <button type="button" onclick="setQbDurationPreset(15)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">15分</button>
@@ -571,7 +688,6 @@
               <button type="button" onclick="setQbDurationPreset(90)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">90分</button>
             </div>
 
-            <!-- アイコン選択 -->
             <div>
               <label class="block text-xs font-bold text-gray-600 mb-1">アイコン</label>
               <div class="grid grid-cols-6 gap-1.5">
@@ -941,6 +1057,12 @@
     condition: 'normal'
   };
 
+  // Webサイト風 前に戻る (Undo) / 次に進む (Redo) 用履歴スタック
+  let undoStack = [];
+  let redoStack = [];
+  const MAX_HISTORY_STEPS = 30;
+  let focusedEventId = null;
+
   let parsedExamSubjects = [];
   let parsedExamTitle = '定期テスト';
   let cachedReviewHtml = null;
@@ -982,6 +1104,85 @@
     const m = clamped % 60;
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
+
+  // --- Web風 前に戻る (Undo) / 次に進む (Redo) 機能 ---
+  function createSnapshot() {
+    return JSON.stringify({
+      schedule: appState.schedule,
+      todos: appState.todos
+    });
+  }
+
+  function pushHistoryState() {
+    undoStack.push(createSnapshot());
+    if (undoStack.length > MAX_HISTORY_STEPS) {
+      undoStack.shift();
+    }
+    redoStack = [];
+    updateHistoryButtons();
+  }
+
+  function undoSchedule() {
+    if (undoStack.length === 0) return;
+    redoStack.push(createSnapshot());
+    const prev = JSON.parse(undoStack.pop());
+    appState.schedule = prev.schedule || {};
+    appState.todos = prev.todos || [];
+    focusedEventId = null;
+    saveData();
+    updateUI();
+    showToast(`前の状態に戻しました（残り戻る履歴: ${undoStack.length}件）`, 'info');
+  }
+
+  function redoSchedule() {
+    if (redoStack.length === 0) return;
+    undoStack.push(createSnapshot());
+    const next = JSON.parse(redoStack.pop());
+    appState.schedule = next.schedule || {};
+    appState.todos = next.todos || [];
+    focusedEventId = null;
+    saveData();
+    updateUI();
+    showToast(`次の状態に進みました（残り進む履歴: ${redoStack.length}件）`, 'info');
+  }
+
+  function updateHistoryButtons() {
+    const undoBtn = document.getElementById('undoBtn');
+    const redoBtn = document.getElementById('redoBtn');
+    if (undoBtn) {
+      undoBtn.disabled = undoStack.length === 0;
+      undoBtn.title = undoStack.length > 0
+        ? `前の状態に戻す (${undoStack.length}件の履歴) [Ctrl+Z]`
+        : '戻せる履歴がありません';
+    }
+    if (redoBtn) {
+      redoBtn.disabled = redoStack.length === 0;
+      redoBtn.title = redoStack.length > 0
+        ? `次の状態に進む (${redoStack.length}件の履歴) [Ctrl+Y]`
+        : '進める履歴がありません';
+    }
+  }
+
+  // キーボードショートカット (Ctrl+Z / Cmd+Z で戻る, Ctrl+Y / Cmd+Shift+Z で進む)
+  document.addEventListener('keydown', (e) => {
+    const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
+      if (undoStack.length > 0) {
+        e.preventDefault();
+        undoSchedule();
+      }
+    } else if (
+      ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') ||
+      ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z')
+    ) {
+      if (redoStack.length > 0) {
+        e.preventDefault();
+        redoSchedule();
+      }
+    }
+  });
 
   function getActiveTeacherBroadcasts() {
     if (appState.role === 'teacher') return [];
@@ -1059,6 +1260,243 @@
       const section = document.getElementById('quickButtonsSettingsSection');
       if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 50);
+  }
+
+  // --- 手動スケジュール作成＆時間編集モーダル ---
+  function openManualEventModal(presetStartTime = null, editDateStr = null, editTaskId = null) {
+    const selectedStr = toDateString(appState.selectedDate);
+    const titleInput = document.getElementById('manualTitle');
+    const dateInput = document.getElementById('manualDate');
+    const startInput = document.getElementById('manualStartTime');
+    const endInput = document.getElementById('manualEndTime');
+    const origDateInput = document.getElementById('manualEditOrigDate');
+    const taskIdInput = document.getElementById('manualEditTaskId');
+    const modalTitleEl = document.getElementById('manualModalTitle');
+    const submitTextEl = document.getElementById('manualSubmitBtnText');
+
+    // 登録済みの未完了タスクを引用チップとして表示
+    const chipsContainer = document.getElementById('manualTodoQuickChips');
+    const uncompletedTodos = (appState.todos || []).filter(t => !t.completed);
+    if (chipsContainer) {
+      if (uncompletedTodos.length > 0) {
+        chipsContainer.innerHTML = uncompletedTodos.map(t => `
+          <button type="button" onclick="document.getElementById('manualTitle').value='${t.title.replace(/'/g, "\\'")}'" class="text-[11px] font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 px-2 py-0.5 rounded-full transition-colors truncate max-w-[180px]">
+            + ${t.title}
+          </button>
+        `).join('');
+      } else {
+        chipsContainer.innerHTML = '';
+      }
+    }
+
+    if (editDateStr && editTaskId && appState.schedule[editDateStr]) {
+      const targetTask = appState.schedule[editDateStr].find(t => t.id === editTaskId);
+      if (targetTask) {
+        modalTitleEl.innerText = 'スケジュールの時間・内容を編集';
+        submitTextEl.innerText = '変更を保存';
+        origDateInput.value = editDateStr;
+        taskIdInput.value = editTaskId;
+        titleInput.value = targetTask.title;
+        dateInput.value = editDateStr;
+        startInput.value = targetTask.startTime;
+        endInput.value = targetTask.endTime;
+
+        const colorVal = targetTask.isInterrupt ? 'free' : (targetTask.title.includes('テスト対策') ? 'exam' : 'normal');
+        const radio = document.querySelector(`input[name="manualColorType"][value="${colorVal}"]`);
+        if (radio) radio.checked = true;
+      }
+    } else {
+      modalTitleEl.innerText = 'スケジュールを手動で組む';
+      submitTextEl.innerText = 'スケジュールに追加';
+      origDateInput.value = '';
+      taskIdInput.value = '';
+      titleInput.value = '';
+      dateInput.value = selectedStr;
+
+      const startStr = presetStartTime || '18:00';
+      startInput.value = startStr;
+      endInput.value = minutesToTime(timeToMinutes(startStr) + 60);
+
+      const defaultRadio = document.querySelector('input[name="manualColorType"][value="normal"]');
+      if (defaultRadio) defaultRadio.checked = true;
+    }
+
+    const modal = document.getElementById('manualEventModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    setTimeout(() => titleInput.focus(), 50);
+  }
+
+  function closeManualEventModal() {
+    const modal = document.getElementById('manualEventModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function applyManualDurationPreset(durationMins) {
+    const startVal = document.getElementById('manualStartTime').value || '18:00';
+    const startMin = timeToMinutes(startVal);
+    document.getElementById('manualEndTime').value = minutesToTime(startMin + durationMins);
+  }
+
+  function saveManualEvent() {
+    const titleRaw = document.getElementById('manualTitle').value.trim();
+    const dateStr = document.getElementById('manualDate').value;
+    const startTime = document.getElementById('manualStartTime').value;
+    const endTime = document.getElementById('manualEndTime').value;
+    const origDate = document.getElementById('manualEditOrigDate').value;
+    const editTaskId = document.getElementById('manualEditTaskId').value;
+    const colorType = document.querySelector('input[name="manualColorType"]:checked')?.value || 'normal';
+
+    if (!titleRaw || !dateStr || !startTime || !endTime) {
+      return showToast('予定名・日付・開始時刻・終了時刻をすべて入力してください', 'error');
+    }
+    if (timeToMinutes(endTime) <= timeToMinutes(startTime)) {
+      return showToast('終了時刻は開始時刻より後に設定してください', 'error');
+    }
+
+    pushHistoryState();
+
+    let formattedTitle = titleRaw;
+    if (colorType === 'exam' && !formattedTitle.includes('テスト対策')) {
+      formattedTitle = `【テスト対策】${formattedTitle}`;
+    }
+    const isInterrupt = colorType === 'free';
+
+    if (origDate && editTaskId && appState.schedule[origDate]) {
+      const idx = appState.schedule[origDate].findIndex(t => t.id === editTaskId);
+      if (idx !== -1) {
+        const existing = appState.schedule[origDate][idx];
+        appState.schedule[origDate].splice(idx, 1);
+        if (appState.schedule[origDate].length === 0) {
+          delete appState.schedule[origDate];
+        }
+
+        if (!appState.schedule[dateStr]) appState.schedule[dateStr] = [];
+        appState.schedule[dateStr].push({
+          ...existing,
+          title: formattedTitle,
+          startTime,
+          endTime,
+          isInterrupt
+        });
+        appState.schedule[dateStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+        focusedEventId = existing.id;
+      }
+      closeManualEventModal();
+      saveData();
+      updateUI();
+      showToast(`「${formattedTitle}」(${startTime}〜${endTime}) に変更しました`, 'success');
+    } else {
+      if (!appState.schedule[dateStr]) appState.schedule[dateStr] = [];
+      const newId = generateId();
+      appState.schedule[dateStr].push({
+        id: newId,
+        todoId: null,
+        isInterrupt,
+        title: formattedTitle,
+        startTime,
+        endTime,
+        type: 'task',
+        status: null
+      });
+      appState.schedule[dateStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+      const [y, m, d] = dateStr.split('-').map(Number);
+      appState.selectedDate = new Date(y, m - 1, d);
+      appState.currentCalendarDate = new Date(y, m - 1, 1);
+      focusedEventId = newId;
+
+      closeManualEventModal();
+      saveData();
+      updateUI();
+      showToast(`「${formattedTitle}」(${startTime}〜${endTime}) を作成しました`, 'success');
+    }
+  }
+
+  // タイムライン空白部分のクリックでその時刻から予定作成モーダルを開く
+  function handleTimelineBlankClick(event) {
+    if (event.target.closest('.schedule-event-card')) return;
+    const container = document.getElementById('timelineContainer');
+    const rect = container.getBoundingClientRect();
+    const offsetY = Math.max(0, Math.min(1410, event.clientY - rect.top));
+    const roundedMins = Math.floor(offsetY / 30) * 30;
+    const startStr = minutesToTime(roundedMins);
+    openManualEventModal(startStr);
+  }
+
+  // --- 個別ブロックの時間ずらし（-15分 / +15分）・個別削除・日別クリア ---
+  function shiftScheduleBlock(dateStr, taskId, deltaMinutes) {
+    if (!appState.schedule[dateStr]) return;
+    const idx = appState.schedule[dateStr].findIndex(t => t.id === taskId);
+    if (idx === -1) return;
+
+    const target = appState.schedule[dateStr][idx];
+    const origStart = timeToMinutes(target.startTime);
+    const origEnd = timeToMinutes(target.endTime);
+    const duration = Math.max(10, origEnd - origStart);
+
+    let newStart = origStart + deltaMinutes;
+    let newEnd = newStart + duration;
+
+    if (newStart < 0) {
+      newStart = 0;
+      newEnd = duration;
+    }
+    if (newEnd > 23 * 60 + 59) {
+      newEnd = 23 * 60 + 59;
+      newStart = Math.max(0, newEnd - duration);
+    }
+
+    if (newStart === origStart && newEnd === origEnd) return;
+
+    pushHistoryState();
+    target.startTime = minutesToTime(newStart);
+    target.endTime = minutesToTime(newEnd);
+    appState.schedule[dateStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+    focusedEventId = taskId;
+
+    saveData();
+    updateUI();
+    showToast(`${target.startTime} 〜 ${target.endTime} に移動しました`, 'info');
+  }
+
+  function deleteScheduleBlock(dateStr, taskId) {
+    if (!appState.schedule[dateStr]) return;
+    const idx = appState.schedule[dateStr].findIndex(t => t.id === taskId);
+    if (idx === -1) return;
+
+    pushHistoryState();
+    const removed = appState.schedule[dateStr][idx];
+    appState.schedule[dateStr].splice(idx, 1);
+    if (appState.schedule[dateStr].length === 0) {
+      delete appState.schedule[dateStr];
+    }
+    if (focusedEventId === taskId) focusedEventId = null;
+
+    saveData();
+    updateUI();
+    showToast(`「${removed.title}」を削除しました（「戻る」で復元できます）`, 'info');
+  }
+
+  function clearSelectedDaySchedule() {
+    const dateStr = toDateString(appState.selectedDate);
+    const list = appState.schedule[dateStr] || [];
+    const unfinished = list.filter(t => t.status !== 'success');
+    if (unfinished.length === 0) {
+      return showToast('この日にクリアできる未完了の予定はありません', 'info');
+    }
+
+    pushHistoryState();
+    appState.schedule[dateStr] = list.filter(t => t.status === 'success');
+    if (appState.schedule[dateStr].length === 0) {
+      delete appState.schedule[dateStr];
+    }
+    focusedEventId = null;
+
+    saveData();
+    updateUI();
+    showToast(`${formatShortDate(dateStr)} の未完了予定（${unfinished.length}件）をクリアしました`, 'info');
   }
 
   // --- 初期化 ---
@@ -1187,7 +1625,7 @@
         barContainer.innerHTML = `<span class="text-[11px] text-gray-400">ボタン未登録（右の「ボタン編集」から4つまで作成できます）</span>`;
       } else {
         barContainer.innerHTML = buttons.map(b => `
-          <button type="button" onclick="triggerQuickInterrupt('${b.id}')" class="inline-flex items-center gap-1.5 bg-white hover:bg-orange-500 text-orange-900 hover:text-white border border-orange-300 px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap active:scale-95">
+          <button type="button" onclick="triggerQuickInterrupt('${b.id}')" class="inline-flex items-center gap-1.5 bg-white hover:bg-orange-500 text-orange-900 hover:text-white border border-orange-300 px-3 py-1 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap active:scale-95">
             <i class="fa-solid ${b.icon || 'fa-bolt'}"></i>
             <span>${b.label}</span>
             <span class="text-[10px] opacity-80 font-bold">(${b.duration}分)</span>
@@ -1233,7 +1671,6 @@
     }
   }
 
-  // 固定予定（ルーティン・教員時間固定イベント）の区間リストを取得
   function getFixedBlockedIntervalsForDate(dateStr) {
     const [y, m, d] = dateStr.split('-').map(Number);
     const dt = new Date(y, m - 1, d);
@@ -1263,7 +1700,6 @@
     return intervals;
   }
 
-  // 指定開始時刻以降で、固定予定と重ならない最も早い空き枠を探索
   function findNextAvailableSlot(dateStr, desiredStartMin, durationMin, occupiedIntervals) {
     const fixedIntervals = getFixedBlockedIntervalsForDate(dateStr);
     const allBlocks = [...fixedIntervals, ...occupiedIntervals].sort((a, b) => a.start - b.start);
@@ -1287,7 +1723,6 @@
     };
   }
 
-  // ワンタップ割り込み実行：現在時刻から割り込み、後ろの予定を自動スライド
   function triggerQuickInterrupt(buttonId) {
     const btn = (appState.quickButtons || []).find(b => b.id === buttonId);
     if (!btn) return;
@@ -1299,6 +1734,8 @@
     if (nowMin >= 23 * 60 + 50) {
       return showToast('日付が変わる直前のため割り込みできません', 'error');
     }
+
+    pushHistoryState();
 
     const intStartMin = nowMin;
     const intEndMin = Math.min(23 * 60 + 59, intStartMin + btn.duration);
@@ -1319,13 +1756,11 @@
       const tStart = timeToMinutes(t.startTime);
       const tEnd = timeToMinutes(t.endTime);
 
-      // 完了済み、またはすでに割り込み開始前に終わっているタスクはそのまま維持
       if (t.status === 'success' || tEnd <= intStartMin) {
         keptTasks.push(t);
         return;
       }
 
-      // 割り込み開始前から進行中だったタスクは、前半分を残し、残り分を後ろへスライド
       if (tStart < intStartMin && tEnd > intStartMin) {
         const elapsedMin = intStartMin - tStart;
         const remainMin = tEnd - intStartMin;
@@ -1344,14 +1779,12 @@
         return;
       }
 
-      // 割り込み開始時刻以降に始まる未完了タスクは後ろへスライド対象
       tasksToSlide.push({
         task: t,
         duration: Math.max(15, tEnd - tStart)
       });
     });
 
-    // 割り込みブロックを作成
     const interruptBlock = {
       id: generateId(),
       todoId: null,
@@ -1365,7 +1798,6 @@
 
     keptTasks.push(interruptBlock);
 
-    // すでに確定している今日の占有区間（保持タスク＋割り込みブロック）
     const occupiedToday = keptTasks.map(t => ({
       start: timeToMinutes(t.startTime),
       end: timeToMinutes(t.endTime)
@@ -1388,7 +1820,6 @@
         cursorMin = slot.end;
         shiftedCount++;
       } else {
-        // 今日中に収まりきらない場合は翌日の空き時間（7:00以降）へ自動繰り越し
         if (!appState.schedule[tomorrowStr]) appState.schedule[tomorrowStr] = [];
         const occupiedTomorrow = appState.schedule[tomorrowStr].map(t => ({
           start: timeToMinutes(t.startTime),
@@ -1409,9 +1840,9 @@
     keptTasks.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
     appState.schedule[todayStr] = keptTasks;
 
-    // 選択日を今日に合わせて表示
     appState.selectedDate = now;
     appState.currentCalendarDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    focusedEventId = interruptBlock.id;
 
     saveData();
     updateUI();
@@ -2072,6 +2503,7 @@
     renderTimeline();
     updateReviewButtonState();
     updateRescheduleButtonState();
+    updateHistoryButtons();
   }
 
   function generateId() { return Math.random().toString(36).substr(2, 9); }
@@ -2342,7 +2774,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       `}).join('');
   }
 
-  // --- タスク管理 ---
+  // --- タスク管理（削除時はタイムライン上の未完了ブロックも連動整理） ---
   function addTodo() {
     const name = document.getElementById('todoName').value.trim();
     const deadline = document.getElementById('todoDeadline').value;
@@ -2354,8 +2786,21 @@ ${JSON.stringify(historyData, null, 2)}`;
   }
 
   function deleteTodo(id) {
+    pushHistoryState();
     appState.todos = appState.todos.filter(t => t.id !== id);
+    // 紐づいているタイムライン上の未完了ブロックも連動削除
+    for (const dStr of Object.keys(appState.schedule)) {
+      if (Array.isArray(appState.schedule[dStr])) {
+        appState.schedule[dStr] = appState.schedule[dStr].filter(
+          b => !(b.todoId === id && b.status !== 'success')
+        );
+        if (appState.schedule[dStr].length === 0) {
+          delete appState.schedule[dStr];
+        }
+      }
+    }
     saveData(); updateUI();
+    showToast('タスクを削除しました', 'info');
   }
 
   function renderTodos() {
@@ -2388,6 +2833,7 @@ ${JSON.stringify(historyData, null, 2)}`;
 
   function selectDate(dateString) {
     appState.selectedDate = new Date(dateString);
+    focusedEventId = null;
     updateUI();
     scrollToCurrentTime();
     if(window.innerWidth < 768) toggleSidebar();
@@ -2507,7 +2953,7 @@ ${JSON.stringify(historyData, null, 2)}`;
 
       if (ev.type === 'routine') {
         eventsContainer.innerHTML += `
-        <div class="absolute left-0 right-0 bg-gray-200/60 border-l-4 border-gray-400 rounded-r-md p-1.5 md:p-2 pointer-events-none flex flex-col justify-center overflow-hidden z-10" 
+        <div class="schedule-event-card absolute left-0 right-0 bg-gray-200/60 border-l-4 border-gray-400 rounded-r-md p-1.5 md:p-2 pointer-events-none flex flex-col justify-center overflow-hidden z-10" 
         style="top: ${top}px; height: ${height}px;">
           <span class="text-xs md:text-sm font-bold text-gray-500 truncate">${ev.title}</span>
           <span class="text-[10px] md:text-xs text-gray-400">${ev.startTime} - ${ev.endTime}</span>
@@ -2515,7 +2961,7 @@ ${JSON.stringify(historyData, null, 2)}`;
         `;
       } else if (ev.type === 'teacher_fixed') {
         eventsContainer.innerHTML += `
-        <div class="absolute left-0 right-0 bg-teal-50/90 border-l-[4px] md:border-l-[6px] border-teal-600 text-teal-950 rounded-r-md p-1.5 md:p-2 pointer-events-none flex flex-col justify-center overflow-hidden z-15 shadow-sm" 
+        <div class="schedule-event-card absolute left-0 right-0 bg-teal-50/90 border-l-[4px] md:border-l-[6px] border-teal-600 text-teal-950 rounded-r-md p-1.5 md:p-2 pointer-events-none flex flex-col justify-center overflow-hidden z-15 shadow-sm" 
         style="top: ${top}px; height: ${height}px;">
           <div class="flex items-center justify-between gap-1">
             <span class="text-xs md:text-sm font-extrabold truncate">${ev.title}</span>
@@ -2529,6 +2975,7 @@ ${JSON.stringify(historyData, null, 2)}`;
         const isExamBlock = ev.title && ev.title.includes('テスト対策');
         const isTeacherBlock = ev.isTeacherBroadcast || (ev.title && ev.title.includes('教員配信'));
         const isInterruptBlock = Boolean(ev.isInterrupt);
+        const isFocused = focusedEventId === ev.id;
         
         let bgClass = 'bg-blue-50 border-blue-500 text-blue-900 shadow-sm';
         if (isInterruptBlock) bgClass = 'bg-orange-50 border-orange-500 text-orange-950 shadow-sm';
@@ -2550,28 +2997,56 @@ ${JSON.stringify(historyData, null, 2)}`;
           ? 'bg-red-600 text-white ring-2 ring-red-300'
           : 'bg-red-50 text-red-600 hover:bg-red-100';
 
+        const panelVisibilityClass = isFocused
+          ? 'opacity-100 scale-100'
+          : 'opacity-0 scale-95 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 group-hover:scale-100 group-focus:scale-100';
+
         eventsContainer.innerHTML += `
-        <div class="absolute left-0 right-0 ${bgClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col z-20 hover:z-40 focus:z-40 outline-none cursor-pointer" 
+        <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 ${bgClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col ${isFocused ? 'z-40 ring-2 ring-indigo-400/70' : 'z-20'} hover:z-40 focus:z-40 outline-none cursor-pointer" 
         style="top: ${top}px; height: ${height}px;" tabindex="0">
         
           <div class="flex-1 pointer-events-none overflow-hidden p-1.5 md:p-2">
             <div class="flex items-center gap-1.5">
-              ${isInterruptBlock ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-orange-500 text-white whitespace-nowrap">割り込み</span>' : ''}
+              ${isInterruptBlock ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-orange-500 text-white whitespace-nowrap">自由・割り込み</span>' : ''}
               <span class="text-sm md:text-base font-bold block truncate leading-tight">${ev.title}</span>
             </div>
             <span class="text-[10px] md:text-xs font-semibold opacity-70 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
           </div>
           
-          <div class="absolute bottom-0 translate-y-[95%] left-0 right-0 flex justify-around items-center bg-white/95 backdrop-blur-md border border-gray-100 rounded-md p-1.5 md:py-2 opacity-0 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 transition-all shadow-xl z-50 pointer-events-auto transform scale-95 group-hover:scale-100 group-focus:scale-100">
-            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'success')" class="flex-1 mx-0.5 ${successBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="完了">
-              <i class="fa-solid fa-circle-check"></i> 完了
-            </button>
-            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'overtime')" class="flex-1 mx-0.5 ${overtimeBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="時間超過">
-              <i class="fa-solid fa-clock"></i> 超過
-            </button>
-            <button onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'failed')" class="flex-1 mx-0.5 ${failedBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="失敗・未実施">
-              <i class="fa-solid fa-xmark"></i> 失敗
-            </button>
+          <!-- ホバー・タップ時の操作パネル（時間ずらし・時間編集・個別削除・実績評価） -->
+          <div onclick="event.stopPropagation();" class="absolute bottom-0 translate-y-[98%] left-0 right-0 flex flex-col gap-1.5 bg-white/95 backdrop-blur-md border border-gray-200 rounded-lg p-2 ${panelVisibilityClass} transition-all shadow-xl z-50 pointer-events-auto transform">
+            <!-- 上段：時間ずらし（-15分 / +15分）・時間編集・個別削除 -->
+            <div class="flex items-center justify-between gap-1 border-b border-gray-100 pb-1.5">
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', -15)" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded text-[11px] font-extrabold transition-colors" title="15分前にずらす">
+                  <i class="fa-solid fa-arrow-up"></i> -15分
+                </button>
+                <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', 15)" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-800 rounded text-[11px] font-extrabold transition-colors" title="15分後ろにずらす">
+                  <i class="fa-solid fa-arrow-down"></i> +15分
+                </button>
+              </div>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="openManualEventModal(null, '${dateStr}', '${ev.id}')" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-[11px] font-extrabold transition-colors" title="開始・終了時刻やタイトルを編集">
+                  <i class="fa-solid fa-pen"></i> 編集
+                </button>
+                <button type="button" onclick="deleteScheduleBlock('${dateStr}', '${ev.id}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded text-[11px] font-extrabold transition-colors" title="この予定を削除">
+                  <i class="fa-solid fa-trash-can"></i> 削除
+                </button>
+              </div>
+            </div>
+
+            <!-- 下段：実績評価（完了・超過・失敗） -->
+            <div class="flex justify-around items-center">
+              <button type="button" onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'success')" class="flex-1 mx-0.5 ${successBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="完了">
+                <i class="fa-solid fa-circle-check"></i> 完了
+              </button>
+              <button type="button" onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'overtime')" class="flex-1 mx-0.5 ${overtimeBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="時間超過">
+                <i class="fa-solid fa-clock"></i> 超過
+              </button>
+              <button type="button" onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'failed')" class="flex-1 mx-0.5 ${failedBtnStyle} py-1.5 rounded text-xs font-black transition-colors" title="失敗・未実施">
+                <i class="fa-solid fa-xmark"></i> 失敗
+              </button>
+            </div>
           </div>
           
           ${ev.status ? `
@@ -2615,6 +3090,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     appState.schedule[dateStr][taskIndex].status = nextStatus;
 
     const completedParents = checkAndCompleteParentTodos();
+    focusedEventId = null;
 
     saveData();
     updateUI();
@@ -2726,7 +3202,6 @@ ${JSON.stringify(historyData, null, 2)}`;
       const fixedUnfinishedSlotsToday = [];
       const checkDates = Array.from(new Set([todayStr, selectedStr]));
 
-      // 今日すでに入れられたワンタップ割り込みブロックは維持し、AIに時間帯重複させない
       const todayInterruptBlocks = (appState.schedule[todayStr] || []).filter(
         t => t.isInterrupt && t.status !== 'success'
       );
@@ -2852,6 +3327,9 @@ ${JSON.stringify(context, null, 2)}`;
         throw new Error("不正なJSON構造: scheduleオブジェクトが見つかりません");
       }
 
+      // AI書き換え前に現在のスケジュール状態を履歴スタックへ保存（前に戻るボタンで復元可能）
+      pushHistoryState();
+
       // 完了済みタスクと期間終了した教員配信を整理
       Object.keys(appState.schedule).forEach(dStr => {
         if (Array.isArray(appState.schedule[dStr])) {
@@ -2953,6 +3431,7 @@ ${JSON.stringify(context, null, 2)}`;
         }
       });
 
+      focusedEventId = null;
       saveData();
       
       if (isReschedule) {
