@@ -124,14 +124,17 @@
       </button>
     </div>
 
-    <!-- 固定スケジュール手動作成 -->
+    <!-- 固定スケジュール手動作成・日別管理 -->
     <div class="space-y-2.5 pt-4 border-t border-gray-100">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
-          <i class="fa-solid fa-thumbtack text-slate-500"></i> 固定スケジュール作成
+          <i class="fa-solid fa-thumbtack text-slate-500"></i> 固定スケジュール
         </h2>
-        <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">AI固定枠</span>
+        <span id="fixedScheduleCountBadge" class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">AI固定枠</span>
       </div>
+
+      <div id="fixedSchedulesList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+
       <button type="button" onclick="openManualEventModal()" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 py-2.5 px-3 rounded-lg font-extrabold text-xs md:text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
         <i class="fa-regular fa-calendar-plus text-slate-600"></i> 日時を指定して固定予定を作成
       </button>
@@ -850,7 +853,10 @@
           <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
             <i class="fa-solid fa-clock text-indigo-500"></i> 固定ルーティン
           </h4>
-          <div id="routinesList" class="space-y-2 max-h-40 overflow-y-auto pr-1"></div>
+          <p class="text-[11px] text-gray-500 leading-relaxed">
+            毎週繰り返す予定を設定します。特定の日だけ休みにしたい場合は、タイムライン上またはサイドバーの「この日だけ削除」から日別に削除できます。
+          </p>
+          <div id="routinesList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
           <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
             <input type="text" id="routineName" placeholder="予定名 (例: 学校、アルバイト)" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-base md:text-sm bg-white">
             <div class="flex gap-3">
@@ -1168,6 +1174,7 @@
     joinedClassCode: '',
     ownBroadcasts: [],
     teacherBroadcasts: [],
+    excludedBroadcastDates: {},
     quickButtons: [],
     routines: [],
     todos: [],
@@ -1198,6 +1205,25 @@
 
   function isFixedBlock(item) {
     return Boolean(item && (item.type === 'fixed' || item.isFixedSchedule));
+  }
+
+  function isRoutineActiveOnDate(routine, dateStr) {
+    if (!routine) return false;
+    const dt = parseLocalDate(dateStr);
+    const dow = dt.getDay();
+    const rDays = routine.days || [0, 1, 2, 3, 4, 5, 6];
+    if (!rDays.includes(dow)) return false;
+    if (Array.isArray(routine.excludedDates) && routine.excludedDates.includes(dateStr)) {
+      return false;
+    }
+    return true;
+  }
+
+  function isTeacherFixedActiveOnDate(broadcast, dateStr) {
+    if (!broadcast || broadcast.mode !== 'fixed_event') return false;
+    if (!(broadcast.startDate <= dateStr && dateStr <= broadcast.endDate)) return false;
+    const excludedList = (appState.excludedBroadcastDates && appState.excludedBroadcastDates[broadcast.id]) || [];
+    return !excludedList.includes(dateStr);
   }
 
   function toDateString(date) {
@@ -1270,7 +1296,9 @@
   function createSnapshot() {
     return JSON.stringify({
       schedule: appState.schedule,
-      todos: appState.todos
+      todos: appState.todos,
+      routines: appState.routines,
+      excludedBroadcastDates: appState.excludedBroadcastDates
     });
   }
 
@@ -1289,6 +1317,8 @@
     const prev = JSON.parse(undoStack.pop());
     appState.schedule = prev.schedule || {};
     appState.todos = prev.todos || [];
+    if (Array.isArray(prev.routines)) appState.routines = prev.routines;
+    if (prev.excludedBroadcastDates) appState.excludedBroadcastDates = prev.excludedBroadcastDates;
     focusedEventId = null;
     saveData();
     updateUI();
@@ -1301,6 +1331,8 @@
     const next = JSON.parse(redoStack.pop());
     appState.schedule = next.schedule || {};
     appState.todos = next.todos || [];
+    if (Array.isArray(next.routines)) appState.routines = next.routines;
+    if (next.excludedBroadcastDates) appState.excludedBroadcastDates = next.excludedBroadcastDates;
     focusedEventId = null;
     saveData();
     updateUI();
@@ -1753,7 +1785,7 @@
     openManualEventModal(startStr);
   }
 
-  // --- 個別ブロックの時間ずらし（-15分 / +15分）・個別削除・日別クリア ---
+  // --- 個別ブロックの時間ずらし（-15分 / +15分）・日別削除・日別クリア ---
   function shiftScheduleBlock(dateStr, taskId, deltaMinutes) {
     if (!appState.schedule[dateStr]) return;
     const idx = appState.schedule[dateStr].findIndex(t => t.id === taskId);
@@ -1804,7 +1836,58 @@
 
     saveData();
     updateUI();
-    showToast(`「${removed.title}」を削除しました（「戻る」で復元できます）`, 'info');
+    showToast(`${formatShortDate(dateStr)} の「${removed.title}」を削除しました（「戻る」で復元できます）`, 'info');
+  }
+
+  // 固定ルーティンを特定の日付だけ除外（日別削除）
+  function excludeRoutineOnDate(routineId, dateStr) {
+    const routine = (appState.routines || []).find(r => r.id === routineId);
+    if (!routine) return;
+
+    pushHistoryState();
+    if (!Array.isArray(routine.excludedDates)) {
+      routine.excludedDates = [];
+    }
+    if (!routine.excludedDates.includes(dateStr)) {
+      routine.excludedDates.push(dateStr);
+      routine.excludedDates.sort();
+    }
+    if (focusedEventId === routineId) focusedEventId = null;
+
+    saveData();
+    updateUI();
+    showToast(`${formatShortDate(dateStr)} の固定スケジュール「${routine.name}」を削除しました（「戻る」で復元できます）`, 'info');
+  }
+
+  // 固定ルーティンの特定日の除外を解除（復元）
+  function restoreRoutineOnDate(routineId, dateStr) {
+    const routine = (appState.routines || []).find(r => r.id === routineId);
+    if (!routine || !Array.isArray(routine.excludedDates)) return;
+
+    pushHistoryState();
+    routine.excludedDates = routine.excludedDates.filter(d => d !== dateStr);
+    saveData();
+    updateUI();
+    showToast(`${formatShortDate(dateStr)} の「${routine.name}」を復元しました`, 'success');
+  }
+
+  // 教員配信の固定予定を特定の日付だけ非表示（日別削除）
+  function excludeTeacherFixedOnDate(broadcastId, dateStr, title) {
+    pushHistoryState();
+    if (!appState.excludedBroadcastDates || typeof appState.excludedBroadcastDates !== 'object') {
+      appState.excludedBroadcastDates = {};
+    }
+    if (!Array.isArray(appState.excludedBroadcastDates[broadcastId])) {
+      appState.excludedBroadcastDates[broadcastId] = [];
+    }
+    if (!appState.excludedBroadcastDates[broadcastId].includes(dateStr)) {
+      appState.excludedBroadcastDates[broadcastId].push(dateStr);
+    }
+    if (focusedEventId === broadcastId) focusedEventId = null;
+
+    saveData();
+    updateUI();
+    showToast(`${formatShortDate(dateStr)} の「${title}」を削除しました（「戻る」で復元できます）`, 'info');
   }
 
   function clearSelectedDaySchedule() {
@@ -1836,6 +1919,7 @@
     appState.joinedClassCode = localStorage.getItem('ai_arch_joined_class') || '';
     appState.ownBroadcasts = JSON.parse(localStorage.getItem('ai_arch_own_broadcasts')) || [];
     appState.teacherBroadcasts = JSON.parse(localStorage.getItem('ai_arch_teacher_broadcasts')) || [];
+    appState.excludedBroadcastDates = JSON.parse(localStorage.getItem('ai_arch_excluded_broadcast_dates')) || {};
 
     const savedQuickButtonsRaw = localStorage.getItem('ai_arch_quick_buttons');
     if (savedQuickButtonsRaw === null) {
@@ -1999,13 +2083,10 @@
   }
 
   function getFixedBlockedIntervalsForDate(dateStr) {
-    const dt = parseLocalDate(dateStr);
-    const dow = dt.getDay();
     const intervals = [];
 
     (appState.routines || []).forEach(r => {
-      const rDays = r.days || [0,1,2,3,4,5,6];
-      if (rDays.includes(dow)) {
+      if (isRoutineActiveOnDate(r, dateStr)) {
         const s = timeToMinutes(r.start);
         let e = timeToMinutes(r.end);
         if (e <= s) e = 24 * 60;
@@ -2014,7 +2095,7 @@
     });
 
     getActiveTeacherBroadcasts().forEach(b => {
-      if (b.mode === 'fixed_event' && b.startDate <= dateStr && dateStr <= b.endDate) {
+      if (isTeacherFixedActiveOnDate(b, dateStr)) {
         const s = timeToMinutes(b.startTime);
         let e = timeToMinutes(b.endTime);
         if (e <= s) e = 24 * 60;
@@ -2034,6 +2115,39 @@
 
     intervals.sort((a, b) => a.start - b.start);
     return intervals;
+  }
+
+  function getFreeSlotsForDate(dateStr, minStartMinutes = 7 * 60, maxEndMinutes = 23 * 60, extraOccupied = []) {
+    const fixed = getFixedBlockedIntervalsForDate(dateStr);
+    const merged = [...fixed, ...extraOccupied]
+      .map(iv => ({
+        start: Math.max(minStartMinutes, iv.start),
+        end: Math.min(maxEndMinutes, iv.end)
+      }))
+      .filter(iv => iv.end > iv.start)
+      .sort((a, b) => a.start - b.start);
+
+    const coalesced = [];
+    for (const iv of merged) {
+      if (coalesced.length === 0 || iv.start > coalesced[coalesced.length - 1].end) {
+        coalesced.push({ ...iv });
+      } else {
+        coalesced[coalesced.length - 1].end = Math.max(coalesced[coalesced.length - 1].end, iv.end);
+      }
+    }
+
+    const freeSlots = [];
+    let cursor = minStartMinutes;
+    for (const blk of coalesced) {
+      if (blk.start - cursor >= 20) {
+        freeSlots.push(`${minutesToTime(cursor)}-${minutesToTime(blk.start)}`);
+      }
+      cursor = Math.max(cursor, blk.end);
+    }
+    if (maxEndMinutes - cursor >= 20) {
+      freeSlots.push(`${minutesToTime(cursor)}-${minutesToTime(maxEndMinutes)}`);
+    }
+    return freeSlots;
   }
 
   function findNextAvailableSlot(dateStr, desiredStartMin, durationMin, occupiedIntervals) {
@@ -2825,6 +2939,7 @@
     localStorage.setItem('ai_arch_student_course', appState.studentCourse);
     localStorage.setItem('ai_arch_class_code', appState.classCode);
     localStorage.setItem('ai_arch_joined_class', appState.joinedClassCode);
+    localStorage.setItem('ai_arch_excluded_broadcast_dates', JSON.stringify(appState.excludedBroadcastDates || {}));
     localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
@@ -2842,6 +2957,7 @@
     renderQuickButtonsUI();
     renderRoutines();
     renderTodos();
+    renderFixedSchedulesSidebar();
     renderMiniCalendar();
     renderTimeline();
     updateReviewButtonState();
@@ -3092,7 +3208,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     if (!name || !start || !end) return showToast('ルーティンの全項目を入力してください', 'error');
     if (days.length === 0) return showToast('曜日を1つ以上選択してください', 'error');
 
-    appState.routines.push({ id: generateId(), name, start, end, days });
+    appState.routines.push({ id: generateId(), name, start, end, days, excludedDates: [] });
     document.getElementById('routineName').value = '';
     
     saveData(); 
@@ -3100,6 +3216,7 @@ ${JSON.stringify(historyData, null, 2)}`;
   }
 
   function deleteRoutine(id) {
+    pushHistoryState();
     appState.routines = appState.routines.filter(r => r.id !== id);
     saveData(); updateUI();
   }
@@ -3109,16 +3226,118 @@ ${JSON.stringify(historyData, null, 2)}`;
     c.innerHTML = appState.routines.map(r => {
       const rDays = r.days || [0,1,2,3,4,5,6];
       const daysStr = rDays.length === 7 ? '毎日' : rDays.map(d => DAY_NAMES[d]).join('・');
+      const excludedDates = Array.isArray(r.excludedDates) ? r.excludedDates : [];
+      const excludedHtml = excludedDates.length > 0
+        ? `<div class="flex flex-wrap items-center gap-1 mt-1.5 pt-1 border-t border-gray-200">
+            <span class="text-[10px] font-bold text-amber-700">削除済みの日:</span>
+            ${excludedDates.map(d => `
+              <button type="button" onclick="restoreRoutineOnDate('${r.id}', '${d}')" class="inline-flex items-center gap-1 text-[10px] font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 px-1.5 py-0.5 rounded" title="クリックでこの日の予定を復元">
+                <span>${formatShortDate(d)}</span>
+                <i class="fa-solid fa-rotate-left text-[9px]"></i>
+              </button>
+            `).join('')}
+          </div>`
+        : '';
       
       return `
-      <div class="flex justify-between items-center bg-gray-50 px-3 py-2 rounded border border-gray-200 text-xs shadow-sm">
-        <div class="truncate">
-          <div class="font-bold text-gray-700 text-sm">${r.name}</div>
-          <div class="text-[10px] text-gray-500 mt-0.5">${daysStr} | ${r.start}-${r.end}</div>
+      <div class="bg-gray-50 px-3 py-2 rounded border border-gray-200 text-xs shadow-sm">
+        <div class="flex justify-between items-center">
+          <div class="truncate">
+            <div class="font-bold text-gray-700 text-sm">${r.name}</div>
+            <div class="text-[10px] text-gray-500 mt-0.5">${daysStr} | ${r.start}-${r.end}</div>
+          </div>
+          <button onclick="deleteRoutine('${r.id}')" class="text-red-400 hover:text-red-600 p-2" title="このルーティンを全日程から削除"><i class="fa-solid fa-xmark text-base"></i></button>
         </div>
-        <button onclick="deleteRoutine('${r.id}')" class="text-red-400 hover:text-red-600 p-2"><i class="fa-solid fa-xmark text-base"></i></button>
+        ${excludedHtml}
       </div>
       `}).join('');
+  }
+
+  // --- サイドバー：固定スケジュール日別一覧（表示中の日付のルーティン＋手動固定予定を日別に削除可能） ---
+  function renderFixedSchedulesSidebar() {
+    const container = document.getElementById('fixedSchedulesList');
+    const badge = document.getElementById('fixedScheduleCountBadge');
+    if (!container) return;
+
+    const selectedStr = toDateString(appState.selectedDate);
+    const todayStr = toDateString(new Date());
+
+    // 1) 選択中の日付に有効な固定ルーティン
+    const activeRoutinesOnSelected = (appState.routines || []).filter(r => isRoutineActiveOnDate(r, selectedStr));
+
+    // 2) 全日程の手動作成固定スケジュール（選択日 or 今日以降を優先して日付順に並べる）
+    const manualFixedEntries = [];
+    Object.entries(appState.schedule || {}).forEach(([dStr, items]) => {
+      if (!Array.isArray(items)) return;
+      items.forEach(item => {
+        if (isFixedBlock(item)) {
+          manualFixedEntries.push({ dateStr: dStr, item });
+        }
+      });
+    });
+
+    manualFixedEntries.sort((a, b) => {
+      if (a.dateStr !== b.dateStr) return a.dateStr.localeCompare(b.dateStr);
+      return timeToMinutes(a.item.startTime) - timeToMinutes(b.item.startTime);
+    });
+
+    const visibleManualEntries = manualFixedEntries.filter(
+      entry => entry.dateStr >= todayStr || entry.dateStr === selectedStr
+    );
+
+    const totalForSelected =
+      activeRoutinesOnSelected.length +
+      manualFixedEntries.filter(e => e.dateStr === selectedStr).length;
+
+    if (badge) {
+      badge.innerText = `${formatShortDate(selectedStr)} ${totalForSelected}件`;
+    }
+
+    if (activeRoutinesOnSelected.length === 0 && visibleManualEntries.length === 0) {
+      container.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-2 bg-gray-50 rounded-lg border border-dashed border-gray-200">固定スケジュールはありません</p>`;
+      return;
+    }
+
+    let html = '';
+
+    // 選択日の固定ルーティン（「この日だけ削除」ボタン付き）
+    activeRoutinesOnSelected.forEach(r => {
+      html += `
+      <div class="flex items-center justify-between bg-gray-50 hover:bg-gray-100/80 px-2.5 py-1.5 rounded-lg border border-gray-200 text-xs gap-1.5 transition-colors">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1">
+            <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-gray-200 text-gray-700 whitespace-nowrap">${formatShortDate(selectedStr)}</span>
+            <span class="text-[9px] font-bold text-gray-500 whitespace-nowrap">ルーティン</span>
+          </div>
+          <div class="font-bold text-gray-700 truncate mt-0.5">${r.name} <span class="text-[10px] font-normal text-gray-500">(${r.start}-${r.end})</span></div>
+        </div>
+        <button type="button" onclick="excludeRoutineOnDate('${r.id}', '${selectedStr}')" class="px-2 py-1 rounded bg-white hover:bg-red-50 text-red-500 hover:text-red-700 border border-gray-200 hover:border-red-200 text-[10px] font-extrabold whitespace-nowrap flex-shrink-0 transition-colors" title="${formatShortDate(selectedStr)}の分だけ削除">
+          この日削除
+        </button>
+      </div>
+      `;
+    });
+
+    // 日付別の手動固定スケジュール（クリックでその日へ移動・削除ボタンでその日の予定を削除）
+    visibleManualEntries.forEach(({ dateStr, item }) => {
+      const isSelectedDay = dateStr === selectedStr;
+      html += `
+      <div onclick="selectDate('${dateStr}')" class="flex items-center justify-between ${isSelectedDay ? 'bg-slate-100 border-slate-300' : 'bg-white hover:bg-slate-50 border-gray-200'} px-2.5 py-1.5 rounded-lg border text-xs gap-1.5 cursor-pointer transition-colors">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1">
+            <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded ${isSelectedDay ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-800'} whitespace-nowrap">${formatShortDate(dateStr)}</span>
+            <span class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">${item.startTime}-${item.endTime}</span>
+          </div>
+          <div class="font-bold text-slate-800 truncate mt-0.5">${item.title}</div>
+        </div>
+        <button type="button" onclick="event.stopPropagation(); deleteScheduleBlock('${dateStr}', '${item.id}')" class="px-2 py-1 rounded bg-white hover:bg-red-50 text-red-500 hover:text-red-700 border border-gray-200 hover:border-red-200 text-[10px] font-extrabold whitespace-nowrap flex-shrink-0 transition-colors" title="${formatShortDate(dateStr)}のこの固定スケジュールを削除">
+          削除
+        </button>
+      </div>
+      `;
+    });
+
+    container.innerHTML = html;
   }
 
   // --- タスク管理（削除時はタイムライン上の未完了タスクブロックも連動整理） ---
@@ -3286,19 +3505,18 @@ ${JSON.stringify(historyData, null, 2)}`;
     }
 
     const eventsContainer = document.getElementById('eventsContainer');
-    eventsContainer.innerHTML = '';
+    let eventsHtml = '';
 
     let todaysEvents = [];
 
     appState.routines.forEach(r => {
-      const rDays = r.days || [0,1,2,3,4,5,6];
-      if (rDays.includes(currentDayOfWeek)) {
+      if (isRoutineActiveOnDate(r, dateStr)) {
         todaysEvents.push({...r, type: 'routine', title: r.name, startTime: r.start, endTime: r.end});
       }
     });
 
     activeBroadcasts.forEach(b => {
-      if (b.mode === 'fixed_event' && b.startDate <= dateStr && dateStr <= b.endDate) {
+      if (isTeacherFixedActiveOnDate(b, dateStr)) {
         todaysEvents.push({
           id: b.id,
           type: 'teacher_fixed',
@@ -3326,29 +3544,42 @@ ${JSON.stringify(historyData, null, 2)}`;
       if(endH < startH || (endH === startH && endM < startM)) endH += 24; 
 
       const top = startH * 60 + startM;
-      const height = Math.max(22, (endH * 60 + endM) - top);
+      const height = Math.max(24, (endH * 60 + endM) - top);
 
       if (ev.type === 'routine') {
-        eventsContainer.innerHTML += `
-        <div class="schedule-event-card absolute left-0 right-0 bg-gray-200/60 border-l-4 border-gray-400 rounded-r-md p-1.5 md:p-2 pointer-events-none flex flex-col justify-center overflow-hidden z-10" 
-        style="top: ${top}px; height: ${height}px;">
-          <span class="text-xs md:text-sm font-bold text-gray-500 truncate">${ev.title}</span>
-          <span class="text-[10px] md:text-xs text-gray-400">${ev.startTime} - ${ev.endTime}</span>
+        const isFocused = focusedEventId === ev.id;
+        eventsHtml += `
+        <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 bg-gray-200/70 hover:bg-gray-200/90 border-l-4 border-gray-400 rounded-r-md p-1.5 md:p-2 flex items-center justify-between gap-2 overflow-hidden ${isFocused ? 'z-35 ring-2 ring-gray-400/70' : 'z-10'} hover:z-35 cursor-pointer group transition-colors" 
+        style="top: ${top}px; height: ${height}px;" tabindex="0">
+          <div class="min-w-0 flex-1 pointer-events-none flex flex-col justify-center">
+            <span class="text-xs md:text-sm font-bold text-gray-600 truncate">${ev.title}</span>
+            <span class="text-[10px] md:text-xs text-gray-500">${ev.startTime} - ${ev.endTime}</span>
+          </div>
+          <button type="button" onclick="event.stopPropagation(); excludeRoutineOnDate('${ev.id}', '${dateStr}')" class="px-2 py-1 bg-white/95 hover:bg-red-50 text-gray-500 hover:text-red-600 border border-gray-300 hover:border-red-300 rounded text-[10px] md:text-xs font-extrabold whitespace-nowrap flex-shrink-0 shadow-sm transition-colors flex items-center gap-1" title="${formatShortDate(dateStr)}のこの固定スケジュールだけ削除">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>この日だけ削除</span>
+          </button>
         </div>
         `;
       } else if (ev.type === 'teacher_fixed') {
-        eventsContainer.innerHTML += `
-        <div class="schedule-event-card absolute left-0 right-0 bg-teal-50/90 border-l-[4px] md:border-l-[6px] border-teal-600 text-teal-950 rounded-r-md p-1.5 md:p-2 pointer-events-none flex flex-col justify-center overflow-hidden z-15 shadow-sm" 
+        eventsHtml += `
+        <div onclick="event.stopPropagation();" class="schedule-event-card absolute left-0 right-0 bg-teal-50/90 border-l-[4px] md:border-l-[6px] border-teal-600 text-teal-950 rounded-r-md p-1.5 md:p-2 flex items-center justify-between gap-2 overflow-hidden z-15 shadow-sm" 
         style="top: ${top}px; height: ${height}px;">
-          <div class="flex items-center justify-between gap-1">
-            <span class="text-xs md:text-sm font-extrabold truncate">${ev.title}</span>
-            <span class="text-[9px] font-bold bg-teal-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap">必須 (~${formatShortDate(ev.endDate)})</span>
+          <div class="min-w-0 flex-1 pointer-events-none flex flex-col justify-center">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs md:text-sm font-extrabold truncate">${ev.title}</span>
+              <span class="text-[9px] font-bold bg-teal-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap">必須 (~${formatShortDate(ev.endDate)})</span>
+            </div>
+            <span class="text-[10px] md:text-xs text-teal-700 font-semibold">${ev.startTime} - ${ev.endTime}</span>
           </div>
-          <span class="text-[10px] md:text-xs text-teal-700 font-semibold">${ev.startTime} - ${ev.endTime}</span>
+          <button type="button" onclick="event.stopPropagation(); excludeTeacherFixedOnDate('${ev.id}', '${dateStr}', '${ev.title.replace(/'/g, "\\'")}')" class="px-2 py-1 bg-white/95 hover:bg-red-50 text-teal-700 hover:text-red-600 border border-teal-300 hover:border-red-300 rounded text-[10px] font-extrabold whitespace-nowrap flex-shrink-0 shadow-sm transition-colors flex items-center gap-1" title="${formatShortDate(dateStr)}の分だけ削除">
+            <i class="fa-solid fa-trash-can"></i>
+            <span>この日削除</span>
+          </button>
         </div>
         `;
       } else if (ev.type === 'fixed') {
-        // 手動作成の固定スケジュール（タスクではないため完了/超過/失敗の評価ボタンは出さず、固定枠として描画）
+        // 手動作成の固定スケジュール（カード上にも日別削除ボタンを常設し、タップ/ホバーパネルでも編集・時間移動・削除可能）
         const isFocused = focusedEventId === ev.id;
         const cat = ev.fixedCategory || 'standard';
         let fixedBgClass = 'bg-slate-100/90 border-slate-500 text-slate-800 shadow-sm';
@@ -3369,18 +3600,24 @@ ${JSON.stringify(historyData, null, 2)}`;
           ? 'opacity-100 scale-100'
           : 'opacity-0 scale-95 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 group-hover:scale-100 group-focus:scale-100';
 
-        eventsContainer.innerHTML += `
+        eventsHtml += `
         <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 ${fixedBgClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col justify-center ${isFocused ? 'z-40 ring-2 ring-slate-400/70' : 'z-15'} hover:z-40 focus:z-40 outline-none cursor-pointer" 
         style="top: ${top}px; height: ${height}px;" tabindex="0">
-          <div class="flex-1 pointer-events-none overflow-hidden px-1.5 md:px-2 py-1 flex flex-col justify-center">
-            <div class="flex items-center justify-between gap-1.5">
-              <span class="text-xs md:text-sm font-extrabold truncate leading-tight"><i class="fa-solid fa-thumbtack text-[10px] opacity-70 mr-1"></i>${ev.title}</span>
-              <span class="text-[9px] font-bold ${badgeClass} px-1.5 py-0.5 rounded whitespace-nowrap flex-shrink-0">${badgeLabel}</span>
+          <div class="flex-1 overflow-hidden px-1.5 md:px-2 py-1 flex items-center justify-between gap-2">
+            <div class="min-w-0 flex-1 pointer-events-none">
+              <div class="flex items-center gap-1.5">
+                <span class="text-xs md:text-sm font-extrabold truncate leading-tight"><i class="fa-solid fa-thumbtack text-[10px] opacity-70 mr-1"></i>${ev.title}</span>
+                <span class="text-[9px] font-bold ${badgeClass} px-1.5 py-0.5 rounded whitespace-nowrap flex-shrink-0">${badgeLabel}</span>
+              </div>
+              <span class="text-[10px] md:text-xs font-semibold opacity-75 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
             </div>
-            <span class="text-[10px] md:text-xs font-semibold opacity-75 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
+            <button type="button" onclick="event.stopPropagation(); deleteScheduleBlock('${dateStr}', '${ev.id}')" class="px-2 py-1 bg-white/95 hover:bg-red-50 text-slate-600 hover:text-red-600 border border-slate-300 hover:border-red-300 rounded text-[10px] md:text-xs font-extrabold whitespace-nowrap flex-shrink-0 shadow-sm transition-colors flex items-center gap-1" title="${formatShortDate(dateStr)}のこの固定スケジュールを削除">
+              <i class="fa-solid fa-trash-can"></i>
+              <span>削除</span>
+            </button>
           </div>
 
-          <!-- 固定スケジュール操作パネル（時間ずらし・編集・削除のみ） -->
+          <!-- 固定スケジュール操作パネル（時間ずらし・編集・削除） -->
           <div onclick="event.stopPropagation();" class="absolute bottom-0 translate-y-[98%] left-0 right-0 flex items-center justify-between gap-1 bg-white/95 backdrop-blur-md border border-gray-200 rounded-lg p-1.5 ${panelVisibilityClass} transition-all shadow-xl z-50 pointer-events-auto transform">
             <div class="flex items-center gap-1">
               <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', -15)" class="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded text-[11px] font-extrabold transition-colors" title="15分前にずらす">
@@ -3432,7 +3669,7 @@ ${JSON.stringify(historyData, null, 2)}`;
           ? 'opacity-100 scale-100'
           : 'opacity-0 scale-95 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 group-hover:scale-100 group-focus:scale-100';
 
-        eventsContainer.innerHTML += `
+        eventsHtml += `
         <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 ${bgClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col ${isFocused ? 'z-40 ring-2 ring-indigo-400/70' : 'z-20'} hover:z-40 focus:z-40 outline-none cursor-pointer" 
         style="top: ${top}px; height: ${height}px;" tabindex="0">
         
@@ -3491,6 +3728,8 @@ ${JSON.stringify(historyData, null, 2)}`;
         `;
       }
     });
+
+    eventsContainer.innerHTML = eventsHtml;
   }
 
   // --- トースト ---
@@ -3540,7 +3779,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     }
   }
 
-  // --- AI スケジュール生成・一括リスケジュール ---
+  // --- AI スケジュール生成・一括リスケジュール（複数日完全対応） ---
   async function generateSchedule(isReschedule = false) {
     archiveTasksToHistory();
 
@@ -3587,8 +3826,8 @@ ${JSON.stringify(historyData, null, 2)}`;
       loadingTitle.innerText = '選択した実績をもとに一括リスケジュール中...';
       loadingSub.innerText = '固定スケジュールや完了タスクを保持しつつ、残りの計画を組み直しています';
     } else {
-      loadingTitle.innerText = 'AIがスケジュールを構築中...';
-      loadingSub.innerText = '固定スケジュール・テスト対策・今日のコンディションから最適な計画を立てています';
+      loadingTitle.innerText = 'AIが複数日のスケジュールを構築中...';
+      loadingSub.innerText = '期限日までの各日の空き時間とコンディションから最適な計画を立てています';
     }
 
     overlay.classList.remove('hidden');
@@ -3600,12 +3839,42 @@ ${JSON.stringify(historyData, null, 2)}`;
       const now = new Date();
       const todayStr = toDateString(now);
       const selectedStr = toDateString(appState.selectedDate);
-      
+      const nowMin = now.getHours() * 60 + now.getMinutes();
+
+      // 計画対象期間の最終日（今日〜各タスクの期限日・配信終了日の最大値、最大21日間）を算出
+      const maxHorizonDate = addDaysToDateStr(todayStr, 20);
+      let planningEndDate = todayStr;
+      activeTodos.forEach(t => {
+        if (t.deadline && t.deadline > planningEndDate) {
+          planningEndDate = t.deadline;
+        }
+      });
+      activeAutoBroadcasts.forEach(b => {
+        if (b.endDate && b.endDate > planningEndDate) {
+          planningEndDate = b.endDate;
+        }
+      });
+      if (selectedStr > planningEndDate && selectedStr <= maxHorizonDate) {
+        planningEndDate = selectedStr;
+      }
+      if (planningEndDate > maxHorizonDate) {
+        planningEndDate = maxHorizonDate;
+      }
+
+      // 今日から planningEndDate までの全日付リストを生成
+      const targetDates = [];
+      let cursorDate = todayStr;
+      while (cursorDate <= planningEndDate) {
+        targetDates.push(cursorDate);
+        cursorDate = addDaysToDateStr(cursorDate, 1);
+      }
+
       const contextRoutines = appState.routines.map(r => ({
         name: r.name,
         start: r.start,
         end: r.end,
-        activeDaysOfWeek: (r.days || [0,1,2,3,4,5,6]).map(d => DAY_NAMES[d])
+        activeDaysOfWeek: (r.days || [0,1,2,3,4,5,6]).map(d => DAY_NAMES[d]),
+        excludedDates: Array.isArray(r.excludedDates) ? r.excludedDates : []
       }));
 
       // 手動作成された固定スケジュール（今日以降）を日付別に収集してAIへ渡す
@@ -3639,7 +3908,8 @@ ${JSON.stringify(historyData, null, 2)}`;
         startDate: b.startDate,
         endDate: b.endDate,
         startTime: b.startTime,
-        endTime: b.endTime
+        endTime: b.endTime,
+        excludedDates: (appState.excludedBroadcastDates && appState.excludedBroadcastDates[b.id]) || []
       }));
 
       const pastPerformance = getMergedPerformanceData(false);
@@ -3685,80 +3955,109 @@ ${JSON.stringify(historyData, null, 2)}`;
         });
       });
 
+      // 日付ごとの利用可能な空き時間帯リストを事前計算（AIが全日程を正確に配置できるようにする）
+      const dailyAvailability = targetDates.map(dStr => {
+        const dt = parseLocalDate(dStr);
+        const dowName = DAY_NAMES[dt.getDay()];
+        const minStart = (dStr === todayStr)
+          ? Math.max(7 * 60, Math.ceil(nowMin / 5) * 5)
+          : 7 * 60;
+        const extraToday = (dStr === todayStr)
+          ? [
+              ...fixedUnfinishedSlotsToday.map(s => ({
+                start: timeToMinutes(s.startTime),
+                end: timeToMinutes(s.endTime)
+              })),
+              ...(appState.schedule[todayStr] || [])
+                .filter(t => !isFixedBlock(t) && t.status === 'success')
+                .map(t => ({
+                  start: timeToMinutes(t.startTime),
+                  end: timeToMinutes(t.endTime)
+                }))
+            ]
+          : [];
+        const freeSlots = getFreeSlotsForDate(dStr, minStart, 23 * 60, extraToday);
+        return {
+          date: dStr,
+          dayOfWeek: dowName,
+          availableFreeTimeWindows: freeSlots
+        };
+      });
+
       const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
       const currentDayName = DAY_NAMES[now.getDay()];
       const conditionDescription = CONDITION_LABELS[appState.condition] || CONDITION_LABELS.normal;
 
-      const userTodosPayload = activeTodos.map(t => ({
-        todoId: t.id,
-        title: t.title,
-        deadline: t.deadline,
-        estimatedTotalMinutes: t.estimatedMinutes || null,
-        priority: t.priority || 'normal',
-        memo: t.memo || ''
-      }));
+      const userTodosPayload = activeTodos.map(t => {
+        const effectiveDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
+        const spanDays = Math.max(1, Math.round((parseLocalDate(effectiveDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
+        return {
+          todoId: t.id,
+          title: t.title,
+          deadline: t.deadline,
+          planningDaysFromTodayToDeadline: spanDays,
+          estimatedTotalMinutes: t.estimatedMinutes || null,
+          priority: t.priority || 'normal',
+          memo: t.memo || ''
+        };
+      });
 
-      const prompt = `あなたは優秀なスケジュール構築AI（専属マネージャー）です。以下の情報をもとに、今日から始まる最適なスケジュールをJSON形式で構築してください。
+      const exampleTomorrowStr = addDaysToDateStr(todayStr, 1);
+
+      const prompt = `あなたは優秀なスケジュール構築AI（専属マネージャー）です。以下の情報をもとに、今日（${todayStr}）から期限日（${planningEndDate}）までの**複数日分**の最適なスケジュールをJSON形式で構築してください。
 
 【現在の状況】
 - 現在日時: ${todayStr} (${currentDayName}曜日) ${currentTimeStr}
+- スケジュール生成対象期間: ${todayStr} 〜 ${planningEndDate}（全 ${targetDates.length} 日間）
+- 対象日付リスト: ${JSON.stringify(targetDates)}
 - ユーザー種別・所属コース: ${appState.role === 'teacher' ? '教員' : `生徒（${COURSE_LABELS[appState.studentCourse] || 'SG（文）'}）`}
 - 今日の体調・コンディション: ${conditionDescription}
 - モード: ${isReschedule ? '【一括リスケジュールモード】ユーザーが本日のタスクに対して「完了(success)」「超過(overtime)」「失敗(failed)」を選択した状態からの一括再構築です。' : '【通常スケジュール構築モード】'}
 
-【ユーザーの固定ルーティン (曜日ごと・絶対にタスクを被せないこと)】
-${JSON.stringify(contextRoutines, null, 2)}
-
-【日付別の手動固定スケジュール (絶対にタスクを被せないこと・変更もしないこと)】
-${JSON.stringify(manualFixedSchedulesByDate, null, 2)}
-
-【教員からの配信スケジュール（終了日までは必須で組み込むこと）】
-- 自動配置すべき教員配信タスク・テスト対策:
-${JSON.stringify(mandatoryTeacherTasks, null, 2)}
-- 時間帯固定の教員予定（この時間帯には他のタスクを被せないこと）:
-${JSON.stringify(mandatoryTeacherFixedEvents, null, 2)}
-
-【ユーザー個人の未完了タスク一覧】
-${JSON.stringify(userTodosPayload, null, 2)}
-
-【本日の実績フィードバック（完了・時間超過・失敗）】
-${JSON.stringify(currentDayFeedback, null, 2)}
-
-【本日の固定済み枠（割り込み予定・時間超過/失敗でその時間帯に既に使ってしまった枠：この時間帯には新しいタスクを重ねないこと）】
-${JSON.stringify(fixedUnfinishedSlotsToday, null, 2)}
-
-【過去最大3週間の実績履歴】
-${JSON.stringify(pastPerformance, null, 2)}
+【日別の空き時間帯（この時間帯の枠内にのみタスクを配置してください）】
+${JSON.stringify(dailyAvailability, null, 2)}
 
 【スケジュール構築の厳格なルール】
-1. **固定スケジュール・固定ルーティンの厳守**:
-   - \`contextRoutines\`（曜日別ルーティン）、\`manualFixedSchedulesByDate\`（該当日の手動固定スケジュール）、\`mandatoryTeacherFixedEvents\`（該当日の教員固定予定）の時間帯には、絶対に新しいタスクを重ねて配置しないこと。
-2. **本日の配置開始時刻**:
-   - 本日 (${todayStr}) のスケジュールは、必ず現在時刻 (${currentTimeStr}) 以降の時間帯に配置すること（過去の時刻には配置しない）。
-   - また、\`fixedUnfinishedSlotsToday\` に記載された時間帯には新しいタスクを被せず、その終了時刻以降の空き時間に配置すること。
-3. **完了・超過・失敗の反映**:
-   - \`status: "success"\` になったタスク分はすでに完了しているため、同じ作業を重複して入れないこと。
-   - \`status: "overtime"\`（時間超過）または \`status: "failed"\`（失敗・未実施）のタスクは未完了なので、残りの作業分を**現在時刻以降（または翌日以降）**に必ず再配置すること。その際、以前の見積もり時間が短すぎた可能性があるため、少し余裕を持った時間枠で組むこと。
-4. **コンディションの反映**:
-   - 今日のコンディションが「絶好調」なら集中力を活かした充実した配分、「疲れ気味」なら無理をせず1コマを短めに区切って休憩を多めに確保した配分にすること。
-5. **個人タスクの期限・予想所要時間・優先度の厳守**:
-   - 各個人タスクの \`deadline\`（期限日）までに必ず完了するよう、今日から \`deadline\` までの各日に作業を割り振ること（期限日を過ぎた日付には配置しない）。
-   - \`estimatedTotalMinutes\` が指定されている場合は、その合計時間を目安に1日あたりの作業時間を配分すること。\`priority: "high"\` のタスクは優先的に早い時間帯・早い日程に組み込むこと。
-6. **教員配信・テスト対策の必須組み込み**:
-   - \`mandatoryTeacherTasks\` に含まれる項目は、それぞれの \`startDate\` から \`endDate\` までの期間中、該当する各日に**必ず毎日**組み込むこと。
-   - 出力するブロックには、個人タスクなら \`"todoId"\` を、教員配信なら \`"broadcastId"\` を必ず含めること。
-7. **テスト期間中の勉強ルール（最重要）**:
-   - \`mode: "exam_prep"\` の項目はテスト対策勉強です。テスト本番期間中（1日目〜最終日の前日）であっても、翌日以降に試験がある科目のテスト対策勉強（\`startDate\` 〜 \`endDate\` の範囲内）は必ず組み込むこと。
-   - ただし、テスト最終日（\`lastExamDate\`）当日は試験終了後のため、テスト対策勉強は一切組み込まないこと（\`endDate\` はすでに最終日の前日以前になっています）。
-8. **出力JSONフォーマット**:
+1. **【最重要】複数日分のスケジュールを必ず生成すること（今日の分だけで終わらせないこと）**:
+   - 各個人タスクの \`deadline\`（期限日）が明日以降にある場合、今日（${todayStr}）1日だけで終わらせず、**今日から \`deadline\` までの複数日に作業を分散して配置すること**。
+   - \`estimatedTotalMinutes\` が \`null\`（未指定）のタスクであっても、\`deadline\` までの各日に1日あたり30〜60分程度の作業ブロックを継続的に配置すること。
+   - \`estimatedTotalMinutes\` が指定されている場合は、その合計時間を今日〜\`deadline\` の日数で均等〜無理なく配分すること（1日1ブロックに詰め込みすぎない）。
+   - 出力JSONには、タスクが配置される**すべての該当日付（今日だけでなく明日以降も含む）**をキーとして含めること。
+2. **本日の完了済みタスク・割り込み予定・既経過枠の保護**:
+   - 本日（${todayStr}）は現在時刻（${currentTimeStr}）より前の時間帯には絶対に新しいタスクを配置しないこと。
+   - \`fixedUnfinishedSlotsToday\` に含まれる時間帯には一切タスクを重ねないこと。
+   - \`currentDayFeedback\` で \`status: "success"\` となっている作業分は完了済みとして扱い、重複して入れないこと。
+3. **固定ルーティン・手動固定スケジュールとの重複絶対禁止**:
+   - 各日の \`availableFreeTimeWindows\`（空き時間帯）の枠内にのみタスクを配置すること。固定ルーティン（ただし \`excludedDates\` に含まれる日は除外済み）や手動作成の固定スケジュール、教員の固定予定とは1分も被らせないこと。
+4. **教員からの必須配信スケジュール（mandatoryTeacherTasks）の厳守**:
+   - \`mandatoryTeacherTasks\` に含まれる課題・テスト対策は、指定された \`startDate\` から \`endDate\` までの期間中の各日に必ず組み込むこと（ \`broadcastId\` をそのまま設定し、 \`todoId\` は \`null\` にする）。
+5. **個人タスクの優先度・期限の厳守**:
+   - 各個人タスクの \`deadline\`（期限日）を過ぎた日付には配置しないこと（期限切れのタスクは今日中に配置する）。
+   - \`priority: "high"\` のタスクは優先的に早い時間帯・早い日程に組み込むこと。
+   - 作業と作業の間には10〜15分程度の休憩・バッファを設けること。
+6. **出力JSONフォーマット**:
    - 以下の厳格なJSONフォーマットのみを出力してください（マークダウンの \`\`\`json などは含めないこと）。
    - 配列内の各要素は \`startTime\` 昇順（"HH:MM"形式）に並べること。
 
 {
-  "2026-11-22": [
+  "${todayStr}": [
     { "todoId": "タスクのID（教員配信ならnull）", "broadcastId": "教員配信のID（個人タスクならnull）", "title": "タスク名", "startTime": "19:00", "endTime": "20:00" }
+  ],
+  "${exampleTomorrowStr}": [
+    { "todoId": "タスクのID（教員配信ならnull）", "broadcastId": "教員配信のID（個人タスクならnull）", "title": "タスク名（続き）", "startTime": "18:00", "endTime": "19:00" }
   ]
-}`;
+}
+
+【入力データ】
+1. 固定ルーティン: ${JSON.stringify(contextRoutines)}
+2. 手動作成の固定スケジュール（移動不可・重複禁止）: ${JSON.stringify(manualFixedSchedulesByDate)}
+3. 教員からの必須配信タスク（適用終了日まで毎日必須）: ${JSON.stringify(mandatoryTeacherTasks)}
+4. 教員からの必須固定予定: ${JSON.stringify(mandatoryTeacherFixedEvents)}
+5. 個人タスク（未完了）: ${JSON.stringify(userTodosPayload)}
+6. 過去3週間の実績データ: ${JSON.stringify(pastPerformance)}
+7. 当日・選択日のフィードバック状況: ${JSON.stringify(currentDayFeedback)}
+8. 本日の固定済み・割り込み済み時間帯（重複禁止）: ${JSON.stringify(fixedUnfinishedSlotsToday)}
+`;
 
       const response = await fetch('/api/schedule', {
         method: 'POST',
@@ -3766,7 +4065,7 @@ ${JSON.stringify(pastPerformance, null, 2)}
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: {
-            temperature: 0.2,
+            temperature: 0.25,
             responseMimeType: "application/json"
           }
         })
@@ -3777,8 +4076,8 @@ ${JSON.stringify(pastPerformance, null, 2)}
         throw new Error(data.error?.message || "HTTP Request failed with status " + response.status);
       }
 
-      if(!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-        throw new Error("AIの応答が空、または不完全でした。");
+      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+        throw new Error("AIからの応答が空でした。もう一度お試しください。");
       }
 
       let aiText = data.candidates[0].content.parts[0].text.trim();
@@ -3793,130 +4092,238 @@ ${JSON.stringify(pastPerformance, null, 2)}
 
       pushHistoryState();
 
-      // 過去日の未完了タスクも整理（手動作成の固定スケジュールは全日程で常に保持）
-      Object.keys(appState.schedule).forEach(dStr => {
-        if (dStr < todayStr && Array.isArray(appState.schedule[dStr])) {
-          appState.schedule[dStr] = appState.schedule[dStr].filter(t => isFixedBlock(t) || t.status === 'success');
-          if (appState.schedule[dStr].length === 0) {
-            delete appState.schedule[dStr];
-          }
-        }
-      });
-
-      // 今日以降の未確定予定をクリア（手動作成の固定スケジュールは全日程で必ず保持！）
-      Object.keys(appState.schedule).forEach(dStr => {
-        if (dStr >= todayStr) {
-          if (dStr === todayStr) {
-            appState.schedule[dStr] = appState.schedule[dStr].filter(t =>
-              isFixedBlock(t) || t.isInterrupt || (isReschedule && (t.status === 'overtime' || t.status === 'failed'))
-            );
-          } else {
-            appState.schedule[dStr] = appState.schedule[dStr].filter(t => isFixedBlock(t));
-          }
-          if (appState.schedule[dStr].length === 0) {
-            delete appState.schedule[dStr];
-          }
-        }
-      });
-
-      const allLastExamDates = new Set(
-        activeAutoBroadcasts
-          .filter(b => b.mode === 'exam_prep' && b.lastExamDate)
-          .map(b => b.lastExamDate)
-      );
-
-      for (const [dateStr, tasks] of Object.entries(generatedPlan)) {
-        if (dateStr < todayStr) continue;
+      // 手動作成の固定スケジュール、完了済みタスク、本日の割り込み・未完了評価済みタスクは保持して再構築
+      const preservedSchedule = {};
+      for (const [dStr, tasks] of Object.entries(appState.schedule)) {
         if (!Array.isArray(tasks)) continue;
 
-        if (!appState.schedule[dateStr]) appState.schedule[dateStr] = [];
-
-        const newTasks = tasks
-          .filter(t => {
-            if (allLastExamDates.has(dateStr) && t.title && t.title.includes('テスト対策')) {
-              return false;
-            }
-            return true;
-          })
-          .map(t => {
-            const matchedBc = t.broadcastId
-              ? activeAutoBroadcasts.find(b => b.id === t.broadcastId)
-              : activeAutoBroadcasts.find(b => t.title && (t.title.includes(b.title) || b.title.includes(t.title)));
-
-            return {
-              id: generateId(),
-              todoId: t.todoId || null,
-              isTeacherBroadcast: Boolean(matchedBc),
-              broadcastId: matchedBc ? matchedBc.id : null,
-              broadcastEndDate: matchedBc ? matchedBc.endDate : null,
-              title: t.title,
-              startTime: t.startTime,
-              endTime: t.endTime,
-              type: 'task',
-              status: null
-            };
+        if (dStr < todayStr) {
+          preservedSchedule[dStr] = tasks;
+        } else if (dStr === todayStr) {
+          preservedSchedule[dStr] = tasks.filter(t => {
+            if (isFixedBlock(t)) return true;
+            if (t.status === 'success') return true;
+            if (t.isInterrupt) return true;
+            if (isReschedule && (t.status === 'overtime' || t.status === 'failed')) return true;
+            return false;
           });
-
-        appState.schedule[dateStr] = [...appState.schedule[dateStr], ...newTasks];
+        } else {
+          preservedSchedule[dStr] = tasks.filter(
+            t => isFixedBlock(t) || t.status === 'success'
+          );
+        }
       }
 
-      // 教員必須配信タスクの欠落保証（固定スケジュールや既存予定と重ならない時間帯に安全に配置）
-      if (activeAutoBroadcasts.length > 0) {
-        const minStartToday = Math.min(22 * 60, now.getHours() * 60 + now.getMinutes() + 15);
-        activeAutoBroadcasts.forEach(bc => {
-          if (bc.mode === 'exam_prep' && bc.lastExamDate && bc.endDate >= bc.lastExamDate) {
-            return;
+      const validTodoIds = new Set(activeTodos.map(t => t.id));
+      const broadcastMap = new Map(activeAutoBroadcasts.map(b => [b.id, b]));
+
+      for (const [dStr, items] of Object.entries(generatedPlan)) {
+        if (dStr < todayStr || !Array.isArray(items)) continue;
+        if (!preservedSchedule[dStr]) preservedSchedule[dStr] = [];
+
+        const existingIntervals = preservedSchedule[dStr].map(t => ({
+          start: timeToMinutes(t.startTime),
+          end: timeToMinutes(t.endTime)
+        }));
+
+        items.forEach(item => {
+          if (!item || !item.title || !item.startTime || !item.endTime) return;
+          let matchedTodoId = (item.todoId && validTodoIds.has(item.todoId)) ? item.todoId : null;
+          const matchedBroadcast = (item.broadcastId && broadcastMap.has(item.broadcastId)) ? broadcastMap.get(item.broadcastId) : null;
+
+          if (!matchedTodoId && !matchedBroadcast) {
+            const fuzzyTodo = activeTodos.find(td =>
+              item.title.includes(td.title) || td.title.includes(item.title)
+            );
+            if (fuzzyTodo) matchedTodoId = fuzzyTodo.id;
           }
-          let cursor = bc.startDate < todayStr ? todayStr : bc.startDate;
-          while (cursor <= bc.endDate) {
-            if (!(bc.mode === 'exam_prep' && allLastExamDates.has(cursor))) {
-              if (!appState.schedule[cursor]) appState.schedule[cursor] = [];
-              const alreadyExists = appState.schedule[cursor].some(
-                t => !isFixedBlock(t) && (t.broadcastId === bc.id || (t.title && t.title.includes(bc.title)))
-              );
-              if (!alreadyExists) {
-                const dur = bc.durationMinutes || 60;
-                const desiredStart = cursor === todayStr ? Math.max(19 * 60, minStartToday) : 19 * 60;
-                const occupied = appState.schedule[cursor].map(t => ({
-                  start: timeToMinutes(t.startTime),
-                  end: timeToMinutes(t.endTime)
-                }));
-                const slot = findNextAvailableSlot(cursor, desiredStart, dur, occupied);
-                if (slot.end <= 24 * 60) {
-                  appState.schedule[cursor].push({
-                    id: generateId(),
-                    todoId: null,
-                    isTeacherBroadcast: true,
-                    broadcastId: bc.id,
-                    broadcastEndDate: bc.endDate,
-                    title: bc.mode === 'exam_prep' ? bc.title : `【教員配信】${bc.title}`,
-                    startTime: minutesToTime(slot.start),
-                    endTime: minutesToTime(slot.end),
-                    type: 'task',
-                    status: null
-                  });
-                }
-              }
-            }
-            cursor = addDaysToDateStr(cursor, 1);
-          }
+
+          if (matchedBroadcast && dStr > matchedBroadcast.endDate) return;
+
+          const startM = timeToMinutes(item.startTime);
+          const endM = timeToMinutes(item.endTime);
+          if (endM <= startM) return;
+
+          const overlaps = existingIntervals.some(iv => startM < iv.end && endM > iv.start);
+          if (overlaps) return;
+
+          existingIntervals.push({ start: startM, end: endM });
+          preservedSchedule[dStr].push({
+            id: generateId(),
+            todoId: matchedTodoId,
+            broadcastId: matchedBroadcast ? matchedBroadcast.id : null,
+            isTeacherBroadcast: Boolean(matchedBroadcast) || item.title.includes('教員配信') || item.title.includes('テスト対策'),
+            broadcastEndDate: matchedBroadcast ? matchedBroadcast.endDate : null,
+            title: item.title,
+            startTime: item.startTime,
+            endTime: item.endTime,
+            type: 'task',
+            status: null
+          });
         });
       }
 
-      for (const dStr of Object.keys(appState.schedule)) {
-        appState.schedule[dStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+      // 教員配信（AI自動配置モード・テスト対策）の必須期間漏れ防止フォールバック
+      activeAutoBroadcasts.forEach(b => {
+        const effStart = b.startDate < todayStr ? todayStr : b.startDate;
+        let cur = effStart;
+        while (cur <= b.endDate) {
+          if (!preservedSchedule[cur]) preservedSchedule[cur] = [];
+          const alreadyExists = preservedSchedule[cur].some(
+            t => !isFixedBlock(t) && (t.broadcastId === b.id || (t.title && t.title.includes(b.subject || b.title)))
+          );
+          if (!alreadyExists) {
+            const occupied = preservedSchedule[cur].map(t => ({
+              start: timeToMinutes(t.startTime),
+              end: timeToMinutes(t.endTime)
+            }));
+            const preferredStart = cur === todayStr ? Math.max(17 * 60, nowMin + 10) : 17 * 60;
+            const slot = findNextAvailableSlot(cur, preferredStart, b.durationMinutes || 60, occupied);
+            if (slot.end <= 23 * 60 + 30) {
+              preservedSchedule[cur].push({
+                id: generateId(),
+                todoId: null,
+                broadcastId: b.id,
+                isTeacherBroadcast: true,
+                broadcastEndDate: b.endDate,
+                title: b.mode === 'exam_prep' ? b.title : `【教員配信】${b.title}`,
+                startTime: minutesToTime(slot.start),
+                endTime: minutesToTime(slot.end),
+                type: 'task',
+                status: null
+              });
+            }
+          }
+          cur = addDaysToDateStr(cur, 1);
+        }
+      });
+
+      // 個人タスクの複数日配分保証フォールバック（AIが今日の分しか出力しなかった場合でも期限日までの各日に確実に分散配置する）
+      const defaultDailyMinsByCondition = appState.condition === 'great' ? 60 : (appState.condition === 'tired' ? 30 : 45);
+
+      activeTodos.forEach(todo => {
+        const effectiveDeadline = (todo.deadline && todo.deadline >= todayStr)
+          ? (todo.deadline <= maxHorizonDate ? todo.deadline : maxHorizonDate)
+          : todayStr;
+
+        const todoDays = [];
+        let dCursor = todayStr;
+        while (dCursor <= effectiveDeadline) {
+          todoDays.push(dCursor);
+          dCursor = addDaysToDateStr(dCursor, 1);
+        }
+
+        const matchesTodo = (b) => {
+          if (isFixedBlock(b)) return false;
+          if (b.todoId && b.todoId === todo.id) return true;
+          if (!b.todoId && b.title && (b.title.includes(todo.title) || todo.title.includes(b.title))) return true;
+          return false;
+        };
+
+        const scheduledDaysForTodo = new Set();
+        let totalScheduledMinutes = 0;
+
+        todoDays.forEach(dStr => {
+          const blocksOnDay = (preservedSchedule[dStr] || []).filter(matchesTodo);
+          if (blocksOnDay.length > 0) {
+            scheduledDaysForTodo.add(dStr);
+            blocksOnDay.forEach(b => {
+              totalScheduledMinutes += Math.max(15, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
+            });
+          }
+        });
+
+        const hasFutureDays = effectiveDeadline > todayStr;
+        const onlyScheduledToday = hasFutureDays && Array.from(scheduledDaysForTodo).every(d => d === todayStr);
+        const needsMoreTime = todo.estimatedMinutes && totalScheduledMinutes < Math.round(todo.estimatedMinutes * 0.75);
+        const completelyUnscheduled = scheduledDaysForTodo.size === 0;
+
+        if (completelyUnscheduled || onlyScheduledToday || needsMoreTime) {
+          const missingDays = todoDays.filter(dStr => !scheduledDaysForTodo.has(dStr));
+          const daysToFill = missingDays.length > 0 ? missingDays : todoDays;
+
+          let remainingTargetMins = todo.estimatedMinutes
+            ? Math.max(30, todo.estimatedMinutes - totalScheduledMinutes)
+            : defaultDailyMinsByCondition * daysToFill.length;
+
+          const perDayDuration = Math.max(
+            25,
+            Math.min(90, Math.ceil((remainingTargetMins / daysToFill.length) / 5) * 5)
+          );
+
+          daysToFill.forEach(dStr => {
+            if (todo.estimatedMinutes && remainingTargetMins <= 0) return;
+            if (!preservedSchedule[dStr]) preservedSchedule[dStr] = [];
+
+            // すでにその日に同じタスクが入っている場合はスキップ（completelyUnscheduled時以外）
+            if (scheduledDaysForTodo.has(dStr)) return;
+
+            const occupied = preservedSchedule[dStr].map(t => ({
+              start: timeToMinutes(t.startTime),
+              end: timeToMinutes(t.endTime)
+            }));
+
+            const earliestSearchStart = dStr === todayStr
+              ? Math.max(8 * 60, Math.ceil((nowMin + 10) / 5) * 5)
+              : 9 * 60;
+
+            // まず夕方〜夜（16:30以降）の空き枠を優先して探し、なければ朝から探す
+            const eveningPreferred = Math.max(earliestSearchStart, 16 * 60 + 30);
+            let slot = findNextAvailableSlot(dStr, eveningPreferred, perDayDuration, occupied);
+            if (slot.end > 23 * 60) {
+              slot = findNextAvailableSlot(dStr, earliestSearchStart, perDayDuration, occupied);
+            }
+
+            if (slot.end <= 23 * 60 + 30) {
+              preservedSchedule[dStr].push({
+                id: generateId(),
+                todoId: todo.id,
+                broadcastId: null,
+                isTeacherBroadcast: false,
+                broadcastEndDate: null,
+                title: todo.title,
+                startTime: minutesToTime(slot.start),
+                endTime: minutesToTime(slot.end),
+                type: 'task',
+                status: null
+              });
+              remainingTargetMins -= perDayDuration;
+            }
+          });
+        }
+      });
+
+      // 各日付内のタスクを開始時刻順にソート
+      for (const [dStr, items] of Object.entries(preservedSchedule)) {
+        if (Array.isArray(items)) {
+          items.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+        }
       }
+
+      appState.schedule = preservedSchedule;
+      focusedEventId = null;
 
       saveData();
       updateUI();
-      showToast(
-        isReschedule ? '実績を反映して残りの予定を一括リスケジュールしました！' : 'スケジュールを構築しました！',
-        'success'
-      );
+
+      // 生成された対象日数を確認して通知
+      const generatedFutureDates = Object.keys(appState.schedule)
+        .filter(d => d >= todayStr && (appState.schedule[d] || []).some(t => !isFixedBlock(t)))
+        .sort();
+
+      if (isReschedule) {
+        showToast('未完了・超過分を含めて複数日のスケジュールを再構築しました！', 'success');
+      } else if (generatedFutureDates.length > 1) {
+        const firstD = formatShortDate(generatedFutureDates[0]);
+        const lastD = formatShortDate(generatedFutureDates[generatedFutureDates.length - 1]);
+        showToast(`${firstD} 〜 ${lastD}（${generatedFutureDates.length}日分）のスケジュールを構築しました！`, 'success');
+      } else {
+        showToast('スケジュールを構築しました！', 'success');
+      }
 
     } catch (error) {
-      console.error("Schedule Generation Error:", error);
-      showToast('エラー: ' + error.message, 'error');
+      console.error("AI Generation Error:", error);
+      showToast('スケジュール構築エラー: ' + error.message, 'error');
     } finally {
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
