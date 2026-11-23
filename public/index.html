@@ -53,7 +53,7 @@
             <i class="fa-solid fa-brain"></i> yours
           </h1>
           <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
-            <i class="fa-solid fa-globe text-[9px]"></i> AI Web連動
+            <i class="fa-solid fa-globe text-[9px]"></i> AI一括Web配分
           </span>
         </div>
         <p class="text-xs text-gray-500 mt-1 font-medium">専属AIマネージャー</p>
@@ -234,7 +234,7 @@
     </div>
   </main>
 
-  <!-- タスク追加・詳細設定モーダル（保存時は即座に保存し、AIスケジュール作成時に全タスクを一括Web検索・時間配分） -->
+  <!-- タスク追加・編集モーダル（Web検索はスケジュール構築時に一括実行） -->
   <div id="todoModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/80">
@@ -244,8 +244,8 @@
             <span id="todoModalHeading">タスクを追加</span>
           </h3>
           <p class="text-[11px] text-indigo-700 mt-0.5 flex items-center gap-1">
-            <i class="fa-solid fa-globe text-[10px]"></i>
-            <span>「AIスケジュール構築」実行時に全タスクを一括Web検索し、期日内で均等配分します</span>
+            <i class="fa-solid fa-layer-group text-[10px]"></i>
+            <span>時間配分・Web調査は「AIスケジュール構築」実行時に全タスク一括で行います</span>
           </p>
         </div>
         <button type="button" onclick="closeTodoModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
@@ -259,7 +259,7 @@
         <div>
           <label class="block text-xs font-bold text-gray-700 mb-1">タスク名・教材名・資格名など <span class="text-red-500">*</span></label>
           <input type="text" id="todoModalTitle" placeholder="例: ターゲット1900 / チャート式 数学I+A / 基本情報技術者試験" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500">
-          <p class="text-[10px] text-gray-500 mt-1">※参考書名・単語帳名・試験名・学習テーマなどを入力すると、スケジュール作成時にAIが一括Web検索して総ページ数や標準学習時間を自動取得します。</p>
+          <p class="text-[10px] text-gray-500 mt-1">※参考書名・単語帳名・試験名・ページ範囲などを入力しておくと、スケジュール構築時にAIがネット情報を一括検索して期日内で均等に配分します。</p>
         </div>
 
         <div>
@@ -276,9 +276,9 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">範囲の希望・学習条件・メモ（任意）</label>
-          <input type="text" id="todoModalMemo" placeholder="空欄ならAIが一括Web検索で全体範囲を自動取得（例: p.1〜120 / 第1章〜第3章 / 1〜800語など）" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-          <p class="text-[10px] text-indigo-600 mt-1 font-medium">※空欄でもスケジュール作成時にAIが一括Web検索して全体ページ数・総量を取得し、期日内で毎日均等になるよう配分します。</p>
+          <label class="block text-xs font-bold text-gray-700 mb-1">範囲の指定・学習条件・メモ（任意）</label>
+          <input type="text" id="todoModalMemo" placeholder="例: p.1〜60 / 第1章〜第3章 / 1〜500語（空欄ならAI構築時に全体範囲を自動取得）" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+          <p class="text-[10px] text-indigo-600 mt-1 font-medium">※「p.1〜60」のように範囲を書くと、期限までの日数でページ数を均等割りし、1日のページ数に合わせて想定時間を自動調整します。</p>
         </div>
 
         <!-- 時間配分・範囲の設定モード -->
@@ -293,9 +293,9 @@
               <input type="radio" name="todoAllocationMode" value="ai_auto" class="hidden peer" checked onchange="toggleTodoAllocationMode()">
               <div class="p-2.5 rounded-lg border border-indigo-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white text-indigo-950 text-center transition-all shadow-2xs">
                 <div class="text-xs font-extrabold flex items-center justify-center gap-1">
-                  <i class="fa-solid fa-globe"></i> AI一括自動設定
+                  <i class="fa-solid fa-globe"></i> AI一括自動配分
                 </div>
-                <div class="text-[10px] opacity-85 mt-0.5">スケジュール作成時にWeb検索</div>
+                <div class="text-[10px] opacity-85 mt-0.5">構築時に一括Web検索・均等割</div>
               </div>
             </label>
             <label class="cursor-pointer">
@@ -309,34 +309,34 @@
             </label>
           </div>
 
-          <!-- AI一括自動設定の説明・前回調査済み結果表示領域 -->
+          <!-- AI一括自動配分の説明・構築済み結果表示領域 -->
           <div id="aiAutoAllocationBox" class="space-y-2 pt-1">
-            <div class="bg-white/90 rounded-lg border border-indigo-200/80 p-2.5 text-[11px] text-indigo-900 leading-relaxed flex items-start gap-2">
+            <div class="bg-white/90 rounded-lg border border-indigo-200/90 p-2.5 text-[11px] text-indigo-900 leading-relaxed flex items-start gap-2">
               <i class="fa-solid fa-circle-info text-indigo-500 mt-0.5 flex-shrink-0"></i>
               <div>
-                <span class="font-bold">スケジュール構築時に一括でWeb検索します：</span>
-                全タスクをまとめて登録したあと、画面上部の「AIスケジュール構築」を押すと、全タスクの総ページ数・総量・標準時間を一括でWeb検索し、期日内で毎日均等な量・ページ数に応じた想定時間でスケジュールを作成します。
+                タスク追加時は即座にリストへ登録されます。「<strong>AIスケジュール構築</strong>」を押したタイミングで全タスクをまとめてWeb検索し、<strong>期日内でタスク量を均等配分</strong>したうえで<strong>その日のページ数等に合わせて想定時間を自動調整</strong>します。
               </div>
             </div>
 
-            <div id="aiAnalysisPreviewCard" class="hidden bg-white rounded-lg border border-indigo-200 p-3 space-y-2 text-xs shadow-2xs">
+            <!-- すでにAIスケジュール構築済みのタスクを編集する場合のみ表示 -->
+            <div id="aiExistingAnalysisCard" class="hidden bg-white rounded-lg border border-indigo-200 p-3 space-y-2 text-xs shadow-2xs">
               <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
                 <span class="font-extrabold text-indigo-900 flex items-center gap-1">
-                  <i class="fa-solid fa-globe text-indigo-600"></i> 前回のAI一括調査・配分データ
+                  <i class="fa-solid fa-globe text-indigo-600"></i> 前回のAI一括配分結果
                 </span>
-                <span id="aiPreviewDailyPaceBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">1日約60分</span>
+                <span id="aiExistingDailyPaceBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">-</span>
               </div>
               <div class="grid grid-cols-2 gap-2">
                 <div class="bg-gray-50 p-2 rounded border border-gray-200">
                   <div class="text-[10px] text-gray-500 font-bold">設定された範囲・総量</div>
-                  <div id="aiPreviewScopeText" class="font-extrabold text-gray-800 mt-0.5 text-xs">-</div>
+                  <div id="aiExistingScopeText" class="font-extrabold text-gray-800 mt-0.5 text-xs">-</div>
                 </div>
                 <div class="bg-gray-50 p-2 rounded border border-gray-200">
-                  <div class="text-[10px] text-gray-500 font-bold">合計目安時間 / 1日平均</div>
-                  <div id="aiPreviewTimeText" class="font-extrabold text-indigo-800 mt-0.5 text-xs">-</div>
+                  <div class="text-[10px] text-gray-500 font-bold">合計想定時間 / 1日基準</div>
+                  <div id="aiExistingTimeText" class="font-extrabold text-indigo-800 mt-0.5 text-xs">-</div>
                 </div>
               </div>
-              <div class="text-[11px] text-gray-600 leading-relaxed bg-indigo-50/40 p-2 rounded border border-indigo-100/80" id="aiPreviewRationaleText"></div>
+              <div class="text-[11px] text-gray-600 leading-relaxed bg-indigo-50/40 p-2 rounded border border-indigo-100/80" id="aiExistingRationaleText"></div>
             </div>
           </div>
 
@@ -390,7 +390,7 @@
           キャンセル
         </button>
         <button type="button" onclick="saveTodoFromModal()" id="todoModalSubmitBtn" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
-          <i class="fa-solid fa-check"></i> <span id="todoModalSubmitText">タスクを保存</span>
+          <i class="fa-solid fa-check"></i> <span id="todoModalSubmitText">タスクを追加</span>
         </button>
       </div>
     </div>
@@ -691,8 +691,8 @@
   <!-- ローディングオーバーレイ -->
   <div id="loadingOverlay" class="fixed inset-0 bg-white/80 z-50 hidden flex-col items-center justify-center text-center px-4">
     <i class="fa-solid fa-circle-notch fa-spin text-5xl text-indigo-600 mb-4"></i>
-    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">AIが全タスクを一括Web検索して構築中...</h3>
-    <p class="text-sm text-gray-500 mt-2" id="loadingSub">教材の総量・標準学習時間を一括調査し、期日内で均等配分・日別ページ数に応じた想定時間を調整しています</p>
+    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">全タスクのWeb検索・一括配分を実行中...</h3>
+    <p class="text-sm text-gray-500 mt-2" id="loadingSub">ネット上のデータから全タスクの総量・標準時間を一括調査し、期日内の均等量と毎日の想定時間を計算しています</p>
   </div>
 
   <!-- トースト通知コンテナ -->
@@ -903,11 +903,6 @@
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
-  function roundTo5Minutes(mins, minFloor = 15, maxCap = 240) {
-    const rounded = Math.round((mins || 0) / 5) * 5;
-    return Math.max(minFloor, Math.min(maxCap, rounded));
-  }
-
   function formatMinutesHuman(mins) {
     const m = Math.max(0, Math.round(mins || 0));
     const h = Math.floor(m / 60);
@@ -927,6 +922,31 @@
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
       .replace(/"/g, '&quot;');
+  }
+
+  // --- 期日内でタスク量を完全に均等配分する（最大差±1単位のBresenham的均等配分） ---
+  function distributeUnitsEvenly(totalUnits, numDays) {
+    const total = Math.max(0, Math.round(totalUnits));
+    const days = Math.max(1, Math.round(numDays));
+    if (total === 0) return new Array(days).fill(0);
+
+    const distribution = [];
+    for (let i = 0; i < days; i++) {
+      const startCum = Math.round((i * total) / days);
+      const endCum = Math.round(((i + 1) * total) / days);
+      distribution.push(Math.max(0, endCum - startCum));
+    }
+    return distribution;
+  }
+
+  // --- その日のページ数・分量に合わせて想定時間（5分刻み）を調整する ---
+  function calculateDurationForUnits(dayUnits, minsPerUnit, fallbackMinutes = 30) {
+    if (!dayUnits || dayUnits <= 0) {
+      return Math.max(15, Math.round(fallbackMinutes / 5) * 5);
+    }
+    const rawMinutes = dayUnits * minsPerUnit;
+    // 5分刻みに丸め（最小15分、最大240分）
+    return Math.max(15, Math.min(240, Math.round(rawMinutes / 5) * 5));
   }
 
   // --- タスクの範囲・分量パーサー（「p.24〜35」「ワーク10ページ」「英単語1〜1900」などを解析） ---
@@ -1021,29 +1041,6 @@
     return null;
   }
 
-  function getStructuredTaskScope(task) {
-    // ユーザーメモやAI範囲ラベルに具体的な数値範囲があれば優先解析
-    const parsedFromText = parseTaskScope(`${task.memo || ''} ${task.aiScopeLabel || ''} ${task.title || ''}`);
-    if (parsedFromText && parsedFromText.hasScope) {
-      return parsedFromText;
-    }
-    // AI一括調査で返された構造化単位数（aiTotalUnits, aiUnitName）がある場合はそれを補完利用
-    if (task && typeof task.aiTotalUnits === 'number' && task.aiTotalUnits > 0) {
-      const uName = task.aiUnitName || 'ページ';
-      return {
-        hasScope: true,
-        isRange: true,
-        start: 1,
-        end: task.aiTotalUnits,
-        totalUnits: task.aiTotalUnits,
-        unit: uName,
-        prefix: uName === 'ページ' ? 'p.' : (uName === '章' ? '第' : ''),
-        rawMatched: `${task.aiTotalUnits}${uName}`
-      };
-    }
-    return null;
-  }
-
   function formatDailyScopeLabel(scopeInfo, segStart, segEnd, segUnits) {
     if (!scopeInfo || !scopeInfo.hasScope || segUnits <= 0) return '';
     if (scopeInfo.isRange) {
@@ -1064,7 +1061,7 @@
     return `${segStart}〜${segEnd}${scopeInfo.unit} (${segUnits}${scopeInfo.unit})`;
   }
 
-  // --- スケジュール作成・リスケジュール前の進行状況（完了済み時間・消化済み範囲・失敗やり残し・1単位あたり想定時間）を集計 ---
+  // --- スケジュール作成・リスケジュール前の進行状況（完了済み時間・消化済み範囲・残り分量）を集計 ---
   function computeTaskProgressMap(activeTodos, todayStr) {
     const progressMap = {};
 
@@ -1095,7 +1092,26 @@
 
     activeTodos.forEach(t => {
       const effectiveDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
-      const scope = getStructuredTaskScope(t);
+      const daysRemaining = Math.max(1, Math.round((parseLocalDate(effectiveDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
+      const combinedText = `${t.aiScopeLabel || ''} ${t.memo || ''} ${t.title}`;
+      let scope = parseTaskScope(combinedText);
+
+      // AI一括検索で総量数値が得られている場合はそちらもスコープとして活用
+      if ((!scope || !scope.hasScope) && t.aiTotalUnits && t.aiTotalUnits > 0) {
+        const unit = t.aiUnitName || 'ページ';
+        const prefix = (unit === 'ページ') ? 'p.' : (unit === '章' ? '第' : '');
+        scope = {
+          hasScope: true,
+          isRange: true,
+          start: 1,
+          end: t.aiTotalUnits,
+          totalUnits: t.aiTotalUnits,
+          unit,
+          prefix,
+          rawMatched: `${prefix}1〜${t.aiTotalUnits}${unit === 'ページ' && prefix === 'p.' ? '' : unit}`
+        };
+      }
+
       const estimatedTotalMinutes = t.estimatedMinutes || null;
 
       const relatedBlocks = allBlocks.filter(b => {
@@ -1125,7 +1141,7 @@
             } else if (estimatedTotalMinutes && estimatedTotalMinutes > 0) {
               completedUnits += Math.max(1, Math.round((scope.totalUnits * dur) / estimatedTotalMinutes));
             } else {
-              completedUnits += Math.max(1, Math.round(scope.totalUnits / 3));
+              completedUnits += Math.max(1, Math.round(scope.totalUnits / daysRemaining));
             }
 
             if (scope.isRange && typeof b.rangeEnd === 'number' && b.rangeEnd >= scope.start) {
@@ -1171,15 +1187,13 @@
         }
       }
 
-      // 1単位（1ページ・1語・1問など）あたりの想定所要時間（分）を算出
-      let minutesPerUnit = null;
-      if (scope && scope.hasScope && scope.totalUnits > 0) {
+      // 1単位あたりの標準所要時間（分）を算出
+      let minutesPerUnit = t.aiMinutesPerUnit || null;
+      if (!minutesPerUnit && scope && scope.hasScope && scope.totalUnits > 0) {
         if (estimatedTotalMinutes && estimatedTotalMinutes > 0) {
           minutesPerUnit = estimatedTotalMinutes / scope.totalUnits;
-        } else if (typeof t.aiMinutesPerUnit === 'number' && t.aiMinutesPerUnit > 0) {
-          minutesPerUnit = t.aiMinutesPerUnit;
         } else {
-          minutesPerUnit = scope.unit === '語' ? 0.35 : (scope.unit === '章' ? 40 : (scope.unit === '問' ? 4 : 6));
+          minutesPerUnit = scope.unit === '語' ? 0.35 : (scope.unit === '章' ? 45 : (scope.unit === '問' ? 5 : 7));
         }
       }
 
@@ -1188,15 +1202,16 @@
         title: t.title,
         startDate: todayStr,
         endDate: effectiveDeadline,
+        daysRemaining,
         estimatedTotalMinutes,
         dailyRecommendedMinutes: t.dailyRecommendedMinutes || null,
+        minutesPerUnit,
         completedMinutes,
         remainingMinutes,
         failedMinutes,
         failedCount,
         scope,
-        remainingScope,
-        minutesPerUnit
+        remainingScope
       };
     });
 
@@ -1505,7 +1520,7 @@
     showToast(msg, 'success');
   }
 
-  // --- タスク追加・詳細設定モーダル（Web検索はスケジュール作成時に一括実行するため、ここでは即座に保存） ---
+  // --- タスク追加・編集モーダル（Web検索は呼ばず即座に保存し、スケジュール構築時に一括検索） ---
   function toggleTodoAllocationMode() {
     const mode = document.querySelector('input[name="todoAllocationMode"]:checked')?.value || 'ai_auto';
     const aiBox = document.getElementById('aiAutoAllocationBox');
@@ -1516,24 +1531,12 @@
     if (mode === 'manual') {
       aiBox.classList.add('hidden');
       manualBox.classList.remove('hidden');
-      submitText.innerText = isEdit ? '変更を保存' : 'タスクを保存';
+      submitText.innerText = isEdit ? '変更を保存' : 'タスクを追加';
     } else {
       aiBox.classList.remove('hidden');
-      manualBox.classList.remove('hidden');
       manualBox.classList.add('hidden');
-      submitText.innerText = isEdit ? '変更を保存' : 'タスクを保存';
+      submitText.innerText = isEdit ? '変更を保存' : 'タスクを追加';
     }
-  }
-
-  function renderAiPreviewCard(analysis) {
-    const card = document.getElementById('aiAnalysisPreviewCard');
-    if (!card || !analysis) return;
-
-    document.getElementById('aiPreviewDailyPaceBadge').innerText = analysis.dailyPaceDescription || `1日約${analysis.dailyRecommendedMinutes}分`;
-    document.getElementById('aiPreviewScopeText').innerText = analysis.scopeLabel || '全体範囲';
-    document.getElementById('aiPreviewTimeText').innerText = `計 ${formatMinutesHuman(analysis.totalEstimatedMinutes)}（1日平均 ${analysis.dailyRecommendedMinutes}分）`;
-    document.getElementById('aiPreviewRationaleText').innerText = analysis.rationale || '';
-    card.classList.remove('hidden');
   }
 
   function openTodoModal(editTodoId = null) {
@@ -1545,15 +1548,15 @@
     const durationSelect = document.getElementById('todoModalDuration');
     const memoInput = document.getElementById('todoModalMemo');
     const headingEl = document.getElementById('todoModalHeading');
-    const previewCard = document.getElementById('aiAnalysisPreviewCard');
+    const existingCard = document.getElementById('aiExistingAnalysisCard');
 
     const todayStr = toDateString(new Date());
-    if (previewCard) previewCard.classList.add('hidden');
+    if (existingCard) existingCard.classList.add('hidden');
 
     if (editTodoId) {
       const target = (appState.todos || []).find(t => t.id === editTodoId);
       if (target) {
-        headingEl.innerText = 'タスクの設定を編集';
+        headingEl.innerText = 'タスクの編集';
         editIdInput.value = target.id;
         titleInput.value = target.title || '';
         deadlineInput.value = target.deadline || todayStr;
@@ -1567,14 +1570,14 @@
           durationSelect.value = String(target.estimatedMinutes);
         }
 
-        if (allocMode === 'ai_auto' && (target.aiScopeLabel || target.aiRationale)) {
-          renderAiPreviewCard({
-            totalEstimatedMinutes: target.estimatedMinutes || 60,
-            dailyRecommendedMinutes: target.dailyRecommendedMinutes || 30,
-            scopeLabel: target.aiScopeLabel || target.memo || '全体範囲',
-            dailyPaceDescription: target.aiDailyPace || `1日約${target.dailyRecommendedMinutes || 30}分`,
-            rationale: target.aiRationale || ''
-          });
+        if (allocMode === 'ai_auto' && (target.aiScopeLabel || target.aiRationale || target.estimatedMinutes)) {
+          document.getElementById('aiExistingDailyPaceBadge').innerText = target.aiDailyPace || (target.dailyRecommendedMinutes ? `1日約${target.dailyRecommendedMinutes}分` : 'AI一括設定済');
+          document.getElementById('aiExistingScopeText').innerText = target.aiScopeLabel || target.memo || '全体範囲';
+          document.getElementById('aiExistingTimeText').innerText = target.estimatedMinutes
+            ? `計 ${formatMinutesHuman(target.estimatedMinutes)}（1日基準 ${target.dailyRecommendedMinutes || '-'}分）`
+            : 'スケジュール構築時に自動算出';
+          document.getElementById('aiExistingRationaleText').innerText = target.aiRationale || '次回の「AIスケジュール構築」実行時に最新条件で一括再計算されます。';
+          existingCard.classList.remove('hidden');
         }
 
         const prioVal = target.priority || 'normal';
@@ -1628,12 +1631,13 @@
       return showToast('タスク名と期限日を入力してください', 'error');
     }
 
-    const parsedMemoScope = parseTaskScope(`${title} ${memo}`);
+    // ローカルで範囲記述（p.1〜60 等）が書かれている場合は事前解析しておく（Web検索はスケジュール構築時に一括実行）
+    const localScope = parseTaskScope(`${title} ${memo}`);
 
     if (editId) {
       const target = (appState.todos || []).find(t => t.id === editId);
       if (target) {
-        const titleOrMemoChanged = (target.title !== title || (target.memo || '') !== memo || target.deadline !== deadline);
+        const titleOrMemoChanged = (target.title !== title || (target.memo || '') !== memo);
         target.title = title;
         target.deadline = deadline;
         target.allocationMode = allocMode;
@@ -1643,52 +1647,49 @@
         if (allocMode === 'manual') {
           const durationRaw = document.getElementById('todoModalDuration').value;
           target.estimatedMinutes = durationRaw ? parseInt(durationRaw, 10) : 60;
-          target.aiScopeLabel = parsedMemoScope ? parsedMemoScope.rawMatched : (memo || '');
-          target.aiTotalUnits = parsedMemoScope ? parsedMemoScope.totalUnits : null;
-          target.aiUnitName = parsedMemoScope ? parsedMemoScope.unit : null;
+          target.aiScopeLabel = localScope ? localScope.rawMatched : (memo || '');
+          target.aiTotalUnits = localScope ? localScope.totalUnits : null;
+          target.aiUnitName = localScope ? localScope.unit : null;
+          target.aiMinutesPerUnit = (localScope && localScope.totalUnits > 0)
+            ? (target.estimatedMinutes / localScope.totalUnits)
+            : null;
           target.aiRationale = '';
         } else if (titleOrMemoChanged) {
-          // タイトル・メモ・期限が変更された場合は、次回の「AIスケジュール構築」一括Web検索で最新再計算されるようリセット
+          // タイトルやメモが変わった場合は、次回のスケジュール構築時に一括Web検索で再取得できるようキャッシュをリセット
           target.estimatedMinutes = null;
           target.dailyRecommendedMinutes = null;
-          target.aiScopeLabel = parsedMemoScope ? parsedMemoScope.rawMatched : '';
-          target.aiTotalUnits = parsedMemoScope ? parsedMemoScope.totalUnits : null;
-          target.aiUnitName = parsedMemoScope ? parsedMemoScope.unit : null;
+          target.aiScopeLabel = localScope ? localScope.rawMatched : '';
+          target.aiTotalUnits = localScope ? localScope.totalUnits : null;
+          target.aiUnitName = localScope ? localScope.unit : null;
           target.aiMinutesPerUnit = null;
           target.aiDailyPace = '';
           target.aiRationale = '';
-          target.aiWebSources = [];
         }
       }
       closeTodoModal();
       saveData();
       updateUI();
-      showToast(`「${title}」を更新しました（「AIスケジュール構築」で一括Web検索・均等配分されます）`, 'success');
+      showToast(`「${title}」を更新しました（「AIスケジュール構築」で一括配分されます）`, 'success');
     } else {
-      let estimatedMinutes = null;
-      let aiScopeLabel = parsedMemoScope ? parsedMemoScope.rawMatched : '';
-      let aiTotalUnits = parsedMemoScope ? parsedMemoScope.totalUnits : null;
-      let aiUnitName = parsedMemoScope ? parsedMemoScope.unit : null;
-
-      if (allocMode === 'manual') {
-        const durationRaw = document.getElementById('todoModalDuration').value;
-        estimatedMinutes = durationRaw ? parseInt(durationRaw, 10) : 60;
-      }
+      const manualDuration = allocMode === 'manual'
+        ? (parseInt(document.getElementById('todoModalDuration').value, 10) || 60)
+        : null;
 
       appState.todos.push({
         id: generateId(),
         title,
         deadline,
         allocationMode: allocMode,
-        estimatedMinutes,
+        estimatedMinutes: manualDuration,
         dailyRecommendedMinutes: null,
-        aiScopeLabel,
-        aiTotalUnits,
-        aiUnitName,
-        aiMinutesPerUnit: null,
+        aiScopeLabel: localScope ? localScope.rawMatched : '',
+        aiTotalUnits: localScope ? localScope.totalUnits : null,
+        aiUnitName: localScope ? localScope.unit : null,
+        aiMinutesPerUnit: (allocMode === 'manual' && localScope && localScope.totalUnits > 0)
+          ? (manualDuration / localScope.totalUnits)
+          : null,
         aiDailyPace: '',
         aiRationale: '',
-        aiWebSources: [],
         priority,
         memo,
         completed: false
@@ -1696,12 +1697,7 @@
       closeTodoModal();
       saveData();
       updateUI();
-      showToast(
-        allocMode === 'manual'
-          ? `「${title}」（計${formatMinutesHuman(estimatedMinutes)}）を追加しました`
-          : `「${title}」を追加しました（AIスケジュール構築時に一括Web検索して均等配分します）`,
-        'success'
-      );
+      showToast(`「${title}」を追加しました（「AIスケジュール構築」で一括Web検索・均等配分されます）`, 'success');
     }
   }
 
@@ -2184,23 +2180,15 @@
     const freeSlots = [];
     let cursor = minStartMinutes;
     for (const blk of coalesced) {
-      if (blk.start - cursor >= 15) {
+      if (blk.start - cursor >= 20) {
         freeSlots.push(`${minutesToTime(cursor)}-${minutesToTime(blk.start)}`);
       }
       cursor = Math.max(cursor, blk.end);
     }
-    if (maxEndMinutes - cursor >= 15) {
+    if (maxEndMinutes - cursor >= 20) {
       freeSlots.push(`${minutesToTime(cursor)}-${minutesToTime(maxEndMinutes)}`);
     }
     return freeSlots;
-  }
-
-  function getTotalFreeMinutesForDate(dateStr, minStartMinutes = 7 * 60, maxEndMinutes = 23 * 60, extraOccupied = []) {
-    const slots = getFreeSlotsForDate(dateStr, minStartMinutes, maxEndMinutes, extraOccupied);
-    return slots.reduce((sum, s) => {
-      const [st, en] = s.split('-');
-      return sum + Math.max(0, timeToMinutes(en) - timeToMinutes(st));
-    }, 0);
   }
 
   function findNextAvailableSlot(dateStr, desiredStartMin, durationMin, occupiedIntervals, isNewTask = true) {
@@ -2225,29 +2213,6 @@
       start: candidateStart,
       end: candidateStart + durationMin
     };
-  }
-
-  // 指定した日に目標時間（desiredDuration）で空きスロットを探し、入りきらない場合はその日の最大空き枠に収まる時間（min 15分）を返す
-  function findBestFitSlotOnDate(dateStr, preferredStartMin, minAllowedStartMin, desiredDurationMin, occupiedIntervals) {
-    const exactSlot = findNextAvailableSlot(dateStr, Math.max(minAllowedStartMin, preferredStartMin), desiredDurationMin, occupiedIntervals, true);
-    if (exactSlot.end <= 23 * 60 + 30) {
-      return { slot: exactSlot, actualDuration: desiredDurationMin };
-    }
-
-    const earlySlot = findNextAvailableSlot(dateStr, minAllowedStartMin, desiredDurationMin, occupiedIntervals, true);
-    if (earlySlot.end <= 23 * 60 + 30) {
-      return { slot: earlySlot, actualDuration: desiredDurationMin };
-    }
-
-    // 目標時間が丸ごと入らない場合は、15分刻みで縮小してその日に入る最大枠を確保する
-    for (let tryDur = desiredDurationMin - 5; tryDur >= 15; tryDur -= 5) {
-      const shrunkSlot = findNextAvailableSlot(dateStr, minAllowedStartMin, tryDur, occupiedIntervals, true);
-      if (shrunkSlot.end <= 23 * 60 + 30) {
-        return { slot: shrunkSlot, actualDuration: tryDur };
-      }
-    }
-
-    return null;
   }
 
   function triggerQuickInterrupt(buttonId) {
@@ -2926,20 +2891,22 @@ ${JSON.stringify(historyData, null, 2)}`;
             ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-gray-100 text-gray-600">低め</span>'
             : '');
 
-      const hasAiResult = Boolean(t.estimatedMinutes && t.allocationMode !== 'manual');
-      const aiTag = (t.allocationMode === 'manual')
-        ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700">手動時間</span>'
-        : (hasAiResult
-            ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 inline-flex items-center gap-0.5"><i class="fa-solid fa-globe text-[8px]"></i>Web設定済</span>'
-            : '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-50 text-amber-700 border border-amber-200 inline-flex items-center gap-0.5"><i class="fa-solid fa-wand-magic-sparkles text-[8px]"></i>構築時に一括調査</span>');
+      const isAnalyzed = Boolean(t.estimatedMinutes || t.aiDailyPace);
+      const aiTag = (t.allocationMode !== 'manual')
+        ? (isAnalyzed
+            ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 inline-flex items-center gap-0.5"><i class="fa-solid fa-check text-[8px]"></i>均等配分済</span>'
+            : '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-0.5">構築時に一括配分</span>')
+        : '';
 
       const durBadge = t.estimatedMinutes
         ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">計${formatMinutesHuman(t.estimatedMinutes)}</span>`
         : '';
 
-      const dailyPaceBadge = t.dailyRecommendedMinutes
-        ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-200">均等1日約${t.dailyRecommendedMinutes}分</span>`
-        : '';
+      const dailyPaceBadge = t.aiDailyPace
+        ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml(t.aiDailyPace)}</span>`
+        : (t.dailyRecommendedMinutes
+            ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-200">1日約${t.dailyRecommendedMinutes}分</span>`
+            : '');
 
       const prog = progressMap[t.id];
       const scopeText = (prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0)
@@ -3196,7 +3163,7 @@ ${JSON.stringify(historyData, null, 2)}`;
               </div>
               <div class="flex-shrink-0">${badgeHtml}</div>
             </div>
-            <span class="text-[10px] md:text-xs font-semibold opacity-75 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime} (想定 ${durMins}分)</span>
+            <span class="text-[10px] md:text-xs font-semibold opacity-75 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime} (想定${durMins}分)</span>
           </div>
 
           <div onclick="event.stopPropagation();" class="absolute bottom-0 translate-y-[98%] left-0 right-0 flex flex-col gap-1.5 bg-white/95 backdrop-blur-md border border-gray-200 rounded-lg p-1.5 ${panelVisibilityClass} transition-all shadow-xl z-50 pointer-events-auto transform">
@@ -3288,10 +3255,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     }, 4500);
   }
 
-  // --- AIスケジュールの厳密構築＆補正 ---
-  // 1) 期日内でタスク量を均等配分
-  // 2) 各日のページ数・分量に合わせてその日の想定時間（duration）を自動調整
-  // 3) 固定予定非重複・タスク間10分インターバル保証
+  // --- 期日内均等配分 ＋ 1日のページ数（分量）連動型想定時間調整エンジン ---
   function ensureAllTasksAndBroadcastsScheduled(
     aiSchedule,
     preservedSchedule,
@@ -3315,258 +3279,166 @@ ${JSON.stringify(historyData, null, 2)}`;
       cur = addDaysToDateStr(cur, 1);
     }
 
-    // AIが提案した各日付・各タスクの「推奨開始時刻」のみヒントとして抽出（時間や量の偏りは以下で均等再計算する）
-    const aiPreferredStartByTodoAndDate = {};
+    // AIが提案した「日付 × タスクID」ごとの希望開始時刻（時間帯の好み・集中時間帯）を抽出
+    const aiPreferredStartMap = {};
+    const validTodoIds = new Set(activeTodos.map(t => t.id));
+    const findMatchingTodoByTitle = (title) => {
+      if (!title) return null;
+      for (const t of activeTodos) {
+        if (title === t.title || title.includes(t.title) || t.title.includes(title)) {
+          return t;
+        }
+      }
+      return null;
+    };
+
     for (const dStr of allDates) {
       const aiItems = (aiSchedule && Array.isArray(aiSchedule[dStr])) ? aiSchedule[dStr] : [];
       aiItems.forEach(rawItem => {
         if (!rawItem || !rawItem.startTime) return;
-        let matchedTodo = activeTodos.find(t => t.id === rawItem.todoId);
-        if (!matchedTodo && rawItem.title) {
-          matchedTodo = activeTodos.find(t => rawItem.title === t.title || rawItem.title.includes(t.title) || t.title.includes(rawItem.title));
-        }
-        if (matchedTodo) {
-          const key = `${matchedTodo.id}|${dStr}`;
-          if (aiPreferredStartByTodoAndDate[key] === undefined) {
-            const sMin = timeToMinutes(rawItem.startTime);
-            if (!isNaN(sMin)) aiPreferredStartByTodoAndDate[key] = sMin;
+        const matched = (rawItem.todoId && validTodoIds.has(rawItem.todoId))
+          ? activeTodos.find(t => t.id === rawItem.todoId)
+          : findMatchingTodoByTitle(rawItem.title);
+        if (matched && !aiPreferredStartMap[`${dStr}|${matched.id}`]) {
+          const sMin = timeToMinutes(rawItem.startTime);
+          if (!isNaN(sMin)) {
+            aiPreferredStartMap[`${dStr}|${matched.id}`] = sMin;
           }
         }
       });
     }
 
-    // 優先度順（高 -> 標準 -> 低）かつ期限が近い順にソートして、重要なタスクから均等枠を確保
+    // 2. 優先度順にタスクを処理し、各タスクの「残り総量」を期日内の全日程で【完全に均等分割】したうえで、
+    //    その日のページ数（分量）に合わせて【想定時間】を調整して空き枠へ配置する
     const priorityRank = { high: 0, normal: 1, low: 2 };
     const sortedTodos = [...activeTodos].sort((a, b) => {
       const pa = priorityRank[a.priority || 'normal'] ?? 1;
       const pb = priorityRank[b.priority || 'normal'] ?? 1;
       if (pa !== pb) return pa - pb;
-      return (a.deadline || todayStr).localeCompare(b.deadline || todayStr);
+      return a.deadline.localeCompare(b.deadline);
     });
 
-    // 2. 各タスクについて、期日内の全日程でタスク量を均等化し、その日のページ数などに合わせて想定時間を調整しながら配置
     for (const t of sortedTodos) {
       const prog = progressMap[t.id];
       const effDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
       const candidateDates = allDates.filter(d => d <= effDeadline);
       if (candidateDates.length === 0) continue;
 
+      const numDays = candidateDates.length;
+
+      // すでに全範囲・全時間が完了済みの場合はスキップ
       if (prog && prog.remainingScope && prog.remainingScope.remainingUnits <= 0) {
         continue;
       }
-      if (prog && prog.remainingMinutes !== null && prog.remainingMinutes <= 0 && !(prog.remainingScope && prog.remainingScope.remainingUnits > 0)) {
+      if (prog && prog.remainingMinutes !== null && prog.remainingMinutes <= 0) {
         continue;
       }
 
-      // 各候補日の現在の空き時間を事前評価し、実施可能な日程リストを作る
-      const dayCapacityList = candidateDates.map(dStr => {
+      const hasNumericScope = Boolean(prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0);
+      const remScope = hasNumericScope ? prog.remainingScope : null;
+
+      // 1単位（1ページ/1語/1問など）あたりの標準時間（分）
+      const minsPerUnit = (prog && prog.minutesPerUnit && prog.minutesPerUnit > 0)
+        ? prog.minutesPerUnit
+        : (hasNumericScope ? 7 : 1);
+
+      // 全体の残り想定時間（数値スコープがない場合やフォールバック用）
+      const fallbackTotalMins = (prog && prog.remainingMinutes !== null && prog.remainingMinutes > 0)
+        ? prog.remainingMinutes
+        : (t.estimatedMinutes || (numDays * 45));
+
+      // 【均等配分】期日内の各日（numDays日）に対する分量配列を算出
+      // 例: 残り25ページを4日間に配分 → [7, 6, 6, 6]
+      const dailyUnitsList = hasNumericScope
+        ? distributeUnitsEvenly(remScope.remainingUnits, numDays)
+        : distributeUnitsEvenly(fallbackTotalMins, numDays);
+
+      // サマリー用に1日平均分量・時間をタスクメタデータにも記録
+      if (hasNumericScope) {
+        const avgUnits = Math.max(1, Math.round(remScope.remainingUnits / numDays));
+        const avgMins = calculateDurationForUnits(avgUnits, minsPerUnit, 45);
+        t.aiDailyPace = `1日約${avgUnits}${remScope.unit} (${avgMins}分)`;
+        t.dailyRecommendedMinutes = avgMins;
+      } else {
+        const avgMins = Math.max(15, Math.round((fallbackTotalMins / numDays) / 5) * 5);
+        t.aiDailyPace = `1日約${avgMins}分 (均等割)`;
+        t.dailyRecommendedMinutes = avgMins;
+      }
+
+      let cursorUnit = hasNumericScope ? remScope.remainingStart : 1;
+
+      candidateDates.forEach((dStr, dayIdx) => {
+        const dayQuota = dailyUnitsList[dayIdx];
+        if (dayQuota <= 0) return;
+
         if (!result[dStr]) result[dStr] = [];
+
+        // 【1日のページ数・分量に合わせて想定時間を調整】
+        let adjustedDurationMins;
+        let dailyAmountLabel = '';
+        let rangeStart = null;
+        let rangeEnd = null;
+        let allocatedUnits = null;
+
+        if (hasNumericScope) {
+          allocatedUnits = dayQuota;
+          rangeStart = cursorUnit;
+          rangeEnd = Math.min(remScope.remainingEnd, cursorUnit + dayQuota - 1);
+          cursorUnit = rangeEnd + 1;
+
+          dailyAmountLabel = formatDailyScopeLabel(remScope, rangeStart, rangeEnd, allocatedUnits);
+          adjustedDurationMins = calculateDurationForUnits(
+            allocatedUnits,
+            minsPerUnit,
+            Math.max(20, Math.round(fallbackTotalMins / numDays))
+          );
+        } else {
+          // 数値ページ等がないタスクでも、均等分割された分量（時間/進捗率）に合わせて想定時間を調整
+          adjustedDurationMins = Math.max(15, Math.min(240, Math.round(dayQuota / 5) * 5));
+          if (numDays > 1) {
+            const pct = Math.round((100 / numDays));
+            dailyAmountLabel = `均等分割 ${dayIdx + 1}/${numDays}日目 (約${pct}%)`;
+          } else {
+            dailyAmountLabel = '全体完了';
+          }
+        }
+
         const minAllowedStart = (dStr === todayStr) ? Math.min(23 * 60, nowMin + 5) : 7 * 60;
         const occupied = result[dStr].map(item => ({
           start: timeToMinutes(item.startTime),
           end: timeToMinutes(item.endTime),
           isTask: !isFixedBlock(item)
         }));
-        const freeMins = getTotalFreeMinutesForDate(dStr, minAllowedStart, 23 * 60 + 30, occupied);
-        return {
-          dateStr: dStr,
-          minAllowedStart,
-          freeMins
-        };
+
+        // AIが提案した好ましい時間帯があれば優先し、なければ夕方〜夜の標準学習時間帯（17:00）を基準にする
+        const preferredStart = aiPreferredStartMap[`${dStr}|${t.id}`] ?? Math.max(minAllowedStart, 17 * 60);
+        const startCandidate = Math.max(minAllowedStart, preferredStart);
+
+        let slot = findNextAvailableSlot(dStr, startCandidate, adjustedDurationMins, occupied, true);
+        if (slot.end > 24 * 60) {
+          // 夕方以降に入らない場合は朝〜昼の空き枠から探索
+          slot = findNextAvailableSlot(dStr, minAllowedStart, adjustedDurationMins, occupied, true);
+        }
+
+        if (slot.end <= 24 * 60) {
+          result[dStr].push({
+            id: generateId(),
+            todoId: t.id,
+            title: t.title,
+            startTime: minutesToTime(slot.start),
+            endTime: minutesToTime(slot.end),
+            type: 'task',
+            status: null,
+            dailyAmount: dailyAmountLabel,
+            allocatedUnits,
+            rangeStart,
+            rangeEnd
+          });
+        }
       });
-
-      const availableDays = dayCapacityList.filter(dc => dc.freeMins >= 15);
-      const targetDays = availableDays.length > 0 ? availableDays : dayCapacityList;
-      const numDays = targetDays.length;
-
-      // 【ケースA】ページ数・語数・問題数などの数値範囲・総量がある場合
-      if (prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0) {
-        const rem = prog.remainingScope;
-        const totalRemUnits = rem.remainingUnits;
-        const minPerUnit = prog.minutesPerUnit || (rem.unit === '語' ? 0.35 : (rem.unit === '章' ? 40 : 6));
-
-        // 1) 期日内でページ数・単位数を均等配分（最大1単位差の均等分配）
-        const activeScheduleDaysCount = Math.min(numDays, totalRemUnits);
-        const baseUnits = Math.floor(totalRemUnits / activeScheduleDaysCount);
-        const extraUnitsCount = totalRemUnits % activeScheduleDaysCount;
-
-        // 実施日が全日数より少ない場合は均等間隔で日を間引く
-        const chosenIndices = [];
-        if (activeScheduleDaysCount === numDays) {
-          for (let i = 0; i < numDays; i++) chosenIndices.push(i);
-        } else {
-          for (let k = 0; k < activeScheduleDaysCount; k++) {
-            const idx = Math.min(numDays - 1, Math.floor((k * numDays) / activeScheduleDaysCount));
-            if (!chosenIndices.includes(idx)) chosenIndices.push(idx);
-          }
-          for (let i = 0; chosenIndices.length < activeScheduleDaysCount && i < numDays; i++) {
-            if (!chosenIndices.includes(i)) chosenIndices.push(i);
-          }
-          chosenIndices.sort((a, b) => a - b);
-        }
-
-        const plannedUnitsPerDay = new Array(numDays).fill(0);
-        chosenIndices.forEach((dayIdx, seqIdx) => {
-          plannedUnitsPerDay[dayIdx] = baseUnits + (seqIdx < extraUnitsCount ? 1 : 0);
-        });
-
-        // 2) 各日のページ数・分量に合わせてその日の想定時間（minutes）を算出し、その日の空き枠に合わせて調整
-        const plannedDurations = new Array(numDays).fill(0);
-        let overflowUnits = 0;
-
-        for (let i = 0; i < numDays; i++) {
-          const u = plannedUnitsPerDay[i];
-          if (u <= 0) continue;
-
-          // その日のページ数 × 1ページあたり想定時間 から、その日のタスクの想定時間を決定
-          const idealDuration = roundTo5Minutes(u * minPerUnit, 15, 240);
-          const cap = targetDays[i].freeMins;
-
-          if (cap >= 15 && idealDuration > cap) {
-            // その日の空き時間が理想時間より短い場合：空き時間に収まるページ数へ縮小し、溢れたページ数を他日へ均等再配分
-            const fitUnits = Math.max(1, Math.floor(cap / minPerUnit));
-            if (fitUnits < u) {
-              overflowUnits += (u - fitUnits);
-              plannedUnitsPerDay[i] = fitUnits;
-              plannedDurations[i] = roundTo5Minutes(fitUnits * minPerUnit, 15, cap);
-            } else {
-              plannedDurations[i] = roundTo5Minutes(cap, 15, cap);
-            }
-          } else {
-            plannedDurations[i] = idealDuration;
-          }
-        }
-
-        // 溢れたページ数があれば、まだ時間的余裕のある他の日に均等に再配分し、その日のページ数に合わせて想定時間も再調整
-        if (overflowUnits > 0) {
-          let guard = 0;
-          while (overflowUnits > 0 && guard < 500) {
-            guard++;
-            let distributedInPass = false;
-            for (let i = 0; i < numDays && overflowUnits > 0; i++) {
-              const nextU = plannedUnitsPerDay[i] + 1;
-              const nextDur = roundTo5Minutes(nextU * minPerUnit, 15, 240);
-              if (nextDur <= targetDays[i].freeMins) {
-                plannedUnitsPerDay[i] = nextU;
-                plannedDurations[i] = nextDur;
-                overflowUnits--;
-                distributedInPass = true;
-              }
-            }
-            if (!distributedInPass) break;
-          }
-          // 全日程の空き枠を超えても残る場合は最終日までに均等加算
-          if (overflowUnits > 0) {
-            for (let i = 0; overflowUnits > 0; i = (i + 1) % numDays) {
-              plannedUnitsPerDay[i] += 1;
-              plannedDurations[i] = roundTo5Minutes(plannedUnitsPerDay[i] * minPerUnit, 15, 240);
-              overflowUnits--;
-            }
-          }
-        }
-
-        // 3) 確定した「その日のページ数（plannedUnitsPerDay[i]）」と「その日のページ数に合わせた想定時間（plannedDurations[i]）」でタイムラインへ配置
-        let cursorUnit = rem.remainingStart;
-        for (let i = 0; i < numDays; i++) {
-          const unitsToday = plannedUnitsPerDay[i];
-          if (unitsToday <= 0) continue;
-
-          const dStr = targetDays[i].dateStr;
-          const minAllowedStart = targetDays[i].minAllowedStart;
-          const desiredDur = plannedDurations[i];
-
-          const occupied = result[dStr].map(item => ({
-            start: timeToMinutes(item.startTime),
-            end: timeToMinutes(item.endTime),
-            isTask: !isFixedBlock(item)
-          }));
-
-          const prefStart = aiPreferredStartByTodoAndDate[`${t.id}|${dStr}`] ?? Math.max(minAllowedStart, 17 * 60);
-          const fitResult = findBestFitSlotOnDate(dStr, prefStart, minAllowedStart, desiredDur, occupied);
-
-          const segStart = cursorUnit;
-          const segEnd = Math.min(rem.remainingEnd, segStart + unitsToday - 1);
-          const dailyLabel = formatDailyScopeLabel(rem, segStart, segEnd, unitsToday);
-
-          if (fitResult) {
-            result[dStr].push({
-              id: generateId(),
-              todoId: t.id,
-              title: t.title,
-              startTime: minutesToTime(fitResult.slot.start),
-              endTime: minutesToTime(fitResult.slot.end),
-              type: 'task',
-              status: null,
-              dailyAmount: dailyLabel,
-              allocatedUnits: unitsToday,
-              rangeStart: segStart,
-              rangeEnd: segEnd
-            });
-          } else {
-            // 空き時間が極端に少ない日でも期限内に完了できるよう最終空き時間帯に確保
-            const fallbackSlot = findNextAvailableSlot(dStr, minAllowedStart, Math.min(30, desiredDur), occupied, true);
-            if (fallbackSlot.end <= 24 * 60) {
-              result[dStr].push({
-                id: generateId(),
-                todoId: t.id,
-                title: t.title,
-                startTime: minutesToTime(fallbackSlot.start),
-                endTime: minutesToTime(fallbackSlot.end),
-                type: 'task',
-                status: null,
-                dailyAmount: dailyLabel,
-                allocatedUnits: unitsToday,
-                rangeStart: segStart,
-                rangeEnd: segEnd
-              });
-            }
-          }
-
-          cursorUnit = segEnd + 1;
-        }
-
-        // タスクの1日平均想定時間を更新
-        const activeDaysUsed = plannedDurations.filter(d => d > 0);
-        if (activeDaysUsed.length > 0) {
-          t.dailyRecommendedMinutes = Math.round(activeDaysUsed.reduce((a, b) => a + b, 0) / activeDaysUsed.length);
-        }
-
-      } else {
-        // 【ケースB】ページ数などの単位がないタスクの場合：残り総時間を期日内の全日程で均等配分
-        const totalRemMins = (prog && prog.remainingMinutes !== null && prog.remainingMinutes > 0)
-          ? prog.remainingMinutes
-          : (t.estimatedMinutes || Math.max(30, numDays * 30));
-
-        const evenDailyMins = roundTo5Minutes(totalRemMins / numDays, 15, 240);
-
-        for (let i = 0; i < numDays; i++) {
-          const dStr = targetDays[i].dateStr;
-          const minAllowedStart = targetDays[i].minAllowedStart;
-          const occupied = result[dStr].map(item => ({
-            start: timeToMinutes(item.startTime),
-            end: timeToMinutes(item.endTime),
-            isTask: !isFixedBlock(item)
-          }));
-
-          const prefStart = aiPreferredStartByTodoAndDate[`${t.id}|${dStr}`] ?? Math.max(minAllowedStart, 17 * 60);
-          const fitResult = findBestFitSlotOnDate(dStr, prefStart, minAllowedStart, evenDailyMins, occupied);
-          if (fitResult) {
-            result[dStr].push({
-              id: generateId(),
-              todoId: t.id,
-              title: t.title,
-              startTime: minutesToTime(fitResult.slot.start),
-              endTime: minutesToTime(fitResult.slot.end),
-              type: 'task',
-              status: null
-            });
-          }
-        }
-        t.dailyRecommendedMinutes = evenDailyMins;
-      }
     }
 
-    // 3. 各日のスケジュールを開始時刻順にソートし、非固定タスク同士の間隔が必ず10分以上あることを最終検証
+    // 3. 各日のスケジュールを開始時刻順にソートし、非固定タスク同士の間隔が必ず10分以上あることを最終保証
     for (const dStr of Object.keys(result)) {
       result[dStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
 
@@ -3608,7 +3480,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     return result;
   }
 
-  // --- AIスケジュール構築＆リスケジュール実行（全タスクを一括Web検索・時間配分・均等割り振り） ---
+  // --- AIスケジュール構築＆リスケジュール実行（全タスクのWeb検索を一括で実行） ---
   async function generateSchedule(isReschedule = false) {
     const now = new Date();
     const todayStr = toDateString(now);
@@ -3624,11 +3496,11 @@ ${JSON.stringify(historyData, null, 2)}`;
     const loadingSub = document.getElementById('loadingSub');
 
     if (isReschedule) {
-      loadingTitle.innerText = '全タスクを一括Web検索してリスケジュール中...';
-      loadingSub.innerText = '完了済み分・未達成のやり残しと教材ボリュームを一括調査し、残り期日で均等配分・日別ページ数に応じた想定時間を調整しています';
+      loadingTitle.innerText = '全タスクを一括Web調査・均等リスケジュール中...';
+      loadingSub.innerText = '完了済み・やり残し分を集計し、残り日数で均等配分＆毎日の分量に合わせて想定時間を再調整しています';
     } else {
-      loadingTitle.innerText = 'AIが全タスクを一括Web検索して構築中...';
-      loadingSub.innerText = '全タスクの教材総量・標準学習時間を一括検索し、期日内で均等配分・1日のページ数に合わせて想定時間を調整しています';
+      loadingTitle.innerText = '全タスクのWeb検索・一括均等配分を実行中...';
+      loadingSub.innerText = '登録された全タスクの教材ボリューム・標準時間をネットから一括取得し、期日内の均等量と毎日の想定時間を計算しています';
     }
 
     overlay.classList.remove('hidden');
@@ -3642,12 +3514,12 @@ ${JSON.stringify(historyData, null, 2)}`;
       if (t.deadline > maxEndDateStr) maxEndDateStr = t.deadline;
     });
 
-    const maxHorizonDate = addDaysToDateStr(todayStr, 21);
+    const maxHorizonDate = addDaysToDateStr(todayStr, 28);
     if (maxEndDateStr > maxHorizonDate) {
       maxEndDateStr = maxHorizonDate;
     }
 
-    // 1. 事前集計：これまでの進行状況（完了時間・消化済み範囲・残り分量・失敗した未消化分）を算出
+    // 1. 事前集計：これまでの進行状況（完了時間・消化済み範囲・残り分量）を算出
     const progressMap = computeTaskProgressMap(activeTodos, todayStr);
 
     const preservedSchedule = {};
@@ -3659,7 +3531,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       }
     }
 
-    // 2. 各日の空き時間帯（固定予定＋完了済みタスクと前後10分バッファを除外した時間枠）を事前計算
+    // 2. 各日の空き時間帯（固定予定＋完了済みタスクを除外した時間枠）を事前計算
     const nowMin = now.getHours() * 60 + now.getMinutes();
     const availSlotsByDate = {};
     let dIter = todayStr;
@@ -3670,26 +3542,25 @@ ${JSON.stringify(historyData, null, 2)}`;
         end: timeToMinutes(t.endTime),
         isTask: !isFixedBlock(t)
       }));
-      availSlotsByDate[dIter] = getFreeSlotsForDate(dIter, minStart, 23 * 60 + 30, extraOcc);
+      availSlotsByDate[dIter] = getFreeSlotsForDate(dIter, minStart, 23 * 60, extraOcc);
       dIter = addDaysToDateStr(dIter, 1);
     }
 
     const todosPayload = activeTodos.map(t => {
       const prog = progressMap[t.id];
       const effDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
-      const daysAvailable = Math.max(1, Math.round((parseLocalDate(effDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
+      const daysCount = Math.max(1, Math.round((parseLocalDate(effDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
       return {
         todoId: t.id,
         title: t.title,
         deadline: effDeadline,
-        daysAvailableFromToday: daysAvailable,
+        daysAvailable: daysCount,
         priority: t.priority || 'normal',
         allocationMode: t.allocationMode || 'ai_auto',
         manualTotalMinutes: t.allocationMode === 'manual' ? t.estimatedMinutes : null,
-        existingScopeHint: t.aiScopeLabel || t.memo || null,
+        knownScope: (prog && prog.scope && prog.scope.hasScope) ? prog.scope.rawMatched : null,
         completedMinutesSoFar: prog ? prog.completedMinutes : 0,
-        remainingScope: (prog && prog.remainingScope) ? prog.remainingScope.remainingLabel : null,
-        failedMinutesToRecover: prog ? prog.failedMinutes : 0,
+        remainingScopeSoFar: (prog && prog.remainingScope) ? prog.remainingScope.remainingLabel : null,
         memo: t.memo || ''
       };
     });
@@ -3697,33 +3568,32 @@ ${JSON.stringify(historyData, null, 2)}`;
     const pastPerformance = getMergedPerformanceData(false);
 
     const promptText = `あなたはユーザーの「専属AIマネージャー」です。
-登録されている**すべてのタスク（activeTodos）に対して、この1回のリクエストで一括してGoogle検索（ネット上のデータ）を参照**し、各タスクの教材総量・標準所要時間・範囲を一括調査した上で、今日(${todayStr})から最終期限日(${maxEndDateStr})までの最適なスケジュールを作成してください。
+ユーザーが登録した**すべてのタスク（activeTodos）**について、**この1回のリクエストでGoogle検索（ネット上のデータ）を一括実行**し、各タスクの教材ボリューム・標準所要時間・範囲を調査したうえで、今日(${todayStr})から最終期限日(${maxEndDateStr})までの最適な時間配分と配置時間帯を返してください。
 
 【絶対厳守ルール】
-1. **【全タスク一括Web検索による時間配分と総量調査】**:
-   - \`activeTodos\` に含まれる全タスクの \`title\` や \`memo\` をGoogle検索（ネット上のデータ）で一括調査し、実在する参考書・単語帳・資格試験・課題の「総ページ数」「総収録語数」「総問題数」「標準総学習時間（分）」を特定してください。
-   - \`allocationMode === "manual"\` のタスクは \`manualTotalMinutes\` を合計所要時間として尊重し、\`"ai_auto"\` のタスクはネット検索データから最適な \`totalEstimatedMinutes\` と \`totalUnits\`（数値）・\`unitName\`（例: "ページ", "語", "問", "章"）を算出してください。
-2. **【期日内でのタスク量の完全均等化】**:
-   - 各タスクの残り総量（ページ数・語数・問題数など）および総時間は、今日(${todayStr})からそのタスクの期限日(\`deadline\`)までの**全日数（\`daysAvailableFromToday\` 日間）で毎日均等な量になるよう分割**してください（日によって極端に多かったり少なかったりしないようにすること）。
-3. **【1日のページ数・分量に合わせた想定時間の調整】**:
-   - 1日のタスクブロックの長さ（\`endTime - startTime\` の分数）は、一律の固定時間ではなく、**その日に割り当てられたページ数・語数・問題数に比例した想定時間**（例：1ページあたり6分の問題集でその日が10ページなら60分、12ページなら70分）になるよう調整してください。
-4. **【空き時間帯の厳守とタスク間10分インターバル】**:
-   - 各日付の \`availableFreeSlotsByDate\`（固定スケジュール・完了済みタスクを除いた空き枠）の**内側のみ**に配置し、タスクとタスクの間には必ず10分間以上の休憩インターバルを空けてください。
-   - 今日(${todayStr})は現在時刻(${currentTimeStr})より後にのみ配置してください。
-5. **【出力フォーマット】**:
+1. **【全タスク一括Web検索による総量・標準時間・単価の算出】**:
+   - \`activeTodos\` に含まれる全タスクについて、教材名・参考書名・資格名・作業内容をGoogle検索で一括調査してください。
+   - 各タスクの全体範囲（\`scopeLabel\`：例 \`"p.1〜120"\`, \`"1〜1900語"\`, \`"1〜80問"\`, \`"第1章〜第6章"\`）、数値としての総量（\`totalUnits\`）、単位名（\`unitName\`：\`"ページ"\`, \`"語"\`, \`"問"\`, \`"章"\` 等）、1単位あたりの標準所要時間（\`minutesPerUnit\`：分）、全体の想定合計時間（\`totalEstimatedMinutes\`：分）を算出してください。
+   - ユーザーが \`memo\` や \`knownScope\` で範囲を指定している場合はその範囲を尊重し、1単位あたりの標準所要時間と合計想定時間を算出してください。
+   - \`allocationMode === "manual"\` のタスクは \`manualTotalMinutes\` を尊重してください。
+2. **【期日内でのタスク量の均等配分 ＆ 分量に応じた想定時間調整】**:
+   - 各タスクの総量（残り分量）は、今日から \`deadline\` までの \`daysAvailable\` 日間で**毎日均等**に割り振られます。
+   - 1日のタスクの想定時間は、その日に割り当てられたページ数・語数・問数（\`dailyUnits × minutesPerUnit\`）に比例して決定されます。
+3. **【各日の最適な開始時間帯の提案】**:
+   - \`availableFreeSlotsByDate\` の空き枠内で、過去実績（\`pastPerformance\`）やタスクの性質を考慮した最適な開始時刻（\`startTime\`）を各日について提案してください。
+4. **【出力フォーマット】**:
    - 純粋なJSONオブジェクトのみを出力してください（\`\`\`json 等のマークダウン記号は禁止）。
 
 【出力JSONフォーマット】
 {
   "taskAllocations": {
     "タスクのtodoId": {
-      "totalEstimatedMinutes": 600,
-      "dailyRecommendedMinutes": 60,
-      "scopeLabel": "1〜1900語",
-      "totalUnits": 1900,
-      "unitName": "語",
-      "minutesPerUnit": 0.32,
-      "rationale": "ネット情報に基づき全1900語・計600分と算出し、10日間で毎日190語ずつ均等配分しました。"
+      "totalUnits": 120,
+      "unitName": "ページ",
+      "scopeLabel": "p.1〜120",
+      "minutesPerUnit": 7.5,
+      "totalEstimatedMinutes": 900,
+      "rationale": "ネット上のデータと指定範囲に基づき、1ページ約7.5分・計900分で算出しました"
     }
   },
   "schedule": {
@@ -3731,9 +3601,8 @@ ${JSON.stringify(historyData, null, 2)}`;
       {
         "todoId": "タスクのID",
         "title": "タスク名",
-        "startTime": "18:00",
-        "endTime": "19:00",
-        "dailyAmount": "1〜190語 (190語)"
+        "startTime": "HH:MM",
+        "endTime": "HH:MM"
       }
     ]
   }
@@ -3741,7 +3610,7 @@ ${JSON.stringify(historyData, null, 2)}`;
 
 【入力データ】
 - 現在日時: ${todayStr} (${currentDayOfWeek}曜日) ${currentTimeStr}
-- モード: ${isReschedule ? 'リスケジュール（未達・遅れのリカバリー均等再構築）' : 'スケジュール一括新規構築'}
+- モード: ${isReschedule ? 'リスケジュール（未達・遅れの均等再構築）' : 'スケジュール一括新規・更新構築'}
 - 各日の空き時間帯 (availableFreeSlotsByDate):
 ${JSON.stringify(availSlotsByDate, null, 2)}
 - 進行中の全タスク一覧 (activeTodos):
@@ -3754,8 +3623,7 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
         throw new Error("AIからの応答が空でした。");
       }
       const parts = data.candidates[0].content.parts || [];
-      let aiText = parts.map(p => p.text || '').join('
-').trim();
+      let aiText = parts.map(p => p.text || '').join('\n').trim();
       aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
       const firstBrace = aiText.indexOf('{');
       const lastBrace = aiText.lastIndexOf('}');
@@ -3766,6 +3634,7 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
     };
 
     try {
+      // 全タスクまとめて1回のGoogle検索グラウンディング付きAPIリクエストを実行
       let response = await fetch('/api/schedule', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -3802,48 +3671,48 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
       const parsed = extractJsonFromCandidate(data);
       const rawAiSchedule = (parsed && parsed.schedule && typeof parsed.schedule === 'object') ? parsed.schedule : {};
 
-      // 一括Web検索で取得した全タスクの時間配分・総量・範囲メタデータを各タスクへ一括反映
+      // 一括Web検索で取得した全タスクの時間配分・総量・単価メタデータを各タスクに反映
       if (parsed && parsed.taskAllocations && typeof parsed.taskAllocations === 'object') {
         activeTodos.forEach(t => {
           const alloc = parsed.taskAllocations[t.id];
-          if (alloc) {
-            if (t.allocationMode !== 'manual') {
-              if (alloc.totalEstimatedMinutes) {
-                t.estimatedMinutes = Math.max(15, parseInt(alloc.totalEstimatedMinutes, 10) || t.estimatedMinutes || 60);
-              }
-              if (alloc.dailyRecommendedMinutes) {
-                t.dailyRecommendedMinutes = Math.max(15, parseInt(alloc.dailyRecommendedMinutes, 10) || t.dailyRecommendedMinutes || 30);
-              }
-              if (alloc.scopeLabel) {
-                t.aiScopeLabel = alloc.scopeLabel;
-              }
-              if (typeof alloc.totalUnits === 'number' && alloc.totalUnits > 0) {
-                t.aiTotalUnits = alloc.totalUnits;
-              }
-              if (alloc.unitName) {
-                t.aiUnitName = alloc.unitName;
-              }
-              if (typeof alloc.minutesPerUnit === 'number' && alloc.minutesPerUnit > 0) {
-                t.aiMinutesPerUnit = alloc.minutesPerUnit;
-              }
-              if (alloc.rationale) {
-                t.aiRationale = alloc.rationale;
-              }
-            } else {
-              // 手動時間指定でも、メモに範囲がない場合にWeb検索で見つかった総量単位があれば補完
-              if (!t.aiScopeLabel && alloc.scopeLabel) {
-                t.aiScopeLabel = alloc.scopeLabel;
-              }
-              if (!t.aiTotalUnits && typeof alloc.totalUnits === 'number' && alloc.totalUnits > 0) {
-                t.aiTotalUnits = alloc.totalUnits;
-                t.aiUnitName = alloc.unitName || 'ページ';
-              }
+          if (!alloc) return;
+
+          const parsedTotalUnits = parseInt(alloc.totalUnits, 10);
+          const parsedTotalMins = parseInt(alloc.totalEstimatedMinutes, 10);
+          const parsedMinsPerUnit = parseFloat(alloc.minutesPerUnit);
+
+          if (!isNaN(parsedTotalUnits) && parsedTotalUnits > 0 && !t.aiTotalUnits) {
+            t.aiTotalUnits = parsedTotalUnits;
+          }
+          if (alloc.unitName && !t.aiUnitName) {
+            t.aiUnitName = String(alloc.unitName).trim();
+          }
+          if (alloc.scopeLabel && !t.aiScopeLabel) {
+            t.aiScopeLabel = String(alloc.scopeLabel).trim();
+          }
+
+          if (t.allocationMode !== 'manual') {
+            if (!isNaN(parsedTotalMins) && parsedTotalMins > 0) {
+              t.estimatedMinutes = parsedTotalMins;
+            }
+            if (!isNaN(parsedMinsPerUnit) && parsedMinsPerUnit > 0) {
+              t.aiMinutesPerUnit = parsedMinsPerUnit;
+            } else if (t.estimatedMinutes && t.aiTotalUnits && t.aiTotalUnits > 0) {
+              t.aiMinutesPerUnit = t.estimatedMinutes / t.aiTotalUnits;
+            }
+            if (alloc.rationale) {
+              t.aiRationale = String(alloc.rationale).trim();
+            }
+          } else {
+            // 手動合計時間指定の場合も、総量単位が判明したら1単位あたり時間を更新
+            if (t.estimatedMinutes && t.aiTotalUnits && t.aiTotalUnits > 0) {
+              t.aiMinutesPerUnit = t.estimatedMinutes / t.aiTotalUnits;
             }
           }
         });
       }
 
-      // 更新されたメタデータで進行状況マップを再計算し、期日内均等配分＆日別ページ数に応じた想定時間調整を実行
+      // 更新されたメタデータで進行状況マップを再計算し、期日内均等配分＆分量連動型時間調整を実行
       const updatedProgressMap = computeTaskProgressMap(activeTodos, todayStr);
       const verifiedSchedule = ensureAllTasksAndBroadcastsScheduled(
         rawAiSchedule,
@@ -3861,8 +3730,8 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
       updateUI();
       showToast(
         isReschedule
-          ? `一括Web検索と進行状況から残り期日で均等リスケジュールしました！`
-          : `全タスクを一括Web検索し、期日内で均等＆日別分量に応じた想定時間で構築しました！`,
+          ? `全タスクを一括再計算し、残り期日で均等配分・時間調整しました！`
+          : `全タスクを一括Web検索し、期日内の均等量＆ページ数に応じた想定時間で構築しました！`,
         'success'
       );
 
