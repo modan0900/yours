@@ -36,8 +36,6 @@
 
   #loadingOverlay { backdrop-filter: blur(4px); }
   .day-cb:checked + span { background-color: #4f46e5; color: white; border-color: #4f46e5; }
-  .role-rb:checked + div { background-color: #eef2ff; border-color: #4f46e5; color: #3730a3; }
-  .course-rb:checked + div { background-color: #e0e7ff; border-color: #4338ca; color: #312e81; font-weight: 800; }
   .qb-icon-rb:checked + div { background-color: #fff7ed; border-color: #f97316; color: #c2410c; }
   </style>
 </head>
@@ -54,8 +52,8 @@
           <h1 class="text-xl font-black text-indigo-700 flex items-center gap-2 tracking-tight">
             <i class="fa-solid fa-brain"></i> yours
           </h1>
-          <span id="roleHeaderBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-            生徒用・SG（文）
+          <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 inline-flex items-center gap-1">
+            <i class="fa-solid fa-globe text-[9px]"></i> AI Web連動
           </span>
         </div>
         <p class="text-xs text-gray-500 mt-1 font-medium">専属AIマネージャー</p>
@@ -70,43 +68,6 @@
       </div>
     </div>
 
-    <!-- 教員専用：生徒へのスケジュール配信パネル -->
-    <div id="teacherPanel" class="hidden bg-gradient-to-br from-teal-50 to-emerald-50 p-3.5 rounded-lg border border-teal-200 space-y-2.5 shadow-sm">
-      <div class="flex items-center justify-between">
-        <span class="text-xs font-extrabold text-teal-900 flex items-center gap-1.5">
-          <i class="fa-solid fa-chalkboard-user text-teal-600"></i> 教員用：スケジュール配信
-        </span>
-        <button type="button" onclick="copyClassCode()" class="text-[10px] font-bold bg-white hover:bg-teal-100 text-teal-800 px-2 py-0.5 rounded border border-teal-200 transition-colors flex items-center gap-1" title="生徒に共有するクラスコードをコピー">
-          <span>コード: <strong id="sidebarClassCode">------</strong></span>
-          <i class="fa-regular fa-copy"></i>
-        </button>
-      </div>
-
-      <button type="button" onclick="openTeacherBroadcastModal()" class="w-full bg-teal-600 hover:bg-teal-700 text-white py-2 px-3 rounded-md font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
-        <i class="fa-solid fa-paper-plane"></i> 生徒用スケジュールを作成・配信
-      </button>
-
-      <input type="file" id="examPdfInput" accept="application/pdf,image/*" class="hidden" onchange="handleExamFileUpload(event)">
-      <button type="button" onclick="document.getElementById('examPdfInput').click()" class="w-full bg-white hover:bg-teal-50 text-teal-800 border border-teal-300 py-2 px-3 rounded-md font-bold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
-        <i class="fa-solid fa-file-pdf text-teal-600"></i> テスト時間割PDFを読み込んで配信
-      </button>
-
-      <div id="teacherBroadcastsSidebarList" class="space-y-1.5 max-h-36 overflow-y-auto pr-0.5"></div>
-    </div>
-
-    <!-- 生徒用のみ：受信中の教員配信バナー -->
-    <div id="studentBroadcastBanner" class="hidden bg-teal-50/70 p-2.5 rounded-lg border border-teal-200/80 space-y-1">
-      <div class="flex items-center justify-between">
-        <span class="text-[11px] font-extrabold text-teal-900 flex items-center gap-1">
-          <i class="fa-solid fa-bullhorn text-teal-600"></i> 教員配信 (<span id="studentCourseShortLabel">SG（文）</span>: <span id="studentBroadcastCount">0</span>件)
-        </span>
-        <button type="button" onclick="syncTeacherDataManual()" class="text-[10px] font-bold text-teal-700 hover:underline">
-          <i class="fa-solid fa-rotate"></i> 更新
-        </button>
-      </div>
-      <div id="studentBroadcastPreview" class="text-[11px] text-teal-800 space-y-1"></div>
-    </div>
-
     <!-- タスク -->
     <div class="space-y-2.5">
       <div class="flex items-center justify-between">
@@ -116,7 +77,7 @@
         <span id="todoCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0件</span>
       </div>
 
-      <div id="todosList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+      <div id="todosList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
 
       <button type="button" onclick="openTodoModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-3 rounded-lg font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
         <i class="fa-solid fa-plus"></i> タスクを追加・設定
@@ -242,19 +203,20 @@
       </div>
     </header>
 
-    <!-- ワンタップ割り込みバー（「いまから」ボタン統合＋最大4つカスタム可能） -->
+    <!-- クイックアクションバー（「いまから」開始スライドボタン ＋ ワンタップ割り込みボタン） -->
     <div class="bg-orange-50/75 border-b border-orange-200/80 px-4 md:px-8 py-1.5 flex items-center justify-between gap-2 flex-shrink-0 z-10">
       <div class="flex items-center gap-2 overflow-x-auto py-0.5 flex-1">
-        <span class="text-[11px] font-extrabold text-orange-800 whitespace-nowrap flex items-center gap-1 flex-shrink-0">
-          <i class="fa-solid fa-bolt text-orange-500"></i> いまから割り込み:
-        </span>
-        <button type="button" onclick="openNowInterruptModal()" class="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white border border-orange-600 px-3 py-1 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap flex-shrink-0 active:scale-95" title="いまから予定やタスクを割り込ませる">
+        <button type="button" onclick="shiftTasksFromNow()" class="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white border border-orange-600 px-3 py-1 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap flex-shrink-0 active:scale-95" title="現時刻または現時刻よりあとのすべてのタスクを現時刻に合わせてずらします">
           <i class="fa-solid fa-play text-[10px]"></i>
           <span>いまから</span>
         </button>
+        <div class="h-4 w-[1px] bg-orange-200 flex-shrink-0"></div>
+        <span class="text-[11px] font-extrabold text-orange-800 whitespace-nowrap flex items-center gap-1 flex-shrink-0">
+          <i class="fa-solid fa-bolt text-orange-500"></i> 割り込み:
+        </span>
         <div id="quickInterruptButtonsBar" class="flex items-center gap-1.5 flex-nowrap"></div>
       </div>
-      <button type="button" onclick="openQuickButtonSettings()" class="text-[11px] font-bold text-orange-700 hover:text-orange-950 bg-white hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-md whitespace-nowrap flex-shrink-0 transition-colors flex items-center gap-1" title="ワンタップボタンの追加・時間変更">
+      <button type="button" onclick="openQuickButtonSettings()" class="text-[11px] font-bold text-orange-700 hover:text-orange-950 bg-white hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-md whitespace-nowrap flex-shrink-0 transition-colors flex items-center gap-1" title="ワンタップ割り込みボタンの追加・時間変更">
         <i class="fa-solid fa-sliders"></i>
         <span class="hidden sm:inline">ボタン編集</span>
       </button>
@@ -272,80 +234,7 @@
     </div>
   </main>
 
-  <!-- 「いまから」割り込みモーダル（いまから割り込み機能の一部として統合） -->
-  <div id="nowInterruptModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-orange-100 flex justify-between items-center bg-orange-50/90">
-        <div>
-          <h3 class="text-base md:text-lg font-bold text-orange-950 flex items-center gap-2">
-            <i class="fa-solid fa-bolt text-orange-500"></i> いまから割り込み
-          </h3>
-          <p class="text-[11px] text-orange-800 mt-0.5">現在時刻からすぐに割り込ませ、後ろの予定を自動スライドします</p>
-        </div>
-        <button type="button" onclick="closeNowInterruptModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">割り込ませる内容を選択</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="nowIntSource" value="custom" class="hidden peer" checked onchange="toggleNowInterruptSource()">
-              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-orange-50/50 text-orange-900 peer-checked:border-orange-500 peer-checked:bg-orange-100 text-center text-xs font-bold transition-all">
-                <i class="fa-solid fa-pen mr-1"></i> 自由に入力する
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="nowIntSource" value="todo" class="hidden peer" onchange="toggleNowInterruptSource()">
-              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-indigo-50/50 text-indigo-900 peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-center text-xs font-bold transition-all">
-                <i class="fa-solid fa-list-check mr-1"></i> 未完了タスクから選ぶ
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <div id="nowIntCustomBox">
-          <label class="block text-xs font-bold text-gray-700 mb-1">予定・行動名 <span class="text-red-500">*</span></label>
-          <input type="text" id="nowIntTitleInput" placeholder="例: 急な用事 / 休憩 / 散歩 / 復習" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-orange-400">
-        </div>
-
-        <div id="nowIntTodoBox" class="hidden">
-          <label class="block text-xs font-bold text-gray-700 mb-1">いまから取り組むタスク <span class="text-red-500">*</span></label>
-          <select id="nowIntTodoSelect" onchange="onNowIntTodoChange()" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm font-bold text-gray-800 bg-white outline-none focus:ring-2 focus:ring-orange-400"></select>
-          <div id="nowIntTodoScopeHint" class="text-[11px] font-bold text-indigo-700 mt-1.5 bg-indigo-50 px-2.5 py-1.5 rounded border border-indigo-100 hidden"></div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">いまから行う時間（分） <span class="text-red-500">*</span></label>
-          <div class="flex items-center gap-2">
-            <input type="number" id="nowIntDurationInput" min="5" max="240" step="5" value="30" class="w-24 px-3 py-2 border border-gray-300 rounded-lg text-sm font-extrabold text-center bg-white outline-none focus:ring-2 focus:ring-orange-400">
-            <span class="text-xs font-bold text-gray-600">分間</span>
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap mt-2">
-            <span class="text-[11px] text-gray-500 font-bold">クイック:</span>
-            <button type="button" onclick="setNowIntDurationPreset(15)" class="px-2.5 py-1 text-[11px] font-bold bg-gray-100 hover:bg-orange-100 hover:text-orange-900 rounded text-gray-700">15分</button>
-            <button type="button" onclick="setNowIntDurationPreset(30)" class="px-2.5 py-1 text-[11px] font-bold bg-gray-100 hover:bg-orange-100 hover:text-orange-900 rounded text-gray-700">30分</button>
-            <button type="button" onclick="setNowIntDurationPreset(45)" class="px-2.5 py-1 text-[11px] font-bold bg-gray-100 hover:bg-orange-100 hover:text-orange-900 rounded text-gray-700">45分</button>
-            <button type="button" onclick="setNowIntDurationPreset(60)" class="px-2.5 py-1 text-[11px] font-bold bg-gray-100 hover:bg-orange-100 hover:text-orange-900 rounded text-gray-700">60分</button>
-            <button type="button" onclick="setNowIntDurationPreset(90)" class="px-2.5 py-1 text-[11px] font-bold bg-gray-100 hover:bg-orange-100 hover:text-orange-900 rounded text-gray-700">90分</button>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
-        <button type="button" onclick="closeNowInterruptModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold">
-          キャンセル
-        </button>
-        <button type="button" onclick="submitNowInterrupt()" class="px-5 py-2 rounded-lg bg-orange-500 hover:bg-orange-600 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
-          <i class="fa-solid fa-play"></i> いまから開始・割り込み
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- タスク追加・詳細設定モーダル -->
+  <!-- タスク追加・詳細設定モーダル（AIネット参照による時間配分・範囲自動設定対応） -->
   <div id="todoModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/80">
@@ -354,7 +243,9 @@
             <i class="fa-solid fa-list-check text-indigo-600"></i>
             <span id="todoModalHeading">タスクを追加・設定</span>
           </h3>
-          <p class="text-[11px] text-indigo-700 mt-0.5">期限日や範囲・分量を設定すると1日あたりのページ数等を自動計算します</p>
+          <p class="text-[11px] text-indigo-700 mt-0.5 flex items-center gap-1">
+            <i class="fa-solid fa-globe"></i> 入力データをもとにAIがネット上のデータを参照して時間配分・範囲を設定します
+          </p>
         </div>
         <button type="button" onclick="closeTodoModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
           <i class="fa-solid fa-xmark"></i>
@@ -365,8 +256,9 @@
         <input type="hidden" id="todoEditId" value="">
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">タスク名 <span class="text-red-500">*</span></label>
-          <input type="text" id="todoModalTitle" placeholder="例: 数学 ワーク / 英単語テスト勉強" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+          <label class="block text-xs font-bold text-gray-700 mb-1">タスク名・教材名・目標 <span class="text-red-500">*</span></label>
+          <input type="text" id="todoModalTitle" placeholder="例: 青チャート 数学I+A / 英単語ターゲット1900 / 基本情報技術者試験" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+          <p class="text-[10px] text-indigo-600 mt-1 font-medium">※教材名・資格名・テーマを入力すると、AIがネット上の総ページ数・章構成・標準学習時間を検索して時間配分と範囲を自動設定します。</p>
         </div>
 
         <div>
@@ -378,21 +270,8 @@
             <button type="button" onclick="setTodoDeadlineOffset(1)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">明日</button>
             <button type="button" onclick="setTodoDeadlineOffset(3)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">3日後</button>
             <button type="button" onclick="setTodoDeadlineOffset(7)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">1週間後</button>
+            <button type="button" onclick="setTodoDeadlineOffset(14)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">2週間後</button>
           </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">合計の予想所要時間（任意）</label>
-          <select id="todoModalDuration" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold text-gray-800 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
-            <option value="">AIにおまかせ（タスク内容・範囲から自動見積もり）</option>
-            <option value="30">約 30分</option>
-            <option value="45">約 45分</option>
-            <option value="60">約 60分（1時間）</option>
-            <option value="90">約 90分（1時間30分）</option>
-            <option value="120">約 120分（2時間）</option>
-            <option value="180">約 180分（3時間）</option>
-            <option value="300">約 300分（5時間）</option>
-          </select>
         </div>
 
         <div>
@@ -420,9 +299,27 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">範囲・分量 / メモ（任意）</label>
-          <input type="text" id="todoModalMemo" placeholder="例: p.24〜35 / ワーク10ページ / 英単語1〜100" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-          <p class="text-[10px] text-indigo-600 mt-1 font-medium">※「p.24〜35」や「10ページ」「1〜100問」などの範囲を入力すると、スケジュール上に毎日の実施量が必ず表示されます。</p>
+          <label class="block text-xs font-bold text-gray-700 mb-1">補足条件・対象単元・メモ（任意）</label>
+          <input type="text" id="todoModalMemo" placeholder="例: 2次関数〜三角比まで / 模試対策 / 基礎問題中心" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <!-- AIネット参照プレビュー＆設定結果ボックス -->
+        <div class="bg-gradient-to-br from-indigo-50/80 to-sky-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-magnifying-glass-chart text-indigo-600"></i>
+              AIネット参照・時間配分＆範囲設定
+            </span>
+            <button type="button" onclick="previewAiWebPlanInModal()" class="text-[11px] font-extrabold bg-white hover:bg-indigo-600 text-indigo-700 hover:text-white border border-indigo-300 px-2.5 py-1 rounded-md transition-colors flex items-center gap-1 shadow-2xs">
+              <i class="fa-solid fa-globe"></i> ネット検索して試算
+            </button>
+          </div>
+
+          <div id="aiPlanPreviewBox" class="text-[11px] text-indigo-900 bg-white/85 rounded-lg p-2.5 border border-indigo-100 space-y-1.5">
+            <p class="text-gray-500 leading-relaxed">
+              保存時にAIが自動でネット上のデータを検索し、<strong>「合計の予想時間」「1日あたりの時間配分」「具体的な学習範囲（ページ・単元）」</strong>を設定します。
+            </p>
+          </div>
         </div>
       </div>
 
@@ -431,7 +328,7 @@
           キャンセル
         </button>
         <button type="button" onclick="saveTodoFromModal()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
-          <i class="fa-solid fa-check"></i> <span id="todoModalSubmitText">タスクを保存</span>
+          <i class="fa-solid fa-wand-magic-sparkles"></i> <span id="todoModalSubmitText">AIで設定して保存</span>
         </button>
       </div>
     </div>
@@ -525,145 +422,6 @@
     </div>
   </div>
 
-  <!-- 教員用：生徒スケジュール配信モーダル -->
-  <div id="teacherBroadcastModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-teal-50/80">
-        <div>
-          <h3 class="text-base md:text-lg font-bold text-teal-950 flex items-center gap-2">
-            <i class="fa-solid fa-paper-plane text-teal-600"></i> 生徒用スケジュール配信
-          </h3>
-          <p class="text-[11px] text-teal-700 mt-0.5">設定した終了日までは対象コースの生徒のスケジュールに必ず組み込まれます</p>
-        </div>
-        <button onclick="closeTeacherBroadcastModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      
-      <div class="p-5 overflow-y-auto space-y-4">
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">配信する課題・予定のタイトル <span class="text-red-500">*</span></label>
-          <input type="text" id="bcTitle" placeholder="例: 週末英語ワーク p.10〜24 / 物理補習" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm outline-none focus:ring-2 focus:ring-teal-500">
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">配信対象のコース区分 <span class="text-red-500">*</span></label>
-          <select id="bcTargetCourse" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold text-gray-800 bg-white outline-none focus:ring-2 focus:ring-teal-500">
-            <option value="ALL">全コース共通（全員に配信）</option>
-            <option value="SG_BUN">SG（文）のみ</option>
-            <option value="SG_BUTSURI">SG（物理）のみ</option>
-            <option value="SG_SEIBUTSU">SG（生物）のみ</option>
-          </select>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">適用開始日 <span class="text-red-500">*</span></label>
-            <input type="date" id="bcStartDate" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg text-xs md:text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-teal-500">
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1">適用終了日（期限） <span class="text-red-500">*</span></label>
-            <input type="date" id="bcEndDate" class="w-full px-2.5 py-2 border border-gray-300 rounded-lg text-xs md:text-sm font-bold text-teal-900 outline-none focus:ring-2 focus:ring-teal-500">
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">スケジュールへの組み込み方</label>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="bcMode" value="daily_task" class="hidden peer" checked onchange="toggleBcModeFields()">
-              <div class="p-2.5 rounded-lg border border-gray-200 peer-checked:border-teal-600 peer-checked:bg-teal-50 text-center transition-all">
-                <div class="text-xs font-extrabold text-gray-800">AI自動配置タスク</div>
-                <div class="text-[10px] text-gray-500 mt-0.5">期間中毎日空き時間に配置</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="bcMode" value="fixed_event" class="hidden peer" onchange="toggleBcModeFields()">
-              <div class="p-2.5 rounded-lg border border-gray-200 peer-checked:border-teal-600 peer-checked:bg-teal-50 text-center transition-all">
-                <div class="text-xs font-extrabold text-gray-800">時間帯固定の予定</div>
-                <div class="text-[10px] text-gray-500 mt-0.5">補習や模試など時間指定</div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <div id="bcDailyTaskFields" class="bg-gray-50 p-3 rounded-lg border border-gray-200">
-          <label class="block text-xs font-bold text-gray-700 mb-1">1日あたりの学習目安時間</label>
-          <select id="bcDuration" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm bg-white outline-none">
-            <option value="30">30分 / 日</option>
-            <option value="45">45分 / 日</option>
-            <option value="60" selected>60分（1時間） / 日</option>
-            <option value="90">90分（1時間30分） / 日</option>
-            <option value="120">120分（2時間） / 日</option>
-          </select>
-        </div>
-
-        <div id="bcFixedTimeFields" class="hidden bg-gray-50 p-3 rounded-lg border border-gray-200">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs text-gray-600 mb-1">開始時刻</label>
-              <input type="time" id="bcStartTime" value="16:00" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm bg-white">
-            </div>
-            <div>
-              <label class="block text-xs text-gray-600 mb-1">終了時刻</label>
-              <input type="time" id="bcEndTime" value="17:00" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-sm bg-white">
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
-        <button type="button" onclick="closeTeacherBroadcastModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold">
-          キャンセル
-        </button>
-        <button type="button" onclick="submitTeacherBroadcast()" class="px-5 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
-          <i class="fa-solid fa-paper-plane"></i> 生徒へ配信する
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 教員用：テスト時間割PDF解析結果の確認・コース別配信モーダル -->
-  <div id="examModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-teal-50/80">
-        <div>
-          <h3 class="text-base md:text-lg font-bold text-teal-950 flex items-center gap-2">
-            <i class="fa-solid fa-graduation-cap text-teal-600"></i>
-            <span id="examModalTitle">テスト時間割の読み取り結果（生徒配信）</span>
-          </h3>
-          <p class="text-[11px] text-teal-800 mt-0.5">各科目の1週間前〜試験前日まで（テスト本番期間中も組み込み・最終日のみなし）を該当コースの生徒へ一斉配信します</p>
-        </div>
-        <button onclick="closeExamModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      
-      <div id="examLastDayNotice" class="px-5 py-2 bg-amber-50 border-b border-amber-200/80 text-[11px] font-bold text-amber-900 flex items-center gap-1.5">
-        <i class="fa-solid fa-circle-info text-amber-600"></i>
-        <span id="examLastDayNoticeText">テスト本番期間中も翌日以降の科目の勉強が組み込まれます（最終日のみ勉強なし）</span>
-      </div>
-
-      <div class="p-5 overflow-y-auto space-y-3" id="examSubjectsList"></div>
-
-      <div class="px-5 py-2 border-t border-gray-100 bg-gray-50/50">
-        <button type="button" onclick="addExamSubjectRow()" class="text-xs font-bold text-teal-700 hover:text-teal-900 flex items-center gap-1 py-1">
-          <i class="fa-solid fa-plus"></i> 科目を手動で追加する
-        </button>
-      </div>
-
-      <div class="px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex flex-col sm:flex-row justify-end gap-2">
-        <button type="button" onclick="closeExamModal()" class="px-4 py-2.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold transition-colors">
-          キャンセル
-        </button>
-        <button type="button" onclick="confirmExamBroadcast()" class="px-5 py-2.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs md:text-sm font-extrabold shadow-md shadow-teal-200 transition-colors flex items-center justify-center gap-2">
-          <i class="fa-solid fa-paper-plane"></i>
-          <span>コース別に生徒へ一斉配信する</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
   <!-- 過去3週間の振り返りモーダル -->
   <div id="reviewModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
@@ -710,7 +468,7 @@
       </div>
       
       <div id="settingsModalBody" class="p-6 overflow-y-auto space-y-7">
-        <!-- アカウント登録・ログイン（生徒用 / 教員用） -->
+        <!-- アカウント登録・ログイン（共通アカウント） -->
         <div class="space-y-3">
           <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
             <i class="fa-solid fa-cloud text-indigo-500"></i> アカウント・データ同期
@@ -718,13 +476,12 @@
           <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col gap-3 relative">
             <div id="userInfo" class="flex-col gap-3 hidden py-1">
               <div class="flex items-center gap-3">
-                <div id="userAvatarIcon" class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-base border border-indigo-200 flex-shrink-0">
-                  <i class="fa-solid fa-user-graduate"></i>
+                <div class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-base border border-indigo-200 flex-shrink-0">
+                  <i class="fa-solid fa-user"></i>
                 </div>
                 <div class="flex-1 overflow-hidden">
                   <div class="flex items-center gap-1.5">
-                    <span id="userRoleLabel" class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">生徒アカウント</span>
-                    <span class="text-[11px] text-green-600 font-bold"><i class="fa-solid fa-cloud-check"></i> 同期中</span>
+                    <span class="text-[11px] text-green-600 font-bold"><i class="fa-solid fa-cloud-check"></i> クラウド同期中</span>
                   </div>
                   <div id="userName" class="text-sm font-bold text-gray-800 truncate mt-0.5"></div>
                 </div>
@@ -732,58 +489,9 @@
                   ログアウト
                 </button>
               </div>
-
-              <!-- 教員アカウント用：クラスコード表示 -->
-              <div id="teacherClassCodeBox" class="hidden bg-teal-50 border border-teal-200 rounded-lg p-3 flex items-center justify-between">
-                <div>
-                  <div class="text-[10px] font-bold text-teal-700">あなたの教員クラスコード（生徒に共有）</div>
-                  <div id="settingsClassCode" class="text-base font-black text-teal-950 tracking-wider mt-0.5">------</div>
-                </div>
-                <button type="button" onclick="copyClassCode()" class="bg-white hover:bg-teal-100 text-teal-800 border border-teal-300 px-3 py-1.5 rounded-lg text-xs font-bold">
-                  <i class="fa-regular fa-copy"></i> コピー
-                </button>
-              </div>
             </div>
             
             <div id="authForm" class="space-y-3">
-              <div>
-                <label class="block text-xs font-bold text-gray-600 mb-1.5">新規登録時のアカウント種別</label>
-                <div class="grid grid-cols-2 gap-2">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="accountRole" value="student" class="hidden role-rb" checked onchange="toggleSignupRoleFields()">
-                    <div class="py-2 px-3 border border-gray-300 bg-white rounded-lg text-center transition-all">
-                      <i class="fa-solid fa-user-graduate mr-1"></i>
-                      <span class="text-xs font-extrabold">生徒用</span>
-                    </div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="accountRole" value="teacher" class="hidden role-rb" onchange="toggleSignupRoleFields()">
-                    <div class="py-2 px-3 border border-gray-300 bg-white rounded-lg text-center transition-all">
-                      <i class="fa-solid fa-chalkboard-user mr-1"></i>
-                      <span class="text-xs font-extrabold">教員用</span>
-                    </div>
-                  </label>
-                </div>
-              </div>
-
-              <div id="signupCourseSelectBox">
-                <label class="block text-xs font-bold text-gray-600 mb-1.5">生徒コース区分</label>
-                <div class="grid grid-cols-3 gap-1.5">
-                  <label class="cursor-pointer">
-                    <input type="radio" name="signupCourse" value="SG_BUN" class="hidden course-rb" checked>
-                    <div class="py-1.5 px-2 border border-gray-300 bg-white rounded-lg text-center text-xs transition-all">SG（文）</div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="signupCourse" value="SG_BUTSURI" class="hidden course-rb">
-                    <div class="py-1.5 px-2 border border-gray-300 bg-white rounded-lg text-center text-xs transition-all">SG（物理）</div>
-                  </label>
-                  <label class="cursor-pointer">
-                    <input type="radio" name="signupCourse" value="SG_SEIBUTSU" class="hidden course-rb">
-                    <div class="py-1.5 px-2 border border-gray-300 bg-white rounded-lg text-center text-xs transition-all">SG（生物）</div>
-                  </label>
-                </div>
-              </div>
-
               <div>
                 <label class="block text-xs font-bold text-gray-600 mb-1">メールアドレス</label>
                 <input type="email" id="authEmail" placeholder="example@email.com" class="w-full px-3.5 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none text-base bg-white">
@@ -800,44 +508,6 @@
                   新規登録
                 </button>
               </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 生徒用のみ表示：所属コース選択＆教員クラス連携 -->
-        <div id="studentClassLinkSection" class="space-y-3 pt-4 border-t border-gray-100">
-          <h4 class="text-base font-bold text-gray-800 flex items-center gap-2">
-            <i class="fa-solid fa-link text-teal-600"></i> 生徒コース・教員クラス連携
-          </h4>
-
-          <div class="bg-indigo-50/60 p-3.5 rounded-xl border border-indigo-200/80 space-y-2">
-            <label class="block text-xs font-extrabold text-indigo-950">あなたの所属コース（テスト配信の自動振り分け用）</label>
-            <div class="grid grid-cols-3 gap-1.5">
-              <button type="button" onclick="changeStudentCourse('SG_BUN')" id="courseBtn-SG_BUN" class="student-course-btn py-2 px-2 rounded-lg border text-xs font-bold transition-all">
-                SG（文）
-              </button>
-              <button type="button" onclick="changeStudentCourse('SG_BUTSURI')" id="courseBtn-SG_BUTSURI" class="student-course-btn py-2 px-2 rounded-lg border text-xs font-bold transition-all">
-                SG（物理）
-              </button>
-              <button type="button" onclick="changeStudentCourse('SG_SEIBUTSU')" id="courseBtn-SG_SEIBUTSU" class="student-course-btn py-2 px-2 rounded-lg border text-xs font-bold transition-all">
-                SG（生物）
-              </button>
-            </div>
-          </div>
-
-          <div class="bg-teal-50/50 p-4 rounded-xl border border-teal-200/80 space-y-2.5">
-            <p class="text-xs text-gray-600 leading-relaxed">
-              先生から共有された6桁のクラスコードを入力すると、あなたのコース（<strong id="linkSectionCourseName">SG（文）</strong>）向けの課題やテスト日程が期間中自動的に組み込まれます。
-            </p>
-            <div class="flex gap-2">
-              <input type="text" id="joinClassCodeInput" maxlength="8" placeholder="クラスコード (例: A1B2C3)" class="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold uppercase bg-white outline-none focus:ring-2 focus:ring-teal-500">
-              <button type="button" onclick="connectToTeacherClass()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-xs font-bold whitespace-nowrap transition-colors">
-                連携する
-              </button>
-            </div>
-            <div id="connectedClassStatus" class="hidden flex items-center justify-between text-xs bg-white px-3 py-2 rounded border border-teal-200">
-              <span class="font-bold text-teal-800"><i class="fa-solid fa-circle-check text-teal-600 mr-1"></i> 連携中: <strong id="connectedClassCodeLabel"></strong></span>
-              <button type="button" onclick="disconnectTeacherClass()" class="text-red-500 hover:underline font-bold text-[11px]">解除</button>
             </div>
           </div>
         </div>
@@ -923,7 +593,7 @@
           </p>
           <div id="routinesList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
           <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
-            <input type="text" id="routineName" placeholder="予定名 (例: 学校、アルバイト)" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-base md:text-sm bg-white">
+            <input type="text" id="routineName" placeholder="予定名 (例: 学校、仕事、アルバイト)" class="w-full px-3 py-2 border border-gray-300 rounded-lg outline-none text-base md:text-sm bg-white">
             <div class="flex gap-3">
               <div class="w-1/2">
                 <label class="block text-xs text-gray-500 mb-1">開始時刻</label>
@@ -956,10 +626,10 @@
   </div>
 
   <!-- ローディングオーバーレイ -->
-  <div id="loadingOverlay" class="fixed inset-0 bg-white/80 z-50 hidden flex-col items-center justify-center text-center px-4">
+  <div id="loadingOverlay" class="fixed inset-0 bg-white/85 z-50 hidden flex-col items-center justify-center text-center px-4">
     <i class="fa-solid fa-circle-notch fa-spin text-5xl text-indigo-600 mb-4"></i>
-    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">AIがスケジュールを構築中...</h3>
-    <p class="text-sm text-gray-500 mt-2" id="loadingSub">これまでの進行状況と残り日数・タスク量から最適な計画を立てています</p>
+    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">AIがネット上のデータを参照して構築中...</h3>
+    <p class="text-sm text-gray-500 mt-2 max-w-md" id="loadingSub">タスクの教材構成・標準学習時間・範囲をネット検索し、最適な時間配分とスケジュールを作成しています</p>
   </div>
 
   <!-- トースト通知コンテナ -->
@@ -981,12 +651,6 @@
   };
 
   let app, auth, db;
-  let pendingSignupRole = null;
-  let pendingSignupCourse = null;
-
-  function makeClassCodeFromUid(uid) {
-    return uid.replace(/[^a-zA-Z0-9]/g, '').substring(0, 6).toUpperCase().padEnd(6, 'X');
-  }
   
   if(firebaseConfig.apiKey !== "YOUR_FIREBASE_API_KEY") {
     app = initializeApp(firebaseConfig);
@@ -1027,41 +691,20 @@
     if(!auth) return showToast('Firebaseの設定が行われていません。', 'error');
     const email = document.getElementById('authEmail').value.trim();
     const password = document.getElementById('authPassword').value;
-    const roleEl = document.querySelector('input[name="accountRole"]:checked');
-    const selectedRole = roleEl ? roleEl.value : 'student';
-    const courseEl = document.querySelector('input[name="signupCourse"]:checked');
-    const selectedCourse = courseEl ? courseEl.value : 'SG_BUN';
 
     if(!email || !password) return showToast('メールアドレスとパスワードを入力してください', 'error');
     if(password.length < 6) return showToast('パスワードは6文字以上で入力してください', 'error');
-
-    pendingSignupRole = selectedRole;
-    pendingSignupCourse = selectedCourse;
     
     createUserWithEmailAndPassword(auth, email, password)
       .then(async (userCredential) => {
         window.currentUser = userCredential.user;
-        appState.role = selectedRole;
-        if (selectedRole === 'teacher') {
-          appState.classCode = makeClassCodeFromUid(userCredential.user.uid);
-        } else {
-          appState.studentCourse = selectedCourse;
-        }
         if(window.saveToFirestore) {
           await window.saveToFirestore(appState);
         }
-        if (selectedRole === 'teacher') {
-          await window.syncTeacherOwnClassDoc();
-        }
         if(typeof updateUI === 'function') updateUI();
-        const roleText = selectedRole === 'teacher'
-          ? '教員用'
-          : `生徒用（${COURSE_LABELS[selectedCourse] || 'SG（文）'}）`;
-        showToast(`${roleText}アカウント登録が完了しました！`, 'success');
+        showToast('アカウント登録が完了しました！', 'success');
       })
       .catch(err => {
-        pendingSignupRole = null;
-        pendingSignupCourse = null;
         console.error(err);
         showToast('登録に失敗しました: ' + err.message, 'error');
       });
@@ -1069,10 +712,6 @@
 
   window.logoutUser = () => {
     if(auth) signOut(auth);
-    appState.role = 'student';
-    appState.classCode = '';
-    localStorage.setItem('ai_arch_role', 'student');
-    localStorage.removeItem('ai_arch_class_code');
     if(typeof updateUI === 'function') updateUI();
     showToast('ログアウトしました', 'info');
   };
@@ -1081,10 +720,6 @@
     if(!db || !window.currentUser) return;
     try {
       await setDoc(doc(db, "users", window.currentUser.uid), {
-        role: state.role || 'student',
-        studentCourse: state.studentCourse || 'SG_BUN',
-        classCode: state.classCode || '',
-        joinedClassCode: state.joinedClassCode || '',
         quickButtons: state.quickButtons || [],
         routines: state.routines,
         todos: state.todos,
@@ -1096,84 +731,11 @@
     }
   };
 
-  window.syncTeacherOwnClassDoc = async () => {
-    if (!db || !window.currentUser || appState.role !== 'teacher') return;
-    if (!appState.classCode) {
-      appState.classCode = makeClassCodeFromUid(window.currentUser.uid);
-    }
-    try {
-      await setDoc(doc(db, "classes", appState.classCode), {
-        teacherUid: window.currentUser.uid,
-        teacherEmail: window.currentUser.email || '',
-        classCode: appState.classCode,
-        broadcasts: appState.ownBroadcasts || [],
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
-    } catch (e) {
-      console.error("Class Broadcast Save Error:", e);
-      throw e;
-    }
-  };
-
-  window.fetchTeacherOwnBroadcasts = async () => {
-    if (!db || !window.currentUser || appState.role !== 'teacher') return;
-    if (!appState.classCode) {
-      appState.classCode = makeClassCodeFromUid(window.currentUser.uid);
-    }
-    try {
-      const classSnap = await getDoc(doc(db, "classes", appState.classCode));
-      if (classSnap.exists()) {
-        appState.ownBroadcasts = classSnap.data().broadcasts || [];
-        localStorage.setItem('ai_arch_own_broadcasts', JSON.stringify(appState.ownBroadcasts));
-      }
-    } catch (e) {
-      console.error("Fetch Teacher Own Broadcasts Error:", e);
-    }
-  };
-
-  window.fetchBroadcastsForStudent = async (code) => {
-    const targetCode = (code || appState.joinedClassCode || '').trim().toUpperCase();
-    if (!targetCode) {
-      appState.teacherBroadcasts = [];
-      localStorage.setItem('ai_arch_teacher_broadcasts', '[]');
-      return { ok: true, count: 0 };
-    }
-    if (!db) {
-      return { ok: false, error: 'クラウド同期が未接続です' };
-    }
-    try {
-      const classSnap = await getDoc(doc(db, "classes", targetCode));
-      if (!classSnap.exists()) {
-        return { ok: false, error: '指定されたクラスコードが見つかりません' };
-      }
-      const data = classSnap.data();
-      appState.teacherBroadcasts = Array.isArray(data.broadcasts) ? data.broadcasts : [];
-      localStorage.setItem('ai_arch_teacher_broadcasts', JSON.stringify(appState.teacherBroadcasts));
-      const matchedCount = getActiveTeacherBroadcasts().length;
-      return { ok: true, count: matchedCount };
-    } catch (e) {
-      console.error("Student Fetch Broadcasts Error:", e);
-      return { ok: false, error: e.message };
-    }
-  };
-
   async function loadFromFirestore(uid) {
     try {
       const docSnap = await getDoc(doc(db, "users", uid));
       if (docSnap.exists()) {
         const data = docSnap.data();
-        appState.role = pendingSignupRole || data.role || 'student';
-        appState.studentCourse = pendingSignupCourse || data.studentCourse || localStorage.getItem('ai_arch_student_course') || 'SG_BUN';
-        pendingSignupRole = null;
-        pendingSignupCourse = null;
-
-        if (appState.role === 'teacher') {
-          appState.classCode = data.classCode || makeClassCodeFromUid(uid);
-        } else {
-          appState.classCode = '';
-        }
-
-        appState.joinedClassCode = data.joinedClassCode || localStorage.getItem('ai_arch_joined_class') || '';
         if (Array.isArray(data.quickButtons)) {
           appState.quickButtons = data.quickButtons.slice(0, 4);
         }
@@ -1182,32 +744,12 @@
         appState.schedule = data.schedule || {};
         appState.history = data.history || {};
         
-        localStorage.setItem('ai_arch_role', appState.role);
-        localStorage.setItem('ai_arch_student_course', appState.studentCourse);
-        localStorage.setItem('ai_arch_class_code', appState.classCode);
-        localStorage.setItem('ai_arch_joined_class', appState.joinedClassCode);
         localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
         localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
         localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
         localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
         localStorage.setItem('ai_arch_history', JSON.stringify(appState.history));
-
-        if (appState.role === 'teacher') {
-          await window.fetchTeacherOwnBroadcasts();
-        } else if (appState.joinedClassCode) {
-          await window.fetchBroadcastsForStudent(appState.joinedClassCode);
-        }
         
-        if(typeof updateUI === 'function') updateUI();
-      } else if (pendingSignupRole) {
-        appState.role = pendingSignupRole;
-        appState.studentCourse = pendingSignupCourse || 'SG_BUN';
-        pendingSignupRole = null;
-        pendingSignupCourse = null;
-        if (appState.role === 'teacher') {
-          appState.classCode = makeClassCodeFromUid(uid);
-        }
-        await window.saveToFirestore(appState);
         if(typeof updateUI === 'function') updateUI();
       }
     } catch (e) {
@@ -1216,13 +758,8 @@
   }
   </script>
   <script>
-  // --- コース定義 ---
-  const COURSE_LABELS = {
-    ALL: '全コース共通',
-    SG_BUN: 'SG（文）',
-    SG_BUTSURI: 'SG（物理）',
-    SG_SEIBUTSU: 'SG（生物）'
-  };
+  // --- タスク間の必須インターバル（分） ---
+  const TASK_GAP_MINUTES = 10;
 
   // --- デフォルトのワンタップ割り込みボタン（最大4個までカスタム可） ---
   const DEFAULT_QUICK_BUTTONS = [
@@ -1231,15 +768,8 @@
     { id: 'qb_default_3', label: 'ゲーム', duration: 30, icon: 'fa-gamepad' }
   ];
 
-  // --- 状態管理 ---
+  // --- 状態管理（アカウント種別の区別なし） ---
   let appState = {
-    role: 'student',
-    studentCourse: 'SG_BUN',
-    classCode: '',
-    joinedClassCode: '',
-    ownBroadcasts: [],
-    teacherBroadcasts: [],
-    excludedBroadcastDates: {},
     quickButtons: [],
     routines: [],
     todos: [],
@@ -1255,9 +785,8 @@
   const MAX_HISTORY_STEPS = 30;
   let focusedEventId = null;
 
-  let parsedExamSubjects = [];
-  let parsedExamTitle = '定期テスト';
   let cachedReviewHtml = null;
+  let modalDraftAiPlan = null;
 
   const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -1275,13 +804,6 @@
       return false;
     }
     return true;
-  }
-
-  function isTeacherFixedActiveOnDate(broadcast, dateStr) {
-    if (!broadcast || broadcast.mode !== 'fixed_event') return false;
-    if (!(broadcast.startDate <= dateStr && dateStr <= broadcast.endDate)) return false;
-    const excludedList = (appState.excludedBroadcastDates && appState.excludedBroadcastDates[broadcast.id]) || [];
-    return !excludedList.includes(dateStr);
   }
 
   function toDateString(date) {
@@ -1317,10 +839,6 @@
     return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
   }
 
-  function normalizeNumbers(str) {
-    return (str || '').replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
-  }
-
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -1329,120 +847,140 @@
       .replace(/"/g, '&quot;');
   }
 
-  // --- タスクの範囲・分量パーサー（「p.24〜35」「ワーク10ページ」「英単語1〜100」などを解析） ---
-  function parseTaskScope(rawText) {
-    const text = normalizeNumbers(rawText || '');
-    if (!text.trim()) return null;
+  // --- Gemini API 呼び出し共通ヘルパー（Google Search Grounding 有効化＋JSON抽出） ---
+  async function callGeminiWithWebSearch(promptText, temperature = 0.2) {
+    const parseResponseData = (data) => {
+      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
+        throw new Error("AIからの応答が空でした。");
+      }
+      const parts = data.candidates[0].content.parts || [];
+      let aiText = parts.map(p => p.text || '').join('
+').trim();
+      aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
+      const firstBrace = aiText.indexOf('{');
+      const lastBrace = aiText.lastIndexOf('}');
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        aiText = aiText.substring(firstBrace, lastBrace + 1);
+      }
+      const parsedJson = JSON.parse(aiText);
 
-    // 1. 範囲指定パターン（例: p.24〜35 / P10-25 / 10〜30ページ / 第1章〜第5章 / No.1〜40 / 1〜100語）
-    const rangeRegex = /(?:(p\.?|P\.?|ページ|第|No\.?|no\.?)\s*)?(\d+)\s*(?:ページ|問|語|単語|章|節|番|題|枚)?\s*[〜～\-~－]\s*(?:(p\.?|P\.?|ページ|第|No\.?|no\.?)\s*)?(\d+)\s*(ページ|p\.?|P\.?|問|語|単語|章|節|番|題|枚)?/i;
-    const rm = text.match(rangeRegex);
-    if (rm) {
-      const start = parseInt(rm[2], 10);
-      const end = parseInt(rm[4], 10);
-      if (!isNaN(start) && !isNaN(end) && end >= start && (end - start) <= 10000) {
-        const prefixHint = (rm[1] || rm[3] || '').toLowerCase();
-        const suffixHint = (rm[5] || '').toLowerCase();
-        let unit = 'ページ';
-        let prefix = '';
+      const groundingMeta = data.candidates[0].groundingMetadata || {};
+      const searchQueries = Array.isArray(groundingMeta.webSearchQueries)
+        ? groundingMeta.webSearchQueries
+        : [];
+      const webChunks = Array.isArray(groundingMeta.groundingChunks)
+        ? groundingMeta.groundingChunks
+            .map(c => c.web && c.web.title ? c.web.title : '')
+            .filter(Boolean)
+        : [];
 
-        if (suffixHint.includes('問') || suffixHint.includes('題')) {
-          unit = '問';
-        } else if (suffixHint.includes('語') || suffixHint.includes('単語')) {
-          unit = '語';
-        } else if (prefixHint.includes('第') || suffixHint.includes('章')) {
-          unit = '章';
-          prefix = prefixHint.includes('第') ? '第' : '';
-        } else if (suffixHint.includes('節')) {
-          unit = '節';
-        } else if (prefixHint.includes('no') || suffixHint.includes('番')) {
-          unit = '番';
-          prefix = prefixHint.includes('no') ? 'No.' : '';
-        } else if (suffixHint.includes('枚')) {
-          unit = '枚';
-        } else if (prefixHint.includes('p') || suffixHint.includes('p') || suffixHint.includes('ページ')) {
-          unit = 'ページ';
-          prefix = 'p.';
-        } else {
-          unit = 'ページ';
-          prefix = 'p.';
+      return {
+        parsed: parsedJson,
+        usedWebSearch: searchQueries.length > 0 || webChunks.length > 0,
+        searchQueries,
+        webSources: [...new Set(webChunks)].slice(0, 3)
+      };
+    };
+
+    // 1. Google検索ツール（google_search）付きでリクエスト
+    const res = await fetch('/api/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        tools: [{ google_search: {} }],
+        generationConfig: {
+          temperature
         }
+      })
+    });
 
-        const totalUnits = end - start + 1;
-        return {
-          hasScope: true,
-          isRange: true,
-          start,
-          end,
-          totalUnits,
-          unit,
-          prefix,
-          rawMatched: rm[0].trim()
-        };
-      }
+    const data = await res.json();
+    if (res.ok) {
+      return parseResponseData(data);
     }
 
-    // 2. 総量指定パターン（例: ワーク10ページ / 英単語50語 / 問題集30問 / プリント5枚）
-    const totalRegex = /(\d+)\s*(ページ|p\.?|問|語|単語|章|節|題|枚|個)/i;
-    const tm = text.match(totalRegex);
-    if (tm) {
-      const totalUnits = parseInt(tm[1], 10);
-      if (!isNaN(totalUnits) && totalUnits > 0 && totalUnits <= 10000) {
-        const rawUnit = tm[2].toLowerCase();
-        let unit = 'ページ';
-        if (rawUnit.includes('問') || rawUnit.includes('題')) unit = '問';
-        else if (rawUnit.includes('語') || rawUnit.includes('単語')) unit = '語';
-        else if (rawUnit.includes('章')) unit = '章';
-        else if (rawUnit.includes('節')) unit = '節';
-        else if (rawUnit.includes('枚')) unit = '枚';
-        else if (rawUnit.includes('個')) unit = '個';
-        else unit = 'ページ';
-
-        return {
-          hasScope: true,
-          isRange: false,
-          start: 1,
-          end: totalUnits,
-          totalUnits,
-          unit,
-          prefix: '',
-          rawMatched: tm[0].trim()
-        };
-      }
+    // 2. 検索ツール非対応環境向けのフォールバック
+    console.warn("Web search tool fallback:", data.error?.message);
+    const fallbackRes = await fetch('/api/schedule', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }],
+        generationConfig: {
+          temperature,
+          responseMimeType: "application/json"
+        }
+      })
+    });
+    const fallbackData = await fallbackRes.json();
+    if (!fallbackRes.ok) {
+      throw new Error(fallbackData.error?.message || "HTTP Request failed with status " + fallbackRes.status);
     }
-
-    return null;
+    return parseResponseData(fallbackData);
   }
 
-  function formatDailyScopeLabel(scopeInfo, segStart, segEnd, segUnits) {
-    if (!scopeInfo || !scopeInfo.hasScope || segUnits <= 0) return '';
-    if (scopeInfo.isRange) {
-      const s = Math.min(scopeInfo.end, Math.max(scopeInfo.start, segStart));
-      const e = Math.min(scopeInfo.end, Math.max(s, segEnd));
-      const count = e - s + 1;
-      if (scopeInfo.prefix === 'p.') {
-        return s === e ? `p.${s} (1ページ)` : `p.${s}〜${e} (${count}ページ)`;
-      }
-      if (scopeInfo.prefix === '第') {
-        return s === e ? `第${s}${scopeInfo.unit}` : `第${s}〜${e}${scopeInfo.unit} (${count}${scopeInfo.unit})`;
-      }
-      if (scopeInfo.prefix === 'No.') {
-        return s === e ? `No.${s}` : `No.${s}〜${e} (${count}問)`;
-      }
-      return s === e ? `${s}${scopeInfo.unit}` : `${s}〜${e}${scopeInfo.unit} (${count}${scopeInfo.unit})`;
-    }
-    return `${segUnits}${scopeInfo.unit}分`;
+  // --- AIがネット上のデータを参照してタスクの時間配分・範囲を設定 ---
+  async function analyzeTaskWithWebSearch(title, deadline, memo) {
+    const now = new Date();
+    const todayStr = toDateString(now);
+    const effectiveDeadline = deadline >= todayStr ? deadline : todayStr;
+    const daysCount = Math.max(1, Math.round((parseLocalDate(effectiveDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
+
+    const promptText = `あなたはユーザーの学習・作業計画を立てる「専属AIマネージャー」です。
+ユーザーがタスクに入力したデータをもとに、**必ずGoogle検索ツールを使ってネット上の最新データ（該当する参考書・問題集の総ページ数や章構成、資格試験の標準的な勉強時間、一般的なタスクの所要時間など）を参照**し、最適な「時間配分」と「具体的な範囲（ページ・単元・ステップ）」を設定してください。
+
+【タスク入力データ】
+- タスク名・教材名・テーマ: ${title}
+- 開始基準日（今日）: ${todayStr}
+- 期限日: ${effectiveDeadline}（実施可能日数: ${daysCount}日間）
+- 補足条件・対象単元・メモ: ${memo || '特になし（タスク名から全体像をネット検索して設定してください）'}
+
+【設定ルール】
+1. ネット上の情報（書籍の目次・ページ数・問題数、試験対策の目安時間、作業工程など）を参照し、現実的で無理のない「合計予想所要時間（totalEstimatedMinutes）」と「1日あたりの推奨時間配分（dailyMinutes）」を算出してください。
+2. 「全体範囲の要約（scopeSummary）」には、ネット上のデータから特定した具体的な範囲（例：「全280ページ（第1章 数と式〜第5章 整数の性質）」「全1900語（Section 1〜19）」「構成作成・下書き・推敲の全3工程」など）を記載してください。
+3. 期限日までの ${daysCount} 日間（${todayStr} 〜 ${effectiveDeadline}）で毎日進める具体的な範囲（dailyPlanSteps）を配列で作成してください。
+4. ネット上のどのようなデータ・目安を参照して時間配分と範囲を決めたか（researchNote）を1文で分かりやすく記載してください。
+5. 出力は必ず以下の純粋なJSON形式のみとし、マークダウン記号は含めないでください。
+
+【出力JSON形式】
+{
+  "totalEstimatedMinutes": 420,
+  "dailyMinutes": 60,
+  "scopeSummary": "全140ページ（第1章〜第4章）",
+  "researchNote": "ネット上の教材構成データ（全約140p・標準学習時間7時間）を参照して1日約20ページ・60分ずつ配分しました。",
+  "dailyPlanSteps": [
+    { "dayIndex": 1, "minutes": 60, "rangeLabel": "第1章 p.6〜25 (20ページ)" }
+  ]
+}`;
+
+    const { parsed, usedWebSearch, webSources } = await callGeminiWithWebSearch(promptText, 0.2);
+
+    const totalEst = Math.max(15, parseInt(parsed.totalEstimatedMinutes, 10) || (daysCount * 45));
+    const dailyMin = Math.max(15, Math.min(240, parseInt(parsed.dailyMinutes, 10) || Math.ceil(totalEst / daysCount)));
+    const scopeSummary = String(parsed.scopeSummary || '').trim() || 'AI自動設定範囲';
+    const researchNote = String(parsed.researchNote || '').trim() || 'ネット上のデータを参照して時間配分と範囲を設定しました';
+    const dailyPlanSteps = Array.isArray(parsed.dailyPlanSteps) ? parsed.dailyPlanSteps : [];
+
+    return {
+      estimatedMinutes: totalEst,
+      dailyMinutes: dailyMin,
+      scopeSummary,
+      researchNote,
+      dailyPlanSteps,
+      usedWebSearch,
+      webSources
+    };
   }
 
-  // --- スケジュール作成・リスケジュール前の進行状況（完了済み時間・消化済み範囲・失敗やり残し）を集計 ---
-  function computeTaskProgressMap(activeTodos, activeAutoBroadcasts, todayStr) {
+  // --- スケジュール作成・リスケジュール前の進行状況（完了済み時間・消化ステップ・失敗やり残し）を集計 ---
+  function computeTaskProgressMap(activeTodos, todayStr) {
     const progressMap = {};
 
     const collectAllBlocks = () => {
       const blocks = [];
       const seenIds = new Set();
 
-      // 1. 現在のスケジュール上のブロックを優先収集
       for (const [dStr, items] of Object.entries(appState.schedule || {})) {
         if (!Array.isArray(items)) continue;
         items.forEach(item => {
@@ -1452,7 +990,6 @@
         });
       }
 
-      // 2. 履歴にのみ残っている確定済み実績も重複なく統合
       for (const [dStr, items] of Object.entries(appState.history || {})) {
         if (!Array.isArray(items)) continue;
         items.forEach(item => {
@@ -1465,21 +1002,19 @@
 
     const allBlocks = collectAllBlocks();
 
-    const buildEntry = (id, titleText, scopeSourceText, estimatedTotalMinutes, startDateStr, endDateStr) => {
-      const scope = parseTaskScope(scopeSourceText) || parseTaskScope(titleText);
+    activeTodos.forEach(t => {
+      const effectiveDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
       const relatedBlocks = allBlocks.filter(b => {
-        if (b.todoId && b.todoId === id) return true;
-        if (b.broadcastId && b.broadcastId === id) return true;
-        if (!b.todoId && !b.broadcastId && b.title) {
-          const cleanTitle = titleText.replace(/^【テスト対策】/, '').split('[')[0].trim();
-          return cleanTitle.length >= 2 && b.title.includes(cleanTitle);
+        if (b.todoId && b.todoId === t.id) return true;
+        if (!b.todoId && b.title) {
+          return t.title.length >= 2 && b.title.includes(t.title);
         }
         return false;
       });
 
       let completedMinutes = 0;
-      let completedUnits = 0;
-      let highestReachedEnd = scope && scope.isRange ? scope.start - 1 : 0;
+      let completedCount = 0;
+      const completedRanges = [];
       let failedMinutes = 0;
       let failedCount = 0;
 
@@ -1487,101 +1022,35 @@
         const dur = Math.max(10, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
         if (b.status === 'success') {
           completedMinutes += dur;
-          if (scope && scope.hasScope) {
-            if (typeof b.allocatedUnits === 'number' && b.allocatedUnits > 0) {
-              completedUnits += b.allocatedUnits;
-            } else if (typeof b.rangeStart === 'number' && typeof b.rangeEnd === 'number' && b.rangeEnd >= b.rangeStart) {
-              completedUnits += (b.rangeEnd - b.rangeStart + 1);
-            } else if (estimatedTotalMinutes && estimatedTotalMinutes > 0) {
-              completedUnits += Math.max(1, Math.round((scope.totalUnits * dur) / estimatedTotalMinutes));
-            } else {
-              completedUnits += Math.max(1, Math.round(scope.totalUnits / 3));
-            }
-
-            if (scope.isRange && typeof b.rangeEnd === 'number' && b.rangeEnd >= scope.start) {
-              highestReachedEnd = Math.max(highestReachedEnd, Math.min(scope.end, b.rangeEnd));
-            }
-          }
+          completedCount += 1;
+          if (b.dailyAmount) completedRanges.push(b.dailyAmount);
         } else if (b.status === 'failed') {
           failedMinutes += dur;
           failedCount += 1;
         }
       });
 
-      let remainingMinutes = null;
-      if (estimatedTotalMinutes && estimatedTotalMinutes > 0) {
-        remainingMinutes = Math.max(0, estimatedTotalMinutes - completedMinutes);
-      }
+      const estimatedTotal = t.estimatedMinutes || null;
+      const remainingMinutes = estimatedTotal !== null
+        ? Math.max(0, estimatedTotal - completedMinutes)
+        : null;
 
-      let remainingScope = null;
-      if (scope && scope.hasScope) {
-        if (scope.isRange) {
-          const nextStart = Math.max(scope.start, Math.max(highestReachedEnd + 1, scope.start + completedUnits));
-          const remUnits = Math.max(0, scope.end - nextStart + 1);
-          remainingScope = {
-            ...scope,
-            remainingStart: nextStart,
-            remainingEnd: scope.end,
-            remainingUnits: remUnits,
-            completedUnits: Math.min(scope.totalUnits, scope.totalUnits - remUnits),
-            remainingLabel: remUnits > 0
-              ? formatDailyScopeLabel(scope, nextStart, scope.end, remUnits)
-              : '全範囲完了'
-          };
-        } else {
-          const remUnits = Math.max(0, scope.totalUnits - completedUnits);
-          remainingScope = {
-            ...scope,
-            remainingStart: completedUnits + 1,
-            remainingEnd: scope.totalUnits,
-            remainingUnits: remUnits,
-            completedUnits: Math.min(scope.totalUnits, completedUnits),
-            remainingLabel: remUnits > 0 ? `残り${remUnits}${scope.unit}` : '全量完了'
-          };
-        }
-      }
-
-      return {
-        id,
-        title: titleText,
-        startDate: startDateStr,
-        endDate: endDateStr,
-        estimatedTotalMinutes: estimatedTotalMinutes || null,
+      progressMap[t.id] = {
+        id: t.id,
+        title: t.title,
+        startDate: todayStr,
+        endDate: effectiveDeadline,
+        estimatedTotalMinutes: estimatedTotal,
+        dailyMinutes: t.dailyMinutes || null,
+        scopeSummary: t.scopeSummary || null,
+        researchNote: t.researchNote || null,
         completedMinutes,
+        completedCount,
+        completedRanges,
         remainingMinutes,
         failedMinutes,
-        failedCount,
-        scope,
-        remainingScope
+        failedCount
       };
-    };
-
-    activeTodos.forEach(t => {
-      const effectiveDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
-      const combinedText = `${t.title} ${t.memo || ''}`;
-      progressMap[t.id] = buildEntry(
-        t.id,
-        t.title,
-        combinedText,
-        t.estimatedMinutes || null,
-        todayStr,
-        effectiveDeadline
-      );
-    });
-
-    activeAutoBroadcasts.forEach(b => {
-      const effStart = b.startDate < todayStr ? todayStr : b.startDate;
-      const combinedText = `${b.title} ${b.scope || ''}`;
-      const daySpan = Math.max(1, Math.round((parseLocalDate(b.endDate) - parseLocalDate(effStart)) / (1000 * 60 * 60 * 24)) + 1);
-      const totalEst = (b.durationMinutes || 60) * daySpan;
-      progressMap[b.id] = buildEntry(
-        b.id,
-        b.title,
-        combinedText,
-        totalEst,
-        effStart,
-        b.endDate
-      );
     });
 
     return progressMap;
@@ -1592,9 +1061,6 @@
       'settingsModal',
       'manualEventModal',
       'todoModal',
-      'nowInterruptModal',
-      'teacherBroadcastModal',
-      'examModal',
       'reviewModal'
     ];
     return modalIds.some(id => {
@@ -1621,13 +1087,12 @@
     }
   }
 
-  // --- Web風 前に戻る (Undo) / 先に進む (Redo) 機能 ---
+  // --- Webサイト風 前に戻る (Undo) / 先に進む (Redo) 機能 ---
   function createSnapshot() {
     return JSON.stringify({
       schedule: appState.schedule,
       todos: appState.todos,
-      routines: appState.routines,
-      excludedBroadcastDates: appState.excludedBroadcastDates
+      routines: appState.routines
     });
   }
 
@@ -1647,7 +1112,6 @@
     appState.schedule = prev.schedule || {};
     appState.todos = prev.todos || [];
     if (Array.isArray(prev.routines)) appState.routines = prev.routines;
-    if (prev.excludedBroadcastDates) appState.excludedBroadcastDates = prev.excludedBroadcastDates;
     focusedEventId = null;
     saveData();
     updateUI();
@@ -1661,7 +1125,6 @@
     appState.schedule = next.schedule || {};
     appState.todos = next.todos || [];
     if (Array.isArray(next.routines)) appState.routines = next.routines;
-    if (next.excludedBroadcastDates) appState.excludedBroadcastDates = next.excludedBroadcastDates;
     focusedEventId = null;
     saveData();
     updateUI();
@@ -1758,35 +1221,6 @@
     }, { passive: true });
   }
 
-  function getActiveTeacherBroadcasts() {
-    if (appState.role === 'teacher') return [];
-    const todayStr = toDateString(new Date());
-    const myCourse = appState.studentCourse || 'SG_BUN';
-    return (appState.teacherBroadcasts || []).filter(b => {
-      if (!b || !b.endDate || b.endDate < todayStr) return false;
-      const target = b.targetCourse || 'ALL';
-      return target === 'ALL' || target === myCourse;
-    });
-  }
-
-  function toggleSignupRoleFields() {
-    const selectedRole = document.querySelector('input[name="accountRole"]:checked')?.value || 'student';
-    const courseBox = document.getElementById('signupCourseSelectBox');
-    if (courseBox) {
-      if (selectedRole === 'student') courseBox.classList.remove('hidden');
-      else courseBox.classList.add('hidden');
-    }
-  }
-
-  function changeStudentCourse(course) {
-    if (!COURSE_LABELS[course] || course === 'ALL') return;
-    appState.studentCourse = course;
-    localStorage.setItem('ai_arch_student_course', course);
-    saveData();
-    updateUI();
-    showToast(`所属コースを「${COURSE_LABELS[course]}」に変更しました`, 'success');
-  }
-
   function toggleSidebar() {
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
@@ -1828,179 +1262,189 @@
     }, 50);
   }
 
-  // --- 「いまから」割り込みモーダル操作（「いまから割り込み」機能の一部として統合） ---
-  function openNowInterruptModal() {
-    closeSidebarOnMobileIfOpen();
+  // --- 「いまから」ボタン機能：現時刻または現時刻よりあとのすべてのタスクを現時刻に合わせてずらす ---
+  function shiftTasksFromNow() {
+    const now = new Date();
+    const todayStr = toDateString(now);
+    const nowMin = now.getHours() * 60 + now.getMinutes();
 
-    const customRadio = document.querySelector('input[name="nowIntSource"][value="custom"]');
-    if (customRadio) customRadio.checked = true;
-    toggleNowInterruptSource();
+    if (nowMin >= 23 * 60 + 50) {
+      return showToast('日付が変わる直前のためタスクを移動できません', 'error');
+    }
 
-    const titleInput = document.getElementById('nowIntTitleInput');
-    if (titleInput) titleInput.value = '';
+    const todaysItems = [...(appState.schedule[todayStr] || [])].sort(
+      (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
+    );
 
-    const durInput = document.getElementById('nowIntDurationInput');
-    if (durInput) durInput.value = 30;
+    const keptTasks = [];
+    const tasksToShift = [];
 
-    const todoSelect = document.getElementById('nowIntTodoSelect');
-    const activeTodos = (appState.todos || []).filter(t => !t.completed);
-    if (todoSelect) {
-      if (activeTodos.length === 0) {
-        todoSelect.innerHTML = `<option value="">未完了のタスクがありません</option>`;
-      } else {
-        todoSelect.innerHTML = activeTodos.map(t => {
-          const scopeLabel = t.memo ? ` [${t.memo}]` : '';
-          return `<option value="${t.id}">${escapeHtml(t.title + scopeLabel)} (期限: ${formatShortDate(t.deadline)})</option>`;
-        }).join('');
+    todaysItems.forEach(t => {
+      if (isFixedBlock(t) || t.status === 'success' || timeToMinutes(t.endTime) <= nowMin) {
+        keptTasks.push(t);
+        return;
       }
+      tasksToShift.push(t);
+    });
+
+    if (tasksToShift.length === 0) {
+      return showToast('現時刻または現時刻よりあとにずらせる未完了タスクがありません', 'info');
     }
 
-    const modal = document.getElementById('nowInterruptModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    setTimeout(() => {
-      if (titleInput) titleInput.focus();
-    }, 50);
-  }
+    pushHistoryState();
 
-  function closeNowInterruptModal() {
-    const modal = document.getElementById('nowInterruptModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
+    const occupiedToday = keptTasks.map(t => ({
+      start: timeToMinutes(t.startTime),
+      end: timeToMinutes(t.endTime),
+      isTask: false
+    }));
 
-  function toggleNowInterruptSource() {
-    const source = document.querySelector('input[name="nowIntSource"]:checked')?.value || 'custom';
-    const customBox = document.getElementById('nowIntCustomBox');
-    const todoBox = document.getElementById('nowIntTodoBox');
-    if (source === 'todo') {
-      customBox.classList.add('hidden');
-      todoBox.classList.remove('hidden');
-      onNowIntTodoChange();
-    } else {
-      customBox.classList.remove('hidden');
-      todoBox.classList.add('hidden');
-    }
-  }
+    let cursorMin = nowMin;
+    let shiftedCount = 0;
+    let movedToTomorrowCount = 0;
+    let firstShiftedId = null;
+    const tomorrowStr = addDaysToDateStr(todayStr, 1);
 
-  function onNowIntTodoChange() {
-    const todoId = document.getElementById('nowIntTodoSelect')?.value;
-    const hintEl = document.getElementById('nowIntTodoScopeHint');
-    if (!hintEl) return;
-    if (!todoId) {
-      hintEl.classList.add('hidden');
-      return;
-    }
-    const todo = (appState.todos || []).find(t => t.id === todoId);
-    if (!todo) {
-      hintEl.classList.add('hidden');
-      return;
-    }
+    tasksToShift.forEach(task => {
+      const duration = Math.max(10, timeToMinutes(task.endTime) - timeToMinutes(task.startTime));
+      const slot = findNextAvailableSlot(todayStr, cursorMin, duration, occupiedToday, true);
 
-    const todayStr = toDateString(new Date());
-    const progressMap = computeTaskProgressMap([todo], [], todayStr);
-    const prog = progressMap[todo.id];
-    if (prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0) {
-      hintEl.innerText = `現在の残り範囲: ${prog.remainingScope.remainingLabel}`;
-      hintEl.classList.remove('hidden');
-    } else {
-      hintEl.classList.add('hidden');
-    }
-  }
-
-  function setNowIntDurationPreset(mins) {
-    const input = document.getElementById('nowIntDurationInput');
-    if (input) input.value = mins;
-  }
-
-  function submitNowInterrupt() {
-    const source = document.querySelector('input[name="nowIntSource"]:checked')?.value || 'custom';
-    const duration = parseInt(document.getElementById('nowIntDurationInput').value, 10);
-
-    if (isNaN(duration) || duration < 5 || duration > 240) {
-      return showToast('時間は5分〜240分の間で設定してください', 'error');
-    }
-
-    let title = '';
-    let todoId = null;
-    let extraMeta = {};
-
-    if (source === 'todo') {
-      const selectedTodoId = document.getElementById('nowIntTodoSelect').value;
-      const todo = (appState.todos || []).find(t => t.id === selectedTodoId);
-      if (!todo) {
-        return showToast('割り込ませるタスクを選択してください', 'error');
-      }
-      title = todo.title;
-      todoId = todo.id;
-
-      const todayStr = toDateString(new Date());
-      const progressMap = computeTaskProgressMap([todo], [], todayStr);
-      const prog = progressMap[todo.id];
-      if (prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0) {
-        const rem = prog.remainingScope;
-        const estDays = Math.max(1, Math.round((parseLocalDate(prog.endDate) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
-        const takeUnits = Math.max(1, Math.min(rem.remainingUnits, Math.ceil(rem.remainingUnits / estDays)));
-        const segStart = rem.remainingStart;
-        const segEnd = Math.min(rem.remainingEnd, segStart + takeUnits - 1);
-        extraMeta = {
-          dailyAmount: formatDailyScopeLabel(rem, segStart, segEnd, takeUnits),
-          allocatedUnits: takeUnits,
-          rangeStart: segStart,
-          rangeEnd: segEnd
+      if (slot.end <= 24 * 60) {
+        const updatedTask = {
+          ...task,
+          startTime: minutesToTime(slot.start),
+          endTime: minutesToTime(slot.end)
         };
+        keptTasks.push(updatedTask);
+        occupiedToday.push({ start: slot.start, end: slot.end, isTask: true });
+        if (!firstShiftedId) firstShiftedId = updatedTask.id;
+        cursorMin = slot.end + TASK_GAP_MINUTES;
+        shiftedCount++;
+      } else {
+        if (!appState.schedule[tomorrowStr]) appState.schedule[tomorrowStr] = [];
+        const occupiedTomorrow = appState.schedule[tomorrowStr].map(t => ({
+          start: timeToMinutes(t.startTime),
+          end: timeToMinutes(t.endTime),
+          isTask: !isFixedBlock(t)
+        }));
+        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 7 * 60, duration, occupiedTomorrow, true);
+        if (tomorrowSlot.end <= 24 * 60) {
+          appState.schedule[tomorrowStr].push({
+            ...task,
+            startTime: minutesToTime(tomorrowSlot.start),
+            endTime: minutesToTime(tomorrowSlot.end)
+          });
+          movedToTomorrowCount++;
+        }
       }
-    } else {
-      title = document.getElementById('nowIntTitleInput').value.trim();
-      if (!title) {
-        return showToast('予定・行動名を入力してください', 'error');
-      }
-    }
+    });
 
-    closeNowInterruptModal();
-    executeInterruptAtNow(title, duration, todoId, extraMeta);
+    keptTasks.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+    appState.schedule[todayStr] = keptTasks;
+
+    appState.selectedDate = now;
+    appState.currentCalendarDate = new Date(now.getFullYear(), now.getMonth(), 1);
+    focusedEventId = firstShiftedId;
+
+    saveData();
+    updateUI();
+    scrollToCurrentTime();
+
+    const nowLabel = minutesToTime(nowMin);
+    let msg = `現時刻（${nowLabel}）に合わせて ${shiftedCount}件 のタスクをずらしました（タスク間${TASK_GAP_MINUTES}分確保）`;
+    if (movedToTomorrowCount > 0) {
+      msg += `・${movedToTomorrowCount}件は翌日へ繰り越しました`;
+    }
+    showToast(msg, 'success');
   }
 
   // --- タスク追加・詳細設定モーダル ---
+  function renderAiPlanPreviewBox(planData) {
+    const box = document.getElementById('aiPlanPreviewBox');
+    if (!box) return;
+
+    if (!planData) {
+      box.innerHTML = `
+        <p class="text-gray-500 leading-relaxed">
+          保存時にAIが自動でネット上のデータを検索し、<strong>「合計の予想時間」「1日あたりの時間配分」「具体的な学習範囲（ページ・単元）」</strong>を設定します。
+        </p>
+      `;
+      return;
+    }
+
+    const sourcesHtml = (planData.webSources && planData.webSources.length > 0)
+      ? `<div class="text-[10px] text-sky-700 flex items-center gap-1 flex-wrap pt-1 border-t border-indigo-100">
+          <i class="fa-solid fa-link"></i> 参照元: ${planData.webSources.map(s => `<span class="bg-sky-50 px-1.5 py-0.2 rounded border border-sky-200">${escapeHtml(s)}</span>`).join(' ')}
+        </div>`
+      : '';
+
+    box.innerHTML = `
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">
+          合計目安: 約${planData.estimatedMinutes}分
+        </span>
+        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-100 text-sky-800">
+          1日配分: 約${planData.dailyMinutes}分/日
+        </span>
+        <span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
+          設定範囲: ${escapeHtml(planData.scopeSummary)}
+        </span>
+      </div>
+      <p class="text-[11px] text-gray-700 leading-relaxed">${escapeHtml(planData.researchNote)}</p>
+      ${sourcesHtml}
+    `;
+  }
+
   function openTodoModal(editTodoId = null) {
     closeSidebarOnMobileIfOpen();
 
     const editIdInput = document.getElementById('todoEditId');
     const titleInput = document.getElementById('todoModalTitle');
     const deadlineInput = document.getElementById('todoModalDeadline');
-    const durationSelect = document.getElementById('todoModalDuration');
     const memoInput = document.getElementById('todoModalMemo');
     const headingEl = document.getElementById('todoModalHeading');
     const submitTextEl = document.getElementById('todoModalSubmitText');
 
     const todayStr = toDateString(new Date());
+    modalDraftAiPlan = null;
 
     if (editTodoId) {
       const target = (appState.todos || []).find(t => t.id === editTodoId);
       if (target) {
         headingEl.innerText = 'タスクの設定を編集';
-        submitTextEl.innerText = '変更を保存';
+        submitTextEl.innerText = 'AI再参照して保存';
         editIdInput.value = target.id;
         titleInput.value = target.title || '';
         deadlineInput.value = target.deadline || todayStr;
-        durationSelect.value = target.estimatedMinutes ? String(target.estimatedMinutes) : '';
         memoInput.value = target.memo || '';
 
         const prioVal = target.priority || 'normal';
         const prioRadio = document.querySelector(`input[name="todoModalPriority"][value="${prioVal}"]`);
         if (prioRadio) prioRadio.checked = true;
+
+        if (target.estimatedMinutes || target.scopeSummary) {
+          modalDraftAiPlan = {
+            estimatedMinutes: target.estimatedMinutes || 60,
+            dailyMinutes: target.dailyMinutes || 60,
+            scopeSummary: target.scopeSummary || 'AI設定済み',
+            researchNote: target.researchNote || 'ネット上のデータを参照して設定済みです',
+            dailyPlanSteps: target.dailyPlanSteps || [],
+            webSources: target.webSources || []
+          };
+        }
+        renderAiPlanPreviewBox(modalDraftAiPlan);
       }
     } else {
       headingEl.innerText = 'タスクを追加・設定';
-      submitTextEl.innerText = 'タスクを追加';
+      submitTextEl.innerText = 'AIで設定して保存';
       editIdInput.value = '';
       titleInput.value = '';
-      deadlineInput.value = todayStr;
-      durationSelect.value = '';
+      deadlineInput.value = addDaysToDateStr(todayStr, 6);
       memoInput.value = '';
 
       const defaultPrio = document.querySelector('input[name="todoModalPriority"][value="normal"]');
       if (defaultPrio) defaultPrio.checked = true;
+      renderAiPlanPreviewBox(null);
     }
 
     const modal = document.getElementById('todoModal');
@@ -2021,12 +1465,42 @@
     if (input) input.value = targetStr;
   }
 
-  function saveTodoFromModal() {
+  async function previewAiWebPlanInModal() {
+    const title = document.getElementById('todoModalTitle').value.trim();
+    const deadline = document.getElementById('todoModalDeadline').value;
+    const memo = document.getElementById('todoModalMemo').value.trim();
+
+    if (!title || !deadline) {
+      return showToast('先にタスク名と期限日を入力してください', 'error');
+    }
+
+    const box = document.getElementById('aiPlanPreviewBox');
+    box.innerHTML = `
+      <div class="flex items-center gap-2 py-2 text-indigo-700 font-bold text-xs">
+        <i class="fa-solid fa-circle-notch fa-spin"></i>
+        <span>ネット上のデータを検索して時間配分と範囲を計算中...</span>
+      </div>
+    `;
+
+    try {
+      const plan = await analyzeTaskWithWebSearch(title, deadline, memo);
+      modalDraftAiPlan = {
+        ...plan,
+        _key: `${title}|${deadline}|${memo}`
+      };
+      renderAiPlanPreviewBox(modalDraftAiPlan);
+      showToast('ネット上のデータを参照して時間配分・範囲を試算しました！', 'success');
+    } catch (e) {
+      console.error("Preview Web Plan Error:", e);
+      renderAiPlanPreviewBox(null);
+      showToast('ネット参照試算エラー: ' + e.message, 'error');
+    }
+  }
+
+  async function saveTodoFromModal() {
     const editId = document.getElementById('todoEditId').value;
     const title = document.getElementById('todoModalTitle').value.trim();
     const deadline = document.getElementById('todoModalDeadline').value;
-    const durationRaw = document.getElementById('todoModalDuration').value;
-    const estimatedMinutes = durationRaw ? parseInt(durationRaw, 10) : null;
     const priority = document.querySelector('input[name="todoModalPriority"]:checked')?.value || 'normal';
     const memo = document.getElementById('todoModalMemo').value.trim();
 
@@ -2034,25 +1508,68 @@
       return showToast('タスク名と期限日を入力してください', 'error');
     }
 
+    const currentKey = `${title}|${deadline}|${memo}`;
+    let aiPlan = (modalDraftAiPlan && modalDraftAiPlan._key === currentKey) ? modalDraftAiPlan : null;
+
+    if (!aiPlan) {
+      const overlay = document.getElementById('loadingOverlay');
+      const loadingTitle = document.getElementById('loadingTitle');
+      const loadingSub = document.getElementById('loadingSub');
+      loadingTitle.innerText = 'AIがネット上のデータを参照中...';
+      loadingSub.innerText = `「${title}」のページ数・章構成・標準所要時間をネット検索し、時間配分と範囲を設定しています`;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+
+      try {
+        aiPlan = await analyzeTaskWithWebSearch(title, deadline, memo);
+      } catch (e) {
+        console.error("Analyze Task Error:", e);
+        const todayStr = toDateString(new Date());
+        const daysCount = Math.max(1, Math.round((parseLocalDate(deadline >= todayStr ? deadline : todayStr) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
+        aiPlan = {
+          estimatedMinutes: daysCount * 60,
+          dailyMinutes: 60,
+          scopeSummary: memo || 'AI自動配分範囲',
+          researchNote: '標準的な学習時間目安をもとに配分しました',
+          dailyPlanSteps: [],
+          webSources: []
+        };
+        showToast('ネット参照に一部失敗したため標準配分で保存しました', 'info');
+      } finally {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      }
+    }
+
     if (editId) {
       const target = (appState.todos || []).find(t => t.id === editId);
       if (target) {
         target.title = title;
         target.deadline = deadline;
-        target.estimatedMinutes = estimatedMinutes;
+        target.estimatedMinutes = aiPlan.estimatedMinutes;
+        target.dailyMinutes = aiPlan.dailyMinutes;
+        target.scopeSummary = aiPlan.scopeSummary;
+        target.researchNote = aiPlan.researchNote;
+        target.dailyPlanSteps = aiPlan.dailyPlanSteps || [];
+        target.webSources = aiPlan.webSources || [];
         target.priority = priority;
         target.memo = memo;
       }
       closeTodoModal();
       saveData();
       updateUI();
-      showToast(`「${title}」を更新しました`, 'success');
+      showToast(`「${title}」を更新しました（合計約${aiPlan.estimatedMinutes}分 / ${aiPlan.scopeSummary}）`, 'success');
     } else {
       appState.todos.push({
         id: generateId(),
         title,
         deadline,
-        estimatedMinutes,
+        estimatedMinutes: aiPlan.estimatedMinutes,
+        dailyMinutes: aiPlan.dailyMinutes,
+        scopeSummary: aiPlan.scopeSummary,
+        researchNote: aiPlan.researchNote,
+        dailyPlanSteps: aiPlan.dailyPlanSteps || [],
+        webSources: aiPlan.webSources || [],
         priority,
         memo,
         completed: false
@@ -2060,7 +1577,7 @@
       closeTodoModal();
       saveData();
       updateUI();
-      showToast(`「${title}」をタスクに追加しました`, 'success');
+      showToast(`ネット上のデータを参照し「${title}」の時間配分・範囲を設定しました！`, 'success');
     }
   }
 
@@ -2312,24 +1829,6 @@
     showToast(`${formatShortDate(dateStr)} の「${routine.name}」を復元しました`, 'success');
   }
 
-  function excludeTeacherFixedOnDate(broadcastId, dateStr, title) {
-    pushHistoryState();
-    if (!appState.excludedBroadcastDates || typeof appState.excludedBroadcastDates !== 'object') {
-      appState.excludedBroadcastDates = {};
-    }
-    if (!Array.isArray(appState.excludedBroadcastDates[broadcastId])) {
-      appState.excludedBroadcastDates[broadcastId] = [];
-    }
-    if (!appState.excludedBroadcastDates[broadcastId].includes(dateStr)) {
-      appState.excludedBroadcastDates[broadcastId].push(dateStr);
-    }
-    if (focusedEventId === broadcastId) focusedEventId = null;
-
-    saveData();
-    updateUI();
-    showToast(`${formatShortDate(dateStr)} の「${title}」を削除しました（「戻る」で復元できます）`, 'info');
-  }
-
   function clearSelectedDaySchedule() {
     const dateStr = toDateString(appState.selectedDate);
     const list = appState.schedule[dateStr] || [];
@@ -2351,15 +1850,7 @@
   }
 
   // --- 初期化 ---
-  document.addEventListener('DOMContentLoaded', async () => {
-    appState.role = localStorage.getItem('ai_arch_role') || 'student';
-    appState.studentCourse = localStorage.getItem('ai_arch_student_course') || 'SG_BUN';
-    appState.classCode = localStorage.getItem('ai_arch_class_code') || '';
-    appState.joinedClassCode = localStorage.getItem('ai_arch_joined_class') || '';
-    appState.ownBroadcasts = JSON.parse(localStorage.getItem('ai_arch_own_broadcasts')) || [];
-    appState.teacherBroadcasts = JSON.parse(localStorage.getItem('ai_arch_teacher_broadcasts')) || [];
-    appState.excludedBroadcastDates = JSON.parse(localStorage.getItem('ai_arch_excluded_broadcast_dates')) || {};
-
+  document.addEventListener('DOMContentLoaded', () => {
     const savedQuickButtonsRaw = localStorage.getItem('ai_arch_quick_buttons');
     if (savedQuickButtonsRaw === null) {
       appState.quickButtons = [...DEFAULT_QUICK_BUTTONS];
@@ -2383,11 +1874,6 @@
     labelsContainer.innerHTML = labelsHtml;
 
     updateUI();
-
-    if (appState.role === 'student' && appState.joinedClassCode && window.fetchBroadcastsForStudent) {
-      await window.fetchBroadcastsForStudent(appState.joinedClassCode);
-      updateUI();
-    }
     
     setTimeout(scrollToCurrentTime, 100);
     setInterval(renderTimeline, 60000);
@@ -2475,7 +1961,7 @@
         barContainer.innerHTML = buttons.map(b => `
           <button type="button" onclick="triggerQuickInterrupt('${b.id}')" class="inline-flex items-center gap-1.5 bg-white hover:bg-orange-500 text-orange-900 hover:text-white border border-orange-300 px-3 py-1 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap active:scale-95">
             <i class="fa-solid ${b.icon || 'fa-bolt'}"></i>
-            <span>${b.label}</span>
+            <span>${escapeHtml(b.label)}</span>
             <span class="text-[10px] opacity-80 font-bold">(${b.duration}分)</span>
           </button>
         `).join('');
@@ -2496,7 +1982,7 @@
               <div class="w-8 h-8 rounded-lg bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0">
                 <i class="fa-solid ${b.icon || 'fa-bolt'}"></i>
               </div>
-              <span class="font-bold text-gray-800 text-sm truncate">${b.label}</span>
+              <span class="font-bold text-gray-800 text-sm truncate">${escapeHtml(b.label)}</span>
             </div>
             <div class="flex items-center gap-1.5 flex-shrink-0">
               <input type="number" min="5" max="240" step="5" value="${b.duration}" onchange="updateQuickButtonDuration('${b.id}', this.value)" class="w-16 px-2 py-1 border border-orange-300 rounded text-xs font-extrabold text-center bg-white text-orange-900 outline-none" title="時間を変更（分）">
@@ -2527,16 +2013,7 @@
         const s = timeToMinutes(r.start);
         let e = timeToMinutes(r.end);
         if (e <= s) e = 24 * 60;
-        intervals.push({ start: s, end: e });
-      }
-    });
-
-    getActiveTeacherBroadcasts().forEach(b => {
-      if (isTeacherFixedActiveOnDate(b, dateStr)) {
-        const s = timeToMinutes(b.startTime);
-        let e = timeToMinutes(b.endTime);
-        if (e <= s) e = 24 * 60;
-        intervals.push({ start: s, end: e });
+        intervals.push({ start: s, end: e, isTask: false });
       }
     });
 
@@ -2545,7 +2022,7 @@
         const s = timeToMinutes(item.startTime);
         let e = timeToMinutes(item.endTime);
         if (e <= s) e = 24 * 60;
-        intervals.push({ start: s, end: e });
+        intervals.push({ start: s, end: e, isTask: false });
       }
     });
 
@@ -2555,7 +2032,15 @@
 
   function getFreeSlotsForDate(dateStr, minStartMinutes = 7 * 60, maxEndMinutes = 23 * 60, extraOccupied = []) {
     const fixed = getFixedBlockedIntervalsForDate(dateStr);
-    const merged = [...fixed, ...extraOccupied]
+    const expandedExtra = extraOccupied.map(iv => {
+      const gap = iv.isTask ? TASK_GAP_MINUTES : 0;
+      return {
+        start: iv.start - gap,
+        end: iv.end + gap
+      };
+    });
+
+    const merged = [...fixed, ...expandedExtra]
       .map(iv => ({
         start: Math.max(minStartMinutes, iv.start),
         end: Math.min(maxEndMinutes, iv.end)
@@ -2586,7 +2071,7 @@
     return freeSlots;
   }
 
-  function findNextAvailableSlot(dateStr, desiredStartMin, durationMin, occupiedIntervals) {
+  function findNextAvailableSlot(dateStr, desiredStartMin, durationMin, occupiedIntervals, isNewTask = true) {
     const fixedIntervals = getFixedBlockedIntervalsForDate(dateStr);
     const allBlocks = [...fixedIntervals, ...occupiedIntervals].sort((a, b) => a.start - b.start);
 
@@ -2596,8 +2081,9 @@
       moved = false;
       const candidateEnd = candidateStart + durationMin;
       for (const blk of allBlocks) {
-        if (candidateStart < blk.end && candidateEnd > blk.start) {
-          candidateStart = blk.end;
+        const gap = (isNewTask && blk.isTask) ? TASK_GAP_MINUTES : 0;
+        if (candidateStart < blk.end + gap && candidateEnd > blk.start - gap) {
+          candidateStart = blk.end + gap;
           moved = true;
           break;
         }
@@ -2690,32 +2176,34 @@
 
     const occupiedToday = keptTasks.map(t => ({
       start: timeToMinutes(t.startTime),
-      end: timeToMinutes(t.endTime)
+      end: timeToMinutes(t.endTime),
+      isTask: !isFixedBlock(t)
     }));
 
-    let cursorMin = intEndMin;
+    let cursorMin = intEndMin + TASK_GAP_MINUTES;
     let shiftedCount = 0;
     let movedToTomorrowCount = 0;
     const tomorrowStr = addDaysToDateStr(todayStr, 1);
 
     tasksToSlide.forEach(({ task, duration }) => {
-      const slot = findNextAvailableSlot(todayStr, cursorMin, duration, occupiedToday);
+      const slot = findNextAvailableSlot(todayStr, cursorMin, duration, occupiedToday, true);
       if (slot.end <= 24 * 60) {
         keptTasks.push({
           ...task,
           startTime: minutesToTime(slot.start),
           endTime: minutesToTime(slot.end)
         });
-        occupiedToday.push({ start: slot.start, end: slot.end });
-        cursorMin = slot.end;
+        occupiedToday.push({ start: slot.start, end: slot.end, isTask: true });
+        cursorMin = slot.end + TASK_GAP_MINUTES;
         shiftedCount++;
       } else {
         if (!appState.schedule[tomorrowStr]) appState.schedule[tomorrowStr] = [];
         const occupiedTomorrow = appState.schedule[tomorrowStr].map(t => ({
           start: timeToMinutes(t.startTime),
-          end: timeToMinutes(t.endTime)
+          end: timeToMinutes(t.endTime),
+          isTask: !isFixedBlock(t)
         }));
-        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 7 * 60, duration, occupiedTomorrow);
+        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 7 * 60, duration, occupiedTomorrow, true);
         if (tomorrowSlot.end <= 24 * 60) {
           appState.schedule[tomorrowStr].push({
             ...task,
@@ -2747,551 +2235,6 @@
     showToast(msg, 'success');
   }
 
-  // --- アカウント種別・教員パネル・生徒連携UIの描画 ---
-  function renderRoleAndBroadcastUI() {
-    const isTeacher = appState.role === 'teacher';
-    const myCourseLabel = COURSE_LABELS[appState.studentCourse] || 'SG（文）';
-
-    const roleHeaderBadge = document.getElementById('roleHeaderBadge');
-    if (roleHeaderBadge) {
-      if (isTeacher) {
-        roleHeaderBadge.innerText = '教員用';
-        roleHeaderBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-teal-50 text-teal-800 border border-teal-300';
-      } else {
-        roleHeaderBadge.innerText = `生徒用・${myCourseLabel}`;
-        roleHeaderBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200';
-      }
-    }
-
-    const userRoleLabel = document.getElementById('userRoleLabel');
-    const userAvatarIcon = document.getElementById('userAvatarIcon');
-    const teacherClassCodeBox = document.getElementById('teacherClassCodeBox');
-    const settingsClassCode = document.getElementById('settingsClassCode');
-    const sidebarClassCode = document.getElementById('sidebarClassCode');
-    const teacherPanel = document.getElementById('teacherPanel');
-    const studentClassLinkSection = document.getElementById('studentClassLinkSection');
-    const studentBroadcastBanner = document.getElementById('studentBroadcastBanner');
-
-    if (isTeacher) {
-      if (userRoleLabel) {
-        userRoleLabel.innerText = '教員アカウント';
-        userRoleLabel.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-teal-100 text-teal-900';
-      }
-      if (userAvatarIcon) {
-        userAvatarIcon.className = 'w-10 h-10 rounded-full bg-teal-100 text-teal-700 flex items-center justify-center font-bold text-base border border-teal-200 flex-shrink-0';
-        userAvatarIcon.innerHTML = '<i class="fa-solid fa-chalkboard-user"></i>';
-      }
-      if (teacherClassCodeBox) teacherClassCodeBox.classList.remove('hidden');
-      if (settingsClassCode) settingsClassCode.innerText = appState.classCode || '------';
-      if (sidebarClassCode) sidebarClassCode.innerText = appState.classCode || '------';
-      if (teacherPanel) teacherPanel.classList.remove('hidden');
-
-      if (studentClassLinkSection) studentClassLinkSection.classList.add('hidden');
-      if (studentBroadcastBanner) studentBroadcastBanner.classList.add('hidden');
-
-      renderTeacherOwnBroadcastsList();
-    } else {
-      if (userRoleLabel) {
-        userRoleLabel.innerText = `生徒 (${myCourseLabel})`;
-        userRoleLabel.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded bg-indigo-100 text-indigo-800';
-      }
-      if (userAvatarIcon) {
-        userAvatarIcon.className = 'w-10 h-10 rounded-full bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold text-base border border-indigo-200 flex-shrink-0';
-        userAvatarIcon.innerHTML = '<i class="fa-solid fa-user-graduate"></i>';
-      }
-      if (teacherClassCodeBox) teacherClassCodeBox.classList.add('hidden');
-      if (teacherPanel) teacherPanel.classList.add('hidden');
-
-      if (studentClassLinkSection) studentClassLinkSection.classList.remove('hidden');
-
-      ['SG_BUN', 'SG_BUTSURI', 'SG_SEIBUTSU'].forEach(cKey => {
-        const btn = document.getElementById(`courseBtn-${cKey}`);
-        if (!btn) return;
-        if (appState.studentCourse === cKey) {
-          btn.className = 'student-course-btn py-2 px-2 rounded-lg border border-indigo-600 bg-indigo-600 text-white text-xs font-extrabold shadow-sm transition-all';
-        } else {
-          btn.className = 'student-course-btn py-2 px-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:bg-gray-100 text-xs font-bold transition-all';
-        }
-      });
-
-      const linkCourseNameEl = document.getElementById('linkSectionCourseName');
-      if (linkCourseNameEl) linkCourseNameEl.innerText = myCourseLabel;
-
-      const connectedBox = document.getElementById('connectedClassStatus');
-      const connectedLabel = document.getElementById('connectedClassCodeLabel');
-      const joinInput = document.getElementById('joinClassCodeInput');
-
-      if (appState.joinedClassCode) {
-        if (connectedBox) connectedBox.classList.remove('hidden');
-        if (connectedLabel) connectedLabel.innerText = appState.joinedClassCode;
-        if (joinInput) joinInput.value = appState.joinedClassCode;
-      } else {
-        if (connectedBox) connectedBox.classList.add('hidden');
-      }
-
-      const activeBroadcasts = getActiveTeacherBroadcasts();
-      const countEl = document.getElementById('studentBroadcastCount');
-      const previewEl = document.getElementById('studentBroadcastPreview');
-      const shortCourseEl = document.getElementById('studentCourseShortLabel');
-
-      if (studentBroadcastBanner && activeBroadcasts.length > 0) {
-        studentBroadcastBanner.classList.remove('hidden');
-        if (shortCourseEl) shortCourseEl.innerText = myCourseLabel;
-        countEl.innerText = activeBroadcasts.length;
-        previewEl.innerHTML = activeBroadcasts.map(b => `
-          <div class="bg-white/90 px-2 py-1 rounded border border-teal-200/70 flex justify-between items-center gap-1">
-            <span class="font-bold truncate">${b.title}</span>
-            <span class="text-[10px] text-teal-700 whitespace-nowrap">${b.examDate ? '試験:' + formatShortDate(b.examDate) : formatShortDate(b.startDate) + '〜' + formatShortDate(b.endDate)}</span>
-          </div>
-        `).join('');
-      } else if (studentBroadcastBanner) {
-        studentBroadcastBanner.classList.add('hidden');
-      }
-    }
-  }
-
-  function renderTeacherOwnBroadcastsList() {
-    const container = document.getElementById('teacherBroadcastsSidebarList');
-    if (!container) return;
-    const todayStr = toDateString(new Date());
-    const list = appState.ownBroadcasts || [];
-
-    if (list.length === 0) {
-      container.innerHTML = `<p class="text-[10px] text-teal-700/80 text-center py-1">現在配信中のスケジュールはありません</p>`;
-      return;
-    }
-
-    container.innerHTML = list.map(b => {
-      const isExpired = b.endDate < todayStr;
-      const courseTag = COURSE_LABELS[b.targetCourse || 'ALL'] || '全コース共通';
-      return `
-      <div class="bg-white px-2.5 py-1.5 rounded border ${isExpired ? 'border-gray-200 opacity-60' : 'border-teal-200'} flex justify-between items-center gap-1 text-[11px]">
-        <div class="truncate">
-          <div class="flex items-center gap-1">
-            <span class="text-[9px] font-extrabold px-1 py-0.2 rounded bg-teal-100 text-teal-800 whitespace-nowrap">${courseTag}</span>
-            <span class="font-bold text-gray-800 truncate">${b.title}</span>
-          </div>
-          <div class="text-[10px] ${isExpired ? 'text-gray-400' : 'text-teal-700 font-bold'} mt-0.5">
-            ${formatShortDate(b.startDate)}〜${formatShortDate(b.endDate)} ${isExpired ? '(期間終了)' : ''}
-          </div>
-        </div>
-        <button type="button" onclick="deleteTeacherBroadcast('${b.id}')" class="text-red-400 hover:text-red-600 p-1" title="配信削除">
-          <i class="fa-solid fa-trash-can"></i>
-        </button>
-      </div>
-      `;
-    }).join('');
-  }
-
-  function copyClassCode() {
-    if (!appState.classCode) return;
-    navigator.clipboard.writeText(appState.classCode).then(() => {
-      showToast(`クラスコード「${appState.classCode}」をコピーしました`, 'success');
-    }).catch(() => {
-      showToast(`クラスコード: ${appState.classCode}`, 'info');
-    });
-  }
-
-  // --- 教員用：通常スケジュール配信モーダル操作 ---
-  function openTeacherBroadcastModal() {
-    if (appState.role !== 'teacher') return;
-    closeSidebarOnMobileIfOpen();
-    const todayStr = toDateString(new Date());
-    document.getElementById('bcTitle').value = '';
-    document.getElementById('bcTargetCourse').value = 'ALL';
-    document.getElementById('bcStartDate').value = todayStr;
-    document.getElementById('bcEndDate').value = addDaysToDateStr(todayStr, 6);
-    toggleBcModeFields();
-
-    const modal = document.getElementById('teacherBroadcastModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-
-  function closeTeacherBroadcastModal() {
-    const modal = document.getElementById('teacherBroadcastModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-
-  function toggleBcModeFields() {
-    const mode = document.querySelector('input[name="bcMode"]:checked')?.value || 'daily_task';
-    const dailyFields = document.getElementById('bcDailyTaskFields');
-    const fixedFields = document.getElementById('bcFixedTimeFields');
-    if (mode === 'fixed_event') {
-      dailyFields.classList.add('hidden');
-      fixedFields.classList.remove('hidden');
-    } else {
-      dailyFields.classList.remove('hidden');
-      fixedFields.classList.add('hidden');
-    }
-  }
-
-  async function submitTeacherBroadcast() {
-    if (appState.role !== 'teacher') return;
-    const title = document.getElementById('bcTitle').value.trim();
-    const targetCourse = document.getElementById('bcTargetCourse').value || 'ALL';
-    const startDate = document.getElementById('bcStartDate').value;
-    const endDate = document.getElementById('bcEndDate').value;
-    const mode = document.querySelector('input[name="bcMode"]:checked')?.value || 'daily_task';
-    const durationMinutes = parseInt(document.getElementById('bcDuration').value || '60', 10);
-    const startTime = document.getElementById('bcStartTime').value || '16:00';
-    const endTime = document.getElementById('bcEndTime').value || '17:00';
-
-    if (!title || !startDate || !endDate) {
-      return showToast('タイトルと適用期間（開始日・終了日）を入力してください', 'error');
-    }
-    if (endDate < startDate) {
-      return showToast('終了日は開始日以降の日付を指定してください', 'error');
-    }
-    if (mode === 'fixed_event' && endTime <= startTime) {
-      return showToast('終了時刻は開始時刻より後に設定してください', 'error');
-    }
-
-    const newBroadcast = {
-      id: generateId(),
-      title,
-      targetCourse,
-      startDate,
-      endDate,
-      mode,
-      durationMinutes,
-      startTime,
-      endTime,
-      createdAt: new Date().toISOString()
-    };
-
-    appState.ownBroadcasts = [newBroadcast, ...(appState.ownBroadcasts || [])];
-    localStorage.setItem('ai_arch_own_broadcasts', JSON.stringify(appState.ownBroadcasts));
-
-    try {
-      if (window.syncTeacherOwnClassDoc) {
-        await window.syncTeacherOwnClassDoc();
-      }
-      closeTeacherBroadcastModal();
-      updateUI();
-      showToast(`「${title}」（${COURSE_LABELS[targetCourse]}）を配信しました`, 'success');
-    } catch (e) {
-      showToast('配信の保存に失敗しました: ' + e.message, 'error');
-    }
-  }
-
-  async function deleteTeacherBroadcast(bcId) {
-    appState.ownBroadcasts = (appState.ownBroadcasts || []).filter(b => b.id !== bcId);
-    localStorage.setItem('ai_arch_own_broadcasts', JSON.stringify(appState.ownBroadcasts));
-    try {
-      if (window.syncTeacherOwnClassDoc) {
-        await window.syncTeacherOwnClassDoc();
-      }
-      updateUI();
-      showToast('配信スケジュールを削除しました', 'info');
-    } catch (e) {
-      showToast('削除の同期に失敗しました: ' + e.message, 'error');
-    }
-  }
-
-  // --- 生徒用：教員クラスコード連携 ---
-  async function connectToTeacherClass() {
-    if (appState.role !== 'student') return;
-    const code = document.getElementById('joinClassCodeInput').value.trim().toUpperCase();
-    if (!code) return showToast('クラスコードを入力してください', 'error');
-
-    if (window.fetchBroadcastsForStudent) {
-      const res = await window.fetchBroadcastsForStudent(code);
-      if (!res.ok) {
-        return showToast(res.error || 'クラス連携に失敗しました', 'error');
-      }
-      appState.joinedClassCode = code;
-      localStorage.setItem('ai_arch_joined_class', code);
-      saveData();
-      updateUI();
-      const myCourseLabel = COURSE_LABELS[appState.studentCourse] || 'SG（文）';
-      showToast(`クラス（${code}）と連携しました！${myCourseLabel}向けの配信 ${res.count} 件を受信しました`, 'success');
-    }
-  }
-
-  function disconnectTeacherClass() {
-    appState.joinedClassCode = '';
-    appState.teacherBroadcasts = [];
-    localStorage.removeItem('ai_arch_joined_class');
-    localStorage.setItem('ai_arch_teacher_broadcasts', '[]');
-    document.getElementById('joinClassCodeInput').value = '';
-    saveData();
-    updateUI();
-    showToast('教員クラスとの連携を解除しました', 'info');
-  }
-
-  async function syncTeacherDataManual() {
-    if (appState.role !== 'student' || !appState.joinedClassCode || !window.fetchBroadcastsForStudent) return;
-    const res = await window.fetchBroadcastsForStudent(appState.joinedClassCode);
-    if (res.ok) {
-      updateUI();
-      showToast('最新の教員配信データを同期しました', 'success');
-    }
-  }
-
-  // --- 教員用：テスト時間割PDF読み込み＆AI解析 ---
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = reader.result || '';
-        const base64 = result.split(',')[1];
-        resolve(base64);
-      };
-      reader.onerror = err => reject(err);
-      reader.readAsDataURL(file);
-    });
-  }
-
-  async function handleExamFileUpload(event) {
-    if (appState.role !== 'teacher') return;
-    const file = event.target.files && event.target.files[0];
-    event.target.value = '';
-    if (!file) return;
-
-    if (file.size > 12 * 1024 * 1024) {
-      return showToast('ファイルサイズが大きすぎます（12MB以下にしてください）', 'error');
-    }
-
-    const overlay = document.getElementById('loadingOverlay');
-    const loadingTitle = document.getElementById('loadingTitle');
-    const loadingSub = document.getElementById('loadingSub');
-
-    loadingTitle.innerText = 'テスト時間割PDFをAIが解析中...';
-    loadingSub.innerText = '科目名・試験日・コース区分（SG文・SG物理・SG生物）を読み取っています';
-    overlay.classList.remove('hidden');
-    overlay.classList.add('flex');
-
-    try {
-      const base64Data = await fileToBase64(file);
-      const mimeType = file.type || 'application/pdf';
-      const now = new Date();
-      const todayStr = toDateString(now);
-
-      const extractPrompt = `あなたは教員をサポートするAIアシスタントです。添付された「テスト時間割（PDFまたは画像）」から、試験のタイトルと各科目の試験日・対象コース・テスト範囲を読み取ってください。
-
-【重要ルール】
-1. 現在の基準日は ${todayStr}（${now.getFullYear()}年）です。時間割に「月・日・曜日」しか書かれていない場合は、現在の年を補完し、必ず \`YYYY-MM-DD\` 形式で出力してください。
-2. 1日に複数科目の試験がある場合は、科目ごとに分けてすべてリストアップしてください。
-3. 「HR」「学活」「ホームルーム」「自習」「昼休み」など試験科目ではない時間は除外してください。
-4. 各科目の対象コース（\`targetCourse\`）を時間割の記載や科目名から自動判定し、以下の4つのいずれかを指定してください：
-   - \`"SG_BUN"\`: 文系・SG（文）・日本史/世界史/政治経済/古典探究など文系選択科目と記載されている場合
-   - \`"SG_BUTSURI"\`: 物理・SG（物理）・物理選択と記載されている場合
-   - \`"SG_SEIBUTSU"\`: 生物・SG（生物）・生物選択と記載されている場合
-   - \`"ALL"\`: 全コース共通科目、またはコース指定が特にない場合
-5. テスト範囲やメモが記載されていれば \`scope\` に簡潔に入れ、記載がなければ空文字 \`""\` にしてください。
-6. 出力は必ず以下のJSON形式のみとし、マークダウン記号を含めないこと。
-
-【出力JSON形式】
-{
-  "examTitle": "2学期期末テスト",
-  "subjects": [
-    { "subject": "数学Ⅰ", "examDate": "2026-11-25", "targetCourse": "ALL", "scope": "教科書p.50〜82" },
-    { "subject": "物理基礎", "examDate": "2026-11-26", "targetCourse": "SG_BUTSURI", "scope": "問題集p.12〜40" },
-    { "subject": "生物基礎", "examDate": "2026-11-26", "targetCourse": "SG_SEIBUTSU", "scope": "問題集p.10〜35" }
-  ]
-}`;
-
-      const response = await fetch('/api/schedule', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { inlineData: { mimeType: mimeType, data: base64Data } },
-              { text: extractPrompt }
-            ]
-          }],
-          generationConfig: {
-            temperature: 0.1,
-            responseMimeType: "application/json"
-          }
-        })
-      });
-
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error?.message || "HTTP Request failed with status " + response.status);
-      }
-
-      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-        throw new Error("PDFから情報を読み取れませんでした。鮮明なPDFまたは画像でお試しください。");
-      }
-
-      let aiText = data.candidates[0].content.parts[0].text.trim();
-      aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
-      const firstBrace = aiText.indexOf('{');
-      const lastBrace = aiText.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1) {
-        aiText = aiText.substring(firstBrace, lastBrace + 1);
-      }
-
-      const parsed = JSON.parse(aiText);
-      if (!parsed.subjects || !Array.isArray(parsed.subjects) || parsed.subjects.length === 0) {
-        throw new Error("時間割から試験科目を検出できませんでした");
-      }
-
-      parsedExamTitle = parsed.examTitle || '定期テスト';
-      parsedExamSubjects = parsed.subjects.map(s => ({
-        subject: s.subject || '',
-        examDate: s.examDate || todayStr,
-        targetCourse: COURSE_LABELS[s.targetCourse] ? s.targetCourse : 'ALL',
-        scope: s.scope || ''
-      }));
-
-      openExamModal();
-      showToast(`${parsedExamSubjects.length}科目の試験日程を読み取りました！`, 'success');
-
-    } catch (error) {
-      console.error("Exam PDF Parse Error:", error);
-      showToast('時間割の読み取りエラー: ' + error.message, 'error');
-    } finally {
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-    }
-  }
-
-  function openExamModal() {
-    closeSidebarOnMobileIfOpen();
-    document.getElementById('examModalTitle').innerText = `${parsedExamTitle} の生徒配信確認`;
-    renderExamSubjectsList();
-    const modal = document.getElementById('examModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  }
-
-  function closeExamModal() {
-    const modal = document.getElementById('examModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-
-  function getExamPeriodBounds(subjectsList) {
-    const dates = subjectsList.map(s => s.examDate).filter(Boolean).sort();
-    if (dates.length === 0) return { firstExamDate: null, lastExamDate: null };
-    return {
-      firstExamDate: dates[0],
-      lastExamDate: dates[dates.length - 1]
-    };
-  }
-
-  function renderExamSubjectsList() {
-    const container = document.getElementById('examSubjectsList');
-    const todayStr = toDateString(new Date());
-    const { firstExamDate, lastExamDate } = getExamPeriodBounds(parsedExamSubjects);
-
-    const noticeEl = document.getElementById('examLastDayNoticeText');
-    if (noticeEl && firstExamDate && lastExamDate) {
-      noticeEl.innerText = `試験期間: ${formatShortDate(firstExamDate)} 〜 ${formatShortDate(lastExamDate)}（テスト本番中も勉強を組み込み、最終日 ${formatShortDate(lastExamDate)} のみ勉強なし）`;
-    }
-
-    container.innerHTML = parsedExamSubjects.map((item, idx) => {
-      const rawStart = item.examDate ? addDaysToDateStr(item.examDate, -7) : todayStr;
-      const effectiveStart = rawStart < todayStr ? todayStr : rawStart;
-      const prepEnd = item.examDate ? addDaysToDateStr(item.examDate, -1) : todayStr;
-
-      return `
-      <div class="bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-2 relative">
-        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
-          <input type="text" value="${item.subject.replace(/"/g, '&quot;')}" onchange="updateExamSubject(${idx}, 'subject', this.value)" placeholder="科目名 (例: 数学)" class="flex-1 min-w-[120px] px-2.5 py-1.5 border border-gray-300 rounded-md text-xs md:text-sm font-bold bg-white outline-none focus:ring-2 focus:ring-teal-500">
-          
-          <select onchange="updateExamSubject(${idx}, 'targetCourse', this.value)" class="px-2 py-1.5 border border-teal-300 rounded-md text-xs font-extrabold text-teal-900 bg-teal-50/70 outline-none">
-            <option value="ALL" ${item.targetCourse === 'ALL' ? 'selected' : ''}>全コース共通</option>
-            <option value="SG_BUN" ${item.targetCourse === 'SG_BUN' ? 'selected' : ''}>SG（文）</option>
-            <option value="SG_BUTSURI" ${item.targetCourse === 'SG_BUTSURI' ? 'selected' : ''}>SG（物理）</option>
-            <option value="SG_SEIBUTSU" ${item.targetCourse === 'SG_SEIBUTSU' ? 'selected' : ''}>SG（生物）</option>
-          </select>
-
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] font-bold text-gray-500 whitespace-nowrap">試験日:</span>
-            <input type="date" value="${item.examDate}" onchange="updateExamSubject(${idx}, 'examDate', this.value)" class="px-2 py-1.5 border border-gray-300 rounded-md text-xs font-bold text-indigo-900 bg-white outline-none">
-          </div>
-
-          <button type="button" onclick="removeExamSubjectRow(${idx})" class="text-red-400 hover:text-red-600 p-1.5" title="削除">
-            <i class="fa-solid fa-trash-can text-xs"></i>
-          </button>
-        </div>
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <input type="text" value="${item.scope.replace(/"/g, '&quot;')}" onchange="updateExamSubject(${idx}, 'scope', this.value)" placeholder="テスト範囲メモ (任意: 教科書p.10〜30など)" class="flex-1 px-2.5 py-1 border border-gray-200 rounded text-xs bg-white outline-none">
-          <span class="text-[11px] font-bold text-teal-800 bg-teal-50 px-2 py-1 rounded border border-teal-200 whitespace-nowrap">
-            対策期間: ${formatShortDate(effectiveStart)} 〜 ${formatShortDate(prepEnd)}
-          </span>
-        </div>
-      </div>
-      `;
-    }).join('');
-  }
-
-  function updateExamSubject(idx, field, value) {
-    if (!parsedExamSubjects[idx]) return;
-    parsedExamSubjects[idx][field] = value;
-    if (field === 'examDate') renderExamSubjectsList();
-  }
-
-  function addExamSubjectRow() {
-    const defaultExamDate = addDaysToDateStr(toDateString(new Date()), 7);
-    parsedExamSubjects.push({ subject: '', examDate: defaultExamDate, targetCourse: 'ALL', scope: '' });
-    renderExamSubjectsList();
-  }
-
-  function removeExamSubjectRow(idx) {
-    parsedExamSubjects.splice(idx, 1);
-    renderExamSubjectsList();
-  }
-
-  async function confirmExamBroadcast() {
-    if (appState.role !== 'teacher') return;
-    const validSubjects = parsedExamSubjects.filter(s => s.subject.trim() && s.examDate);
-    if (validSubjects.length === 0) {
-      return showToast('1つ以上の科目と試験日を入力してください', 'error');
-    }
-
-    const todayStr = toDateString(new Date());
-    const { lastExamDate } = getExamPeriodBounds(validSubjects);
-
-    const newBroadcastItems = validSubjects.map(s => {
-      const startDate = addDaysToDateStr(s.examDate, -7);
-      let prepEndDate = addDaysToDateStr(s.examDate, -1);
-      if (lastExamDate && prepEndDate >= lastExamDate) {
-        prepEndDate = addDaysToDateStr(lastExamDate, -1);
-      }
-      if (prepEndDate < todayStr) {
-        prepEndDate = todayStr;
-      }
-
-      const scopeSuffix = s.scope.trim() ? ` [${s.scope.trim()}]` : '';
-      return {
-        id: generateId(),
-        title: `【テスト対策】${s.subject.trim()}${scopeSuffix}`,
-        subject: s.subject.trim(),
-        scope: s.scope.trim(),
-        mode: 'exam_prep',
-        targetCourse: s.targetCourse || 'ALL',
-        startDate: startDate < todayStr ? todayStr : startDate,
-        endDate: prepEndDate,
-        examDate: s.examDate,
-        lastExamDate: lastExamDate || s.examDate,
-        durationMinutes: 60,
-        createdAt: new Date().toISOString()
-      };
-    });
-
-    appState.ownBroadcasts = [...newBroadcastItems, ...(appState.ownBroadcasts || [])];
-    localStorage.setItem('ai_arch_own_broadcasts', JSON.stringify(appState.ownBroadcasts));
-
-    try {
-      if (window.syncTeacherOwnClassDoc) {
-        await window.syncTeacherOwnClassDoc();
-      }
-      closeExamModal();
-      updateUI();
-      showToast(`${newBroadcastItems.length}科目のテスト対策スケジュールをコース別に一斉配信しました！`, 'success');
-    } catch (e) {
-      showToast('テスト配信の保存に失敗しました: ' + e.message, 'error');
-    }
-  }
-
   // --- 学習用履歴アーカイブに実績を保存（固定スケジュールは除外） ---
   function archiveTasksToHistory() {
     if (!appState.history || typeof appState.history !== 'object') {
@@ -3307,15 +2250,11 @@
           const record = {
             id: t.id,
             todoId: t.todoId || null,
-            broadcastId: t.broadcastId || null,
             title: t.title,
             startTime: t.startTime,
             endTime: t.endTime,
             status: t.status,
-            dailyAmount: t.dailyAmount || null,
-            allocatedUnits: t.allocatedUnits || null,
-            rangeStart: t.rangeStart || null,
-            rangeEnd: t.rangeEnd || null
+            dailyAmount: t.dailyAmount || null
           };
           if (existingIdx !== -1) {
             appState.history[dateStr][existingIdx] = record;
@@ -3380,11 +2319,6 @@
 
   function saveData() {
     archiveTasksToHistory();
-    localStorage.setItem('ai_arch_role', appState.role);
-    localStorage.setItem('ai_arch_student_course', appState.studentCourse);
-    localStorage.setItem('ai_arch_class_code', appState.classCode);
-    localStorage.setItem('ai_arch_joined_class', appState.joinedClassCode);
-    localStorage.setItem('ai_arch_excluded_broadcast_dates', JSON.stringify(appState.excludedBroadcastDates || {}));
     localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
@@ -3398,7 +2332,6 @@
   }
 
   function updateUI() {
-    renderRoleAndBroadcastUI();
     renderQuickButtonsUI();
     renderRoutines();
     renderTodos();
@@ -3423,23 +2356,13 @@
     }
 
     const newlyCompletedTitles = [];
-    const todayStr = toDateString(new Date());
-    const progressMap = computeTaskProgressMap(appState.todos.filter(t => !t.completed), [], todayStr);
 
     appState.todos.forEach(todo => {
       if (todo.completed) return;
 
-      const prog = progressMap[todo.id];
-      if (prog && prog.remainingScope && prog.remainingScope.remainingUnits === 0 && prog.completedMinutes > 0) {
-        todo.completed = true;
-        newlyCompletedTitles.push(todo.title);
-        return;
-      }
-
       let relatedBlocks = allScheduledBlocks.filter(b => b.todoId && b.todoId === todo.id);
       if (relatedBlocks.length === 0) {
-        const cleanTitle = todo.title.replace(/^【テスト対策】/, '');
-        const baseKeyword = cleanTitle.split(/[\s \[0-9０-９]/)[0].trim();
+        const baseKeyword = todo.title.split(/[\s \[0-9０-９]/)[0].trim();
         if (baseKeyword.length >= 2) {
           relatedBlocks = allScheduledBlocks.filter(b => !b.todoId && b.title.includes(baseKeyword));
         }
@@ -3591,49 +2514,26 @@
 【過去3週間の実績データ】
 ${JSON.stringify(historyData, null, 2)}`;
 
-      const response = await fetch('/api/schedule', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: reviewPrompt }] }],
-          generationConfig: {
-            temperature: 0.3,
-            responseMimeType: "application/json"
-          }
-        })
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || "HTTP " + response.status);
-
-      let aiText = data.candidates[0].content.parts[0].text.trim();
-      aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
-      const firstBrace = aiText.indexOf('{');
-      const lastBrace = aiText.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1) {
-        aiText = aiText.substring(firstBrace, lastBrace + 1);
-      }
-
-      const parsed = JSON.parse(aiText);
+      const { parsed } = await callGeminiWithWebSearch(reviewPrompt, 0.3);
       const html = `
         <div class="space-y-3">
           <div class="bg-white p-3 rounded-lg border border-green-100">
             <div class="text-xs font-bold text-green-700 mb-1 flex items-center gap-1.5">
               <i class="fa-solid fa-thumbs-up"></i> 強み・うまくいっている点
             </div>
-            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${parsed.goodPoints || ''}</p>
+            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${escapeHtml(parsed.goodPoints || '')}</p>
           </div>
           <div class="bg-white p-3 rounded-lg border border-amber-100">
             <div class="text-xs font-bold text-amber-700 mb-1 flex items-center gap-1.5">
               <i class="fa-solid fa-magnifying-glass-chart"></i> 注意したいパターン
             </div>
-            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${parsed.cautionPoints || ''}</p>
+            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${escapeHtml(parsed.cautionPoints || '')}</p>
           </div>
           <div class="bg-indigo-50/70 p-3 rounded-lg border border-indigo-100">
             <div class="text-xs font-bold text-indigo-700 mb-1 flex items-center gap-1.5">
               <i class="fa-solid fa-user-tie"></i> 専属AIマネージャーからの提案
             </div>
-            <p class="text-xs md:text-sm text-indigo-950 font-medium leading-relaxed">${parsed.nextAdvice || ''}</p>
+            <p class="text-xs md:text-sm text-indigo-950 font-medium leading-relaxed">${escapeHtml(parsed.nextAdvice || '')}</p>
           </div>
         </div>
       `;
@@ -3641,7 +2541,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       contentEl.innerHTML = html;
     } catch (e) {
       console.error("Review Error:", e);
-      contentEl.innerHTML = `<p class="text-xs text-red-600 font-bold py-4 text-center">振り返りの生成に失敗しました: ${e.message}</p>`;
+      contentEl.innerHTML = `<p class="text-xs text-red-600 font-bold py-4 text-center">振り返りの生成に失敗しました: ${escapeHtml(e.message)}</p>`;
     }
   }
 
@@ -3692,7 +2592,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       <div class="bg-gray-50 px-3 py-2 rounded border border-gray-200 text-xs shadow-sm">
         <div class="flex justify-between items-center">
           <div class="truncate">
-            <div class="font-bold text-gray-700 text-sm">${r.name}</div>
+            <div class="font-bold text-gray-700 text-sm">${escapeHtml(r.name)}</div>
             <div class="text-[10px] text-gray-500 mt-0.5">${daysStr} | ${r.start}-${r.end}</div>
           </div>
           <button onclick="deleteRoutine('${r.id}')" class="text-red-400 hover:text-red-600 p-2" title="このルーティンを全日程から削除"><i class="fa-solid fa-xmark text-base"></i></button>
@@ -3755,7 +2655,7 @@ ${JSON.stringify(historyData, null, 2)}`;
             <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-gray-200 text-gray-700 whitespace-nowrap">${formatShortDate(selectedStr)}</span>
             <span class="text-[9px] font-bold text-gray-500 whitespace-nowrap">ルーティン</span>
           </div>
-          <div class="font-bold text-gray-700 truncate mt-0.5">${r.name} <span class="text-[10px] font-normal text-gray-500">(${r.start}-${r.end})</span></div>
+          <div class="font-bold text-gray-700 truncate mt-0.5">${escapeHtml(r.name)} <span class="text-[10px] font-normal text-gray-500">(${r.start}-${r.end})</span></div>
         </div>
         <button type="button" onclick="excludeRoutineOnDate('${r.id}', '${selectedStr}')" class="px-2 py-1 rounded bg-white hover:bg-red-50 text-red-500 hover:text-red-700 border border-gray-200 hover:border-red-200 text-[10px] font-extrabold whitespace-nowrap flex-shrink-0 transition-colors" title="${formatShortDate(selectedStr)}の分だけ削除">
           この日削除
@@ -3773,7 +2673,7 @@ ${JSON.stringify(historyData, null, 2)}`;
             <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded ${isSelectedDay ? 'bg-slate-700 text-white' : 'bg-slate-200 text-slate-800'} whitespace-nowrap">${formatShortDate(dateStr)}</span>
             <span class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">${item.startTime}-${item.endTime}</span>
           </div>
-          <div class="font-bold text-slate-800 truncate mt-0.5">${item.title}</div>
+          <div class="font-bold text-slate-800 truncate mt-0.5">${escapeHtml(item.title)}</div>
         </div>
         <button type="button" onclick="event.stopPropagation(); deleteScheduleBlock('${dateStr}', '${item.id}')" class="px-2 py-1 rounded bg-white hover:bg-red-50 text-red-500 hover:text-red-700 border border-gray-200 hover:border-red-200 text-[10px] font-extrabold whitespace-nowrap flex-shrink-0 transition-colors" title="${formatShortDate(dateStr)}のこの固定スケジュールを削除">
           削除
@@ -3808,7 +2708,6 @@ ${JSON.stringify(historyData, null, 2)}`;
     const countBadge = document.getElementById('todoCountBadge');
     const now = new Date();
     now.setHours(0,0,0,0);
-    const todayStr = toDateString(new Date());
 
     const activeList = appState.todos.filter(t => !t.completed);
     if (countBadge) {
@@ -3819,8 +2718,6 @@ ${JSON.stringify(historyData, null, 2)}`;
       c.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-2.5 bg-gray-50 rounded-lg border border-dashed border-gray-200">未完了のタスクはありません</p>`;
       return;
     }
-
-    const progressMap = computeTaskProgressMap(activeList, [], todayStr);
 
     c.innerHTML = activeList.map(t => {
       const target = parseLocalDate(t.deadline);
@@ -3835,27 +2732,28 @@ ${JSON.stringify(historyData, null, 2)}`;
             ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-gray-100 text-gray-600">低め</span>'
             : '');
       const durBadge = t.estimatedMinutes
-        ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">約${t.estimatedMinutes}分</span>`
+        ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">計${t.estimatedMinutes}分${t.dailyMinutes ? '・日' + t.dailyMinutes + '分' : ''}</span>`
         : '';
 
-      const prog = progressMap[t.id];
-      const remScopeBadge = (prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0)
-        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">残: ${prog.remainingScope.remainingLabel}</span>`
+      const scopeBadge = t.scopeSummary
+        ? `<div class="text-[10px] font-bold text-emerald-800 bg-emerald-50/90 border border-emerald-200/80 rounded px-1.5 py-0.5 mt-1 truncate" title="${escapeHtml(t.researchNote || t.scopeSummary)}">
+            <i class="fa-solid fa-globe text-[9px] text-emerald-600 mr-0.5"></i> ${escapeHtml(t.scopeSummary)}
+          </div>`
         : '';
 
       return `
-      <div onclick="openTodoModal('${t.id}')" class="flex justify-between items-center bg-white hover:bg-indigo-50/40 px-3 py-2 rounded-lg border border-indigo-100 shadow-sm cursor-pointer transition-colors">
+      <div onclick="openTodoModal('${t.id}')" class="flex justify-between items-start bg-white hover:bg-indigo-50/40 px-3 py-2 rounded-lg border border-indigo-100 shadow-sm cursor-pointer transition-colors">
         <div class="truncate pr-2 flex-1">
           <div class="flex items-center gap-1 flex-wrap">
             ${prioBadge}
-            <span class="font-bold text-gray-800 text-xs md:text-sm truncate">${t.title}</span>
+            <span class="font-bold text-gray-800 text-xs md:text-sm truncate">${escapeHtml(t.title)}</span>
           </div>
           <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
             <span class="text-[11px] ${color}">${t.deadline} (${daysText})</span>
             ${durBadge}
-            ${remScopeBadge}
           </div>
-          ${t.memo ? `<div class="text-[10px] text-gray-400 truncate mt-0.5">${t.memo}</div>` : ''}
+          ${scopeBadge}
+          ${t.memo ? `<div class="text-[10px] text-gray-400 truncate mt-0.5">${escapeHtml(t.memo)}</div>` : ''}
         </div>
         <button type="button" onclick="event.stopPropagation(); deleteTodo('${t.id}')" class="text-red-400 hover:text-red-600 p-1.5 flex-shrink-0" title="削除"><i class="fa-solid fa-xmark text-base"></i></button>
       </div>
@@ -3891,11 +2789,6 @@ ${JSON.stringify(historyData, null, 2)}`;
 
     const todayStr = toDateString(new Date());
     const selectedStr = toDateString(appState.selectedDate);
-    const activeBroadcasts = getActiveTeacherBroadcasts();
-
-    const examDatesSet = new Set(
-      activeBroadcasts.filter(b => b.mode === 'exam_prep' && b.examDate).map(b => b.examDate)
-    );
 
     for (let day = 1; day <= daysInMonth; day++) {
       const d = new Date(year, month, day);
@@ -3904,23 +2797,19 @@ ${JSON.stringify(historyData, null, 2)}`;
       const isSelected = dateStr === selectedStr;
       const isToday = dateStr === todayStr;
       const isPastDate = dateStr < todayStr;
-      const isExamDay = examDatesSet.has(dateStr);
-      const hasBroadcastOnDate = !isPastDate && activeBroadcasts.some(b => b.startDate <= dateStr && dateStr <= b.endDate);
-      const hasGeneratedTasks = !isPastDate && Array.isArray(appState.schedule[dateStr]) && appState.schedule[dateStr].some(
+      const hasTasks = !isPastDate && Array.isArray(appState.schedule[dateStr]) && appState.schedule[dateStr].some(
         t => !isFixedBlock(t)
       );
-      const hasTasks = hasGeneratedTasks || hasBroadcastOnDate;
       
       let cls = 'aspect-square rounded flex items-center justify-center cursor-pointer relative transition-all font-medium ';
       if (isSelected) cls += 'bg-indigo-600 text-white shadow-md';
-      else if (isExamDay) cls += 'bg-purple-100 text-purple-800 border border-purple-300 font-bold';
       else if (isToday) cls += 'bg-indigo-50 text-indigo-700 border border-indigo-200';
       else cls += 'hover:bg-gray-100 text-gray-700';
 
       html += `
-      <div class="${cls}" onclick="selectDate('${dateStr}')" title="${isExamDay ? 'テスト本番日' : ''}">
+      <div class="${cls}" onclick="selectDate('${dateStr}')">
         ${day}
-        ${hasTasks && !isSelected ? `<div class="absolute bottom-1 w-1.5 h-1.5 rounded-full ${hasBroadcastOnDate ? 'bg-teal-500' : 'bg-blue-500'}"></div>` : ''}
+        ${hasTasks && !isSelected ? `<div class="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-blue-500"></div>` : ''}
         ${hasTasks && isSelected ? `<div class="absolute bottom-1 w-1.5 h-1.5 rounded-full bg-white opacity-80"></div>` : ''}
       </div>
       `;
@@ -3938,16 +2827,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     const now = new Date();
     const todayStr = toDateString(now);
     const isToday = dateStr === todayStr;
-    const activeBroadcasts = getActiveTeacherBroadcasts();
-
-    const examsToday = activeBroadcasts.filter(b => b.mode === 'exam_prep' && b.examDate === dateStr);
-    if (examsToday.length > 0) {
-      const names = examsToday.map(e => e.subject || e.title.replace(/^【テスト対策】/, '').split('[')[0].trim()).join('・');
-      const isLastDay = examsToday.some(e => e.lastExamDate === dateStr);
-      document.getElementById('mainDateSubDisplay').innerHTML = `<span class="text-purple-700 font-bold"><i class="fa-solid fa-graduation-cap"></i> 試験本番${isLastDay ? '（最終日）' : ''}: ${names}</span>`;
-    } else {
-      document.getElementById('mainDateSubDisplay').innerText = isToday ? "Today's Schedule" : "Scheduled Plan";
-    }
+    document.getElementById('mainDateSubDisplay').innerText = isToday ? "Today's Schedule" : "Scheduled Plan";
 
     const cLine = document.getElementById('currentTimeLine');
     if (isToday) {
@@ -3965,19 +2845,6 @@ ${JSON.stringify(historyData, null, 2)}`;
     appState.routines.forEach(r => {
       if (isRoutineActiveOnDate(r, dateStr)) {
         todaysEvents.push({...r, type: 'routine', title: r.name, startTime: r.start, endTime: r.end});
-      }
-    });
-
-    activeBroadcasts.forEach(b => {
-      if (isTeacherFixedActiveOnDate(b, dateStr)) {
-        todaysEvents.push({
-          id: b.id,
-          type: 'teacher_fixed',
-          title: `【教員配信】${b.title}`,
-          startTime: b.startTime,
-          endTime: b.endTime,
-          endDate: b.endDate
-        });
       }
     });
 
@@ -4005,29 +2872,12 @@ ${JSON.stringify(historyData, null, 2)}`;
         <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 bg-gray-200/70 hover:bg-gray-200/90 border-l-4 border-gray-400 rounded-r-md p-1.5 md:p-2 flex items-center justify-between gap-2 overflow-hidden ${isFocused ? 'z-35 ring-2 ring-gray-400/70' : 'z-10'} hover:z-35 cursor-pointer group transition-colors" 
         style="top: ${top}px; height: ${height}px;" tabindex="0">
           <div class="min-w-0 flex-1 pointer-events-none flex flex-col justify-center">
-            <span class="text-xs md:text-sm font-bold text-gray-600 truncate">${ev.title}</span>
+            <span class="text-xs md:text-sm font-bold text-gray-600 truncate">${escapeHtml(ev.title)}</span>
             <span class="text-[10px] md:text-xs text-gray-500">${ev.startTime} - ${ev.endTime}</span>
           </div>
           <button type="button" onclick="event.stopPropagation(); excludeRoutineOnDate('${ev.id}', '${dateStr}')" class="px-2 py-1 bg-white/95 hover:bg-red-50 text-gray-500 hover:text-red-600 border border-gray-300 hover:border-red-300 rounded text-[10px] md:text-xs font-extrabold whitespace-nowrap flex-shrink-0 shadow-sm transition-colors flex items-center gap-1" title="${formatShortDate(dateStr)}のこの固定スケジュールだけ削除">
             <i class="fa-solid fa-trash-can"></i>
             <span>この日だけ削除</span>
-          </button>
-        </div>
-        `;
-      } else if (ev.type === 'teacher_fixed') {
-        eventsHtml += `
-        <div onclick="event.stopPropagation();" class="schedule-event-card absolute left-0 right-0 bg-teal-50/90 border-l-[4px] md:border-l-[6px] border-teal-600 text-teal-950 rounded-r-md p-1.5 md:p-2 flex items-center justify-between gap-2 overflow-hidden z-15 shadow-sm" 
-        style="top: ${top}px; height: ${height}px;">
-          <div class="min-w-0 flex-1 pointer-events-none flex flex-col justify-center">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs md:text-sm font-extrabold truncate">${ev.title}</span>
-              <span class="text-[9px] font-bold bg-teal-600 text-white px-1.5 py-0.5 rounded whitespace-nowrap">必須 (~${formatShortDate(ev.endDate)})</span>
-            </div>
-            <span class="text-[10px] md:text-xs text-teal-700 font-semibold">${ev.startTime} - ${ev.endTime}</span>
-          </div>
-          <button type="button" onclick="event.stopPropagation(); excludeTeacherFixedOnDate('${ev.id}', '${dateStr}', '${ev.title.replace(/'/g, "\\'")}')" class="px-2 py-1 bg-white/95 hover:bg-red-50 text-teal-700 hover:text-red-600 border border-teal-300 hover:border-red-300 rounded text-[10px] font-extrabold whitespace-nowrap flex-shrink-0 shadow-sm transition-colors flex items-center gap-1" title="${formatShortDate(dateStr)}の分だけ削除">
-            <i class="fa-solid fa-trash-can"></i>
-            <span>この日削除</span>
           </button>
         </div>
         `;
@@ -4058,7 +2908,7 @@ ${JSON.stringify(historyData, null, 2)}`;
           <div class="flex-1 overflow-hidden px-1.5 md:px-2 py-1 flex items-center justify-between gap-2">
             <div class="min-w-0 flex-1 pointer-events-none">
               <div class="flex items-center gap-1.5">
-                <span class="text-xs md:text-sm font-extrabold truncate leading-tight"><i class="fa-solid fa-thumbtack text-[10px] opacity-70 mr-1"></i>${ev.title}</span>
+                <span class="text-xs md:text-sm font-extrabold truncate leading-tight"><i class="fa-solid fa-thumbtack text-[10px] opacity-70 mr-1"></i>${escapeHtml(ev.title)}</span>
                 <span class="text-[9px] font-bold ${badgeClass} px-1.5 py-0.5 rounded whitespace-nowrap flex-shrink-0">${badgeLabel}</span>
               </div>
               <span class="text-[10px] md:text-xs font-semibold opacity-75 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
@@ -4079,10 +2929,10 @@ ${JSON.stringify(historyData, null, 2)}`;
               </button>
             </div>
             <div class="flex items-center gap-1">
-              <button type="button" onclick="openManualEventModal(null, '${dateStr}', '${ev.id}')" class="px-2 py-1 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded text-[11px] font-extrabold transition-colors" title="日時やタイトルを編集">
+              <button type="button" onclick="openManualEventModal(null, '${dateStr}', '${ev.id}')" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-[11px] font-bold transition-colors" title="タイトルや時刻を編集">
                 <i class="fa-solid fa-pen"></i> 編集
               </button>
-              <button type="button" onclick="deleteScheduleBlock('${dateStr}', '${ev.id}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded text-[11px] font-extrabold transition-colors" title="この固定スケジュールを削除">
+              <button type="button" onclick="deleteScheduleBlock('${dateStr}', '${ev.id}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded text-[11px] font-bold transition-colors" title="この固定スケジュールを削除">
                 <i class="fa-solid fa-trash-can"></i> 削除
               </button>
             </div>
@@ -4090,82 +2940,75 @@ ${JSON.stringify(historyData, null, 2)}`;
         </div>
         `;
       } else {
-        const isPast = dateStr < todayStr || (isToday && (endH * 60 + endM) < (now.getHours() * 60 + now.getMinutes()));
-        const isExamBlock = ev.title && ev.title.includes('テスト対策');
-        const isTeacherBlock = ev.isTeacherBroadcast || (ev.title && ev.title.includes('教員配信'));
-        const isInterruptBlock = Boolean(ev.isInterrupt);
+        const isInterruptTask = Boolean(ev.isInterrupt);
         const isFocused = focusedEventId === ev.id;
         
-        let bgClass = 'bg-blue-50 border-blue-500 text-blue-900 shadow-sm';
-        if (isInterruptBlock) bgClass = 'bg-orange-50 border-orange-500 text-orange-950 shadow-sm';
-        else if (isExamBlock) bgClass = 'bg-purple-50 border-purple-500 text-purple-950 shadow-sm';
-        else if (isTeacherBlock) bgClass = 'bg-teal-50 border-teal-500 text-teal-950 shadow-sm';
+        let statusClass = isInterruptTask
+          ? 'bg-orange-50/95 border-orange-500 text-orange-950 shadow-sm'
+          : 'bg-indigo-50/90 border-indigo-500 text-indigo-950 shadow-sm';
+        let badgeHtml = isInterruptTask
+          ? '<span class="text-[9px] font-extrabold bg-orange-500 text-white px-1.5 py-0.5 rounded whitespace-nowrap ml-1">割り込み</span>'
+          : '';
+        
+        if(ev.status === 'success') {
+          statusClass = 'bg-green-50/95 border-green-500 text-green-900 shadow-sm';
+          badgeHtml = '<span class="text-xs font-bold bg-green-200/80 text-green-800 px-1.5 py-0.5 rounded whitespace-nowrap ml-1">完了</span>';
+        } else if(ev.status === 'failed') {
+          statusClass = 'bg-red-50/95 border-red-500 text-red-900 shadow-sm';
+          badgeHtml = '<span class="text-xs font-bold bg-red-200/80 text-red-800 px-1.5 py-0.5 rounded whitespace-nowrap ml-1">失敗</span>';
+        }
 
-        if (ev.status === 'success') bgClass = 'bg-green-50 border-green-500 text-green-900 opacity-85';
-        if (ev.status === 'failed') bgClass = 'bg-red-50 border-red-500 text-red-900';
-        if (isPast && !ev.status && !isInterruptBlock) bgClass = 'bg-gray-100 border-gray-400 text-gray-600 opacity-70';
-
-        const successBtnStyle = ev.status === 'success'
-          ? 'bg-green-600 text-white ring-2 ring-green-300'
-          : 'bg-green-50 text-green-600 hover:bg-green-100';
-        const failedBtnStyle = ev.status === 'failed'
-          ? 'bg-red-600 text-white ring-2 ring-red-300'
-          : 'bg-red-50 text-red-600 hover:bg-red-100';
+        const dailyAmountHtml = ev.dailyAmount
+          ? `<span class="inline-flex items-center gap-1 text-[10px] md:text-[11px] font-extrabold bg-white/95 text-indigo-800 border border-indigo-200/90 px-1.5 py-0.2 rounded ml-1.5 whitespace-nowrap shadow-2xs">
+              <i class="fa-solid fa-book-open text-[9px] text-indigo-500"></i> ${escapeHtml(ev.dailyAmount)}
+            </span>`
+          : '';
 
         const panelVisibilityClass = isFocused
           ? 'opacity-100 scale-100'
           : 'opacity-0 scale-95 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 group-hover:scale-100 group-focus:scale-100';
 
-        // 範囲・分量（ページ数など）が設定されている場合は必ずスケジュールに表示
-        const amountBadgeHtml = ev.dailyAmount
-          ? `<span class="inline-flex items-center gap-1 text-[10px] md:text-[11px] font-black px-2 py-0.5 rounded bg-indigo-600 text-white shadow-xs whitespace-nowrap flex-shrink-0"><i class="fa-solid fa-book-open text-[9px]"></i> ${escapeHtml(ev.dailyAmount)}</span>`
-          : '';
-
         eventsHtml += `
-        <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 ${bgClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col justify-between ${isFocused ? 'z-40 ring-2 ring-indigo-400/70' : 'z-20'} hover:z-40 focus:z-40 outline-none cursor-pointer" 
+        <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 ${statusClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col justify-between ${isFocused ? 'z-40 ring-2 ring-indigo-400/70' : 'z-20'} hover:z-40 focus:z-40 outline-none cursor-pointer" 
         style="top: ${top}px; height: ${height}px;" tabindex="0">
           
-          <div class="flex-1 overflow-hidden px-1.5 md:px-2 py-1 flex items-center justify-between gap-1.5 pointer-events-none">
-            <div class="min-w-0 flex-1">
-              <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="text-xs md:text-sm font-bold truncate leading-tight ${ev.status === 'success' ? 'line-through' : ''}">${ev.title}</span>
-                ${amountBadgeHtml}
-                ${isInterruptBlock ? '<span class="text-[9px] font-extrabold bg-orange-500 text-white px-1.5 py-0.2 rounded whitespace-nowrap">割り込み</span>' : ''}
+          <div class="flex-1 overflow-hidden px-1.5 md:px-2 py-1 flex flex-col justify-center pointer-events-none">
+            <div class="flex justify-between items-start gap-1">
+              <div class="min-w-0 flex-1 flex items-center flex-wrap gap-y-0.5">
+                <span class="text-xs md:text-sm font-extrabold truncate leading-tight">${escapeHtml(ev.title)}</span>
+                ${dailyAmountHtml}
               </div>
-              <span class="text-[10px] md:text-xs font-semibold opacity-75 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
+              <div class="flex-shrink-0">${badgeHtml}</div>
             </div>
-            
-            ${ev.status === 'success' ? '<i class="fa-solid fa-circle-check text-green-600 text-sm md:text-base flex-shrink-0"></i>' : ''}
-            ${ev.status === 'failed' ? '<i class="fa-solid fa-circle-xmark text-red-500 text-sm md:text-base flex-shrink-0"></i>' : ''}
+            <span class="text-[10px] md:text-xs font-semibold opacity-75 block mt-0.5"><i class="fa-regular fa-clock"></i> ${ev.startTime} - ${ev.endTime}</span>
           </div>
-          
-          <!-- 操作パネル：時間ずらし（-15分/+15分）・編集・削除 ＋ 完了/失敗の2択 -->
-          <div onclick="event.stopPropagation();" class="absolute bottom-0 translate-y-[98%] left-0 right-0 flex flex-col gap-1 bg-white/95 backdrop-blur-md border border-gray-200 rounded-lg p-1.5 ${panelVisibilityClass} transition-all shadow-xl z-50 pointer-events-auto transform">
-            <div class="flex items-center justify-between gap-1 border-b border-gray-100 pb-1">
+
+          <div onclick="event.stopPropagation();" class="absolute bottom-0 translate-y-[98%] left-0 right-0 flex flex-col gap-1.5 bg-white/95 backdrop-blur-md border border-gray-200 rounded-lg p-1.5 ${panelVisibilityClass} transition-all shadow-xl z-50 pointer-events-auto transform">
+            <div class="flex gap-1.5">
+              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'success')" class="flex-1 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1">
+                <i class="fa-solid fa-check"></i> 完了
+              </button>
+              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'failed')" class="flex-1 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1">
+                <i class="fa-solid fa-xmark"></i> 失敗
+              </button>
+            </div>
+            <div class="flex items-center justify-between gap-1 pt-1 border-t border-gray-100">
               <div class="flex items-center gap-1">
-                <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', -15)" class="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-[11px] font-extrabold transition-colors" title="15分前にずらす">
+                <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', -15)" class="px-2 py-1 bg-gray-100 hover:bg-indigo-100 text-gray-700 hover:text-indigo-800 rounded text-[11px] font-extrabold transition-colors" title="15分前にずらす">
                   <i class="fa-solid fa-arrow-up"></i> -15分
                 </button>
-                <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', 15)" class="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-[11px] font-extrabold transition-colors" title="15分後ろにずらす">
+                <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', 15)" class="px-2 py-1 bg-gray-100 hover:bg-indigo-100 text-gray-700 hover:text-indigo-800 rounded text-[11px] font-extrabold transition-colors" title="15分後ろにずらす">
                   <i class="fa-solid fa-arrow-down"></i> +15分
                 </button>
               </div>
               <div class="flex items-center gap-1">
-                <button type="button" onclick="openManualEventModal(null, '${dateStr}', '${ev.id}')" class="px-2 py-0.5 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded text-[11px] font-bold transition-colors" title="時間やタイトルを編集">
+                <button type="button" onclick="openManualEventModal(null, '${dateStr}', '${ev.id}')" class="px-2 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 rounded text-[11px] font-bold transition-colors" title="時間やタイトルを編集">
                   <i class="fa-solid fa-pen"></i> 編集
                 </button>
-                <button type="button" onclick="deleteScheduleBlock('${dateStr}', '${ev.id}')" class="px-2 py-0.5 bg-red-50 hover:bg-red-100 text-red-600 rounded text-[11px] font-bold transition-colors" title="この枠を削除">
-                  <i class="fa-solid fa-trash-can"></i>
+                <button type="button" onclick="deleteScheduleBlock('${dateStr}', '${ev.id}')" class="px-2 py-1 bg-red-50 hover:bg-red-100 text-red-600 rounded text-[11px] font-bold transition-colors" title="この枠を削除">
+                  <i class="fa-solid fa-trash-can"></i> 削除
                 </button>
               </div>
-            </div>
-            <div class="grid grid-cols-2 gap-1">
-              <button type="button" onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'success')" class="w-full py-1.5 ${successBtnStyle} rounded text-xs font-bold flex items-center justify-center gap-1 transition-all" title="予定通り完了（選択後、右上のリスケジュールで再構築）">
-                <i class="fa-solid fa-check"></i><span>完了</span>
-              </button>
-              <button type="button" onclick="handleTaskFeedback('${dateStr}', '${ev.id}', 'failed')" class="w-full py-1.5 ${failedBtnStyle} rounded text-xs font-bold flex items-center justify-center gap-1 transition-all" title="失敗・未実施（選択後、右上のリスケジュールで進行状況を引き継いで再構築）">
-                <i class="fa-solid fa-xmark"></i><span>失敗</span>
-              </button>
             </div>
           </div>
         </div>
@@ -4176,587 +3019,44 @@ ${JSON.stringify(historyData, null, 2)}`;
     eventsContainer.innerHTML = eventsHtml;
   }
 
-  // --- AI スケジュール構築 / 進行状況を引き継ぐリスケジュール ---
-  async function generateSchedule(isReschedule = false) {
-    const activeBroadcasts = getActiveTeacherBroadcasts();
-    const activeAutoBroadcasts = activeBroadcasts.filter(b => b.mode === 'daily_task' || b.mode === 'exam_prep');
-    const activeTodos = appState.todos.filter(t => !t.completed);
-
-    if (activeTodos.length === 0 && activeAutoBroadcasts.length === 0) {
-      return showToast('予定を生成するには、左の欄からタスクを追加してください。', 'error');
-    }
-
-    const overlay = document.getElementById('loadingOverlay');
-    const loadingTitle = document.getElementById('loadingTitle');
-    const loadingSub = document.getElementById('loadingSub');
-
-    if (isReschedule) {
-      loadingTitle.innerText = '進行状況を引き継いでリスケジュール中...';
-      loadingSub.innerText = '完了済みの分量を差し引き、未達成・残り範囲を最適化して再配置しています';
-    } else {
-      loadingTitle.innerText = 'AIがスケジュールを構築中...';
-      loadingSub.innerText = 'これまでの進行状況と残り日数・範囲量から最適な計画を立てています';
-    }
-
-    overlay.classList.remove('hidden');
-    overlay.classList.add('flex');
-
-    const now = new Date();
-    const todayStr = toDateString(now);
-    const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-
-    // 1) 作成・リスケジュール前の進行状況（完了済み分数・消化済み範囲・失敗やり残し）を集計
-    archiveTasksToHistory();
-    const progressMap = computeTaskProgressMap(activeTodos, activeAutoBroadcasts, todayStr);
-
-    // すでに全量完了しているタスクがあれば自動完了扱いにして除外
-    const remainingTodos = [];
-    activeTodos.forEach(t => {
-      const prog = progressMap[t.id];
-      const isScopeDone = prog && prog.remainingScope && prog.remainingScope.remainingUnits === 0 && prog.completedMinutes > 0;
-      const isTimeDone = prog && prog.remainingMinutes !== null && prog.remainingMinutes <= 0 && prog.completedMinutes > 0;
-      if (isScopeDone || isTimeDone) {
-        t.completed = true;
-      } else {
-        remainingTodos.push(t);
-      }
-    });
-
-    if (remainingTodos.length === 0 && activeAutoBroadcasts.length === 0) {
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-      saveData();
-      updateUI();
-      return showToast('すべてのタスクの予定範囲・時間がすでに完了しています！', 'success');
-    }
-
-    let maxDateStr = todayStr;
-    remainingTodos.forEach(t => {
-      if (t.deadline && t.deadline > maxDateStr) maxDateStr = t.deadline;
-    });
-    activeAutoBroadcasts.forEach(b => {
-      if (b.endDate && b.endDate > maxDateStr) maxDateStr = b.endDate;
-    });
-
-    const maxScheduleDateStr = addDaysToDateStr(todayStr, 21);
-    if (maxDateStr > maxScheduleDateStr) maxDateStr = maxScheduleDateStr;
-
-    const availSlotsByDate = {};
-    const preservedSchedule = {};
-
-    // 過去の完了実績などは保持しつつ、今日以降は「固定スケジュール」と「完了済み(success)ブロック」のみ保持して進行状況を引き継ぐ
-    for (const [dStr, tasks] of Object.entries(appState.schedule)) {
-      if (!Array.isArray(tasks)) continue;
-      if (dStr < todayStr) {
-        preservedSchedule[dStr] = [...tasks];
-      } else {
-        const kept = tasks.filter(t => isFixedBlock(t) || t.status === 'success');
-        if (kept.length > 0) {
-          preservedSchedule[dStr] = kept;
-        }
-      }
-    }
-
-    const totalDaysSpan = Math.max(1, Math.round((parseLocalDate(maxDateStr) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
-    for (let i = 0; i < totalDaysSpan; i++) {
-      const dStr = addDaysToDateStr(todayStr, i);
-      const minStart = (dStr === todayStr) ? Math.max(7 * 60, nowMin) : 7 * 60;
-      const extraOcc = (preservedSchedule[dStr] || []).map(t => ({
-        start: timeToMinutes(t.startTime),
-        end: timeToMinutes(t.endTime)
-      }));
-      availSlotsByDate[dStr] = getFreeSlotsForDate(dStr, minStart, 23 * 60, extraOcc);
-    }
-
-    const myCourseLabel = COURSE_LABELS[appState.studentCourse] || 'SG（文）';
-
-    const todosWithProgressPayload = remainingTodos.map(t => {
-      const prog = progressMap[t.id] || {};
-      return {
-        id: t.id,
-        title: t.title,
-        deadline: t.deadline,
-        priority: t.priority || 'normal',
-        memoOrScope: t.memo || '',
-        totalEstimatedMinutes: t.estimatedMinutes || null,
-        alreadyCompletedMinutes: prog.completedMinutes || 0,
-        remainingEstimatedMinutes: prog.remainingMinutes,
-        failedMinutesToRecover: prog.failedMinutes || 0,
-        hasScope: Boolean(prog.scope && prog.scope.hasScope),
-        remainingScopeLabel: prog.remainingScope ? prog.remainingScope.remainingLabel : null,
-        remainingScopeUnits: prog.remainingScope ? prog.remainingScope.remainingUnits : null,
-        scopeUnit: prog.scope ? prog.scope.unit : null
-      };
-    });
-
-    const broadcastsWithProgressPayload = activeAutoBroadcasts.map(b => {
-      const prog = progressMap[b.id] || {};
-      return {
-        broadcastId: b.id,
-        title: b.title,
-        targetCourse: COURSE_LABELS[b.targetCourse || 'ALL'],
-        mode: b.mode,
-        startDate: b.startDate < todayStr ? todayStr : b.startDate,
-        endDate: b.endDate,
-        examDate: b.examDate || null,
-        lastExamDate: b.lastExamDate || null,
-        dailyMinutes: b.durationMinutes || 60,
-        alreadyCompletedMinutes: prog.completedMinutes || 0,
-        hasScope: Boolean(prog.scope && prog.scope.hasScope),
-        remainingScopeLabel: prog.remainingScope ? prog.remainingScope.remainingLabel : null,
-        remainingScopeUnits: prog.remainingScope ? prog.remainingScope.remainingUnits : null
-      };
-    });
-
-    const prompt = `あなたはユーザーの専属AIマネージャーです。
-現在の基準日時、ユーザーの「タスク（範囲・分量・これまでの進行状況を含む）」、および「日付ごとの空き時間帯リスト」をもとに、今日(${todayStr})から最終期限日(${maxDateStr})までの最適なスケジュールをJSON形式で構築してください。
-
-【絶対厳守ルール】
-1. 現在は ${todayStr} ${currentTimeStr} です。今日(${todayStr})のスケジュールは、必ず現在時刻(${currentTimeStr})より後に配置してください。
-2. 各日のスケジュールは必ず以下の「日付ごとの空き時間帯リスト (availSlotsByDate)」の枠内に収めてください。固定スケジュール・ルーティンや完了済みタスクと時間が被る配置は禁止です。
-3. **【進行状況の引き継ぎ（最重要）】**:
-   - 各タスクには \`alreadyCompletedMinutes\`（すでに完了した時間）や \`remainingScopeLabel\`（残りのページ範囲・分量）、\`failedMinutesToRecover\`（前回失敗してやり残した時間）が含まれています。
-   - すでに完了した分は絶対に重複して組まず、**残りの未消化分だけ**を今日から期限日までに割り振ってください。
-4. **【範囲設定があるタスクの毎日の量表示（必須）】**:
-   - \`hasScope: true\` のタスク（またはタイトル・メモにページ数・問題数・単語数・章などの範囲が書かれているタスク）をスケジュールに配置するときは、**その日に取り組む具体的な範囲・量（例: \`"p.24〜27 (4ページ)"\`, \`"ワーク3ページ分"\`, \`"1〜25語 (25語)"\`）を必ず \`dailyAmount\` フィールドに明記してください。**
-   - 範囲が設定されていないタスクの場合は \`dailyAmount\` を \`null\` にしてください。
-5. **【タスク完了の絶対保証】**: ユーザーの全タスク（\`todos\`）について、残りの未消化分を期限日(${todayStr}〜各タスクの \`deadline\`)までに必ず100%完了するよう配分してください。
-6. **【教員配信スケジュール（生徒コース: ${myCourseLabel}）】**:
-   - \`teacherAutoBroadcasts\` に含まれる課題・テスト対策は、各データの \`startDate\` から \`endDate\` まで毎日配置してください（最終試験日 \`lastExamDate\` のみ試験勉強なし）。
-7. **出力は純粋なJSONオブジェクトのみ**を出力してください。マークダウン記法（\`\`\`json など）や説明文は一切含めないでください。
-
-【出力JSONフォーマット】
-{
-  "schedule": {
-    "YYYY-MM-DD": [
-      {
-        "todoId": "該当タスクのid または null",
-        "broadcastId": "教員配信のbroadcastId または null",
-        "title": "タスク名",
-        "dailyAmount": "p.24〜27 (4ページ) または null",
-        "allocatedUnits": 4,
-        "rangeStart": 24,
-        "rangeEnd": 27,
-        "startTime": "HH:MM",
-        "endTime": "HH:MM",
-        "type": "task",
-        "isTeacherBroadcast": false
-      }
-    ]
-  }
-}
-
-【入力データ】
-- 現在日時: ${todayStr} ${currentTimeStr}
-- スケジュール作成モード: ${isReschedule ? 'リスケジュール（直前までの完了実績と失敗によるやり残しを引き継いで残りを再構築）' : 'スケジュール構築（これまでの進行状況を引き継いで新規構築）'}
-- 生徒所属コース: ${myCourseLabel}
-- 日付ごとの空き時間帯リスト (availSlotsByDate): ${JSON.stringify(availSlotsByDate)}
-- タスクと進行状況一覧 (todos): ${JSON.stringify(todosWithProgressPayload)}
-- 教員配信タスクと進行状況一覧 (teacherAutoBroadcasts): ${JSON.stringify(broadcastsWithProgressPayload)}`;
-
-    try {
-      const response = await fetch('/api/schedule', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0.2,
-            responseMimeType: "application/json"
-          }
-        })
-      });
-
-      const data = await response.json();
-      
-      if (!response.ok) {
-        throw new Error(data.error?.message || "HTTP Request failed with status " + response.status);
-      }
-
-      if (!data.candidates || !data.candidates[0] || !data.candidates[0].content) {
-        throw new Error("AIからの応答が空です。時間をおいて再度お試しください。");
-      }
-
-      let aiText = data.candidates[0].content.parts[0].text.trim();
-      aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
-      const firstBrace = aiText.indexOf('{');
-      const lastBrace = aiText.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1) {
-        aiText = aiText.substring(firstBrace, lastBrace + 1);
-      }
-      
-      let parsedData;
-      try {
-        parsedData = JSON.parse(aiText);
-      } catch (parseErr) {
-        console.error("JSON Parse Error. Raw text:", aiText);
-        throw new Error("AIが不正なデータ形式を返しました。もう一度お試しください。");
-      }
-
-      if (!parsedData.schedule || typeof parsedData.schedule !== 'object') {
-        throw new Error("AIの応答にスケジュールが含まれていません。");
-      }
-
-      // 8) 検証＆フォールバック補完（進行状況の残り時間・残りページ範囲を厳密に計算して必ずdailyAmountを付与）
-      const validatedSchedule = ensureAllTasksAndBroadcastsScheduled(
-        parsedData.schedule,
-        remainingTodos,
-        activeAutoBroadcasts,
-        progressMap,
-        preservedSchedule,
-        todayStr,
-        nowMin,
-        maxDateStr
-      );
-
-      pushHistoryState();
-
-      appState.schedule = validatedSchedule;
-      focusedEventId = null;
-
-      saveData(); 
-      updateUI();
-      showToast(
-        isReschedule
-          ? '進行状況を引き継いでスケジュールを再構築しました！'
-          : '進行状況を引き継いでスケジュールを構築しました！',
-        'success'
-      );
-
-    } catch (error) {
-      console.error("AI Generation Error:", error);
-      showToast("エラー: " + error.message, 'error');
-    } finally {
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-    }
-  }
-
-  // --- AI出力の検証＋進行状況（残り時間・残りページ範囲）の確実な引き継ぎ＆日別分量付与 ---
-  function ensureAllTasksAndBroadcastsScheduled(
-    aiSchedule,
-    remainingTodos,
-    activeAutoBroadcasts,
-    progressMap,
-    preservedSchedule,
-    todayStr,
-    nowMin,
-    maxDateStr
-  ) {
-    const result = {};
-
-    // 1. 保持すべき固定スケジュール＆完了済み(success)ブロックを先に格納
-    for (const [dStr, tasks] of Object.entries(preservedSchedule || {})) {
-      if (Array.isArray(tasks) && tasks.length > 0) {
-        result[dStr] = [...tasks];
-      }
-    }
-
-    const activeTodoIds = new Set(remainingTodos.map(t => t.id));
-    const activeBroadcastIds = new Set(activeAutoBroadcasts.map(b => b.id));
-
-    const findMatchingTodo = (item) => {
-      if (item.todoId && activeTodoIds.has(item.todoId)) {
-        return remainingTodos.find(t => t.id === item.todoId);
-      }
-      if (item.title) {
-        return remainingTodos.find(t => item.title.includes(t.title) || t.title.includes(item.title));
-      }
-      return null;
-    };
-
-    const findMatchingBroadcast = (item) => {
-      if (item.broadcastId && activeBroadcastIds.has(item.broadcastId)) {
-        return activeAutoBroadcasts.find(b => b.id === item.broadcastId);
-      }
-      if (item.title) {
-        return activeAutoBroadcasts.find(b => item.title.includes(b.title) || b.title.includes(item.title));
-      }
-      return null;
-    };
-
-    // 2. AIが生成したスケジュールを固定枠と衝突しないよう整形・格納
-    const sortedAiDates = Object.keys(aiSchedule).sort();
-    for (const dStr of sortedAiDates) {
-      const items = aiSchedule[dStr];
-      if (!Array.isArray(items)) continue;
-      if (dStr < todayStr) continue;
-
-      if (!result[dStr]) result[dStr] = [];
-      const occupied = result[dStr].map(t => ({
-        start: timeToMinutes(t.startTime),
-        end: timeToMinutes(t.endTime)
-      }));
-
-      for (const item of items) {
-        if (!item || !item.title || !item.startTime || !item.endTime) continue;
-
-        const matchedTodo = findMatchingTodo(item);
-        const matchedBc = !matchedTodo ? findMatchingBroadcast(item) : null;
-
-        let sMin = timeToMinutes(item.startTime);
-        let eMin = timeToMinutes(item.endTime);
-        const dur = Math.max(15, eMin - sMin);
-
-        if (dStr === todayStr && sMin < nowMin) {
-          sMin = nowMin;
-        }
-
-        const slot = findNextAvailableSlot(dStr, sMin, dur, occupied);
-        if (slot.end <= 24 * 60) {
-          result[dStr].push({
-            id: item.id || generateId(),
-            todoId: matchedTodo ? matchedTodo.id : (item.todoId || null),
-            broadcastId: matchedBc ? matchedBc.id : (item.broadcastId || null),
-            title: item.title,
-            dailyAmount: item.dailyAmount || null,
-            allocatedUnits: typeof item.allocatedUnits === 'number' ? item.allocatedUnits : null,
-            rangeStart: typeof item.rangeStart === 'number' ? item.rangeStart : null,
-            rangeEnd: typeof item.rangeEnd === 'number' ? item.rangeEnd : null,
-            startTime: minutesToTime(slot.start),
-            endTime: minutesToTime(slot.end),
-            type: 'task',
-            isTeacherBroadcast: Boolean(item.isTeacherBroadcast || matchedBc),
-            status: null
-          });
-          occupied.push({ start: slot.start, end: slot.end });
-        }
-      }
-    }
-
-    // 3. 教員配信（必須）の不足日補完
-    activeAutoBroadcasts.forEach(b => {
-      const effStart = b.startDate < todayStr ? todayStr : b.startDate;
-      if (effStart > b.endDate) return;
-
-      const spanDays = Math.max(1, Math.round((parseLocalDate(b.endDate) - parseLocalDate(effStart)) / (1000 * 60 * 60 * 24)) + 1);
-      for (let i = 0; i < spanDays; i++) {
-        const dStr = addDaysToDateStr(effStart, i);
-        if (b.mode === 'exam_prep' && b.lastExamDate && dStr === b.lastExamDate) continue;
-
-        if (!result[dStr]) result[dStr] = [];
-        const alreadyExists = result[dStr].some(
-          ev => !isFixedBlock(ev) && (ev.broadcastId === b.id || ev.title === b.title || ev.title.includes(b.subject || b.title))
-        );
-        if (!alreadyExists) {
-          const occupied = result[dStr].map(t => ({
-            start: timeToMinutes(t.startTime),
-            end: timeToMinutes(t.endTime)
-          }));
-          const preferredStart = dStr === todayStr ? Math.max(16 * 60, nowMin) : 16 * 60;
-          const dur = b.durationMinutes || 60;
-          let slot = findNextAvailableSlot(dStr, preferredStart, dur, occupied);
-          if (slot.end > 23 * 60 + 30) {
-            const earlyStart = dStr === todayStr ? Math.max(7 * 60, nowMin) : 7 * 60;
-            slot = findNextAvailableSlot(dStr, earlyStart, dur, occupied);
-          }
-          if (slot.end <= 24 * 60) {
-            result[dStr].push({
-              id: generateId(),
-              todoId: null,
-              broadcastId: b.id,
-              title: b.title,
-              dailyAmount: null,
-              startTime: minutesToTime(slot.start),
-              endTime: minutesToTime(slot.end),
-              type: 'task',
-              isTeacherBroadcast: true,
-              status: null
-            });
-          }
-        }
-      }
-    });
-
-    // 4. 各ユーザー個人タスクについて、進行状況（完了済み時間・消化済み範囲）を引き継いだ残り分を検証・補完
-    const prioRank = { high: 0, normal: 1, low: 2 };
-    const sortedTodos = [...remainingTodos].sort((a, b) => {
-      if (a.deadline !== b.deadline) return a.deadline.localeCompare(b.deadline);
-      return (prioRank[a.priority || 'normal'] ?? 1) - (prioRank[b.priority || 'normal'] ?? 1);
-    });
-
-    sortedTodos.forEach(todo => {
-      const prog = progressMap[todo.id] || {};
-      const effectiveDeadline = todo.deadline >= todayStr ? todo.deadline : todayStr;
-      const availableDays = Math.max(1, Math.round((parseLocalDate(effectiveDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
-
-      // 残りの必要時間を算出（完了済み時間を引き継いで差し引く）
-      let defaultTotalEst = 60;
-      if (prog.scope && prog.scope.hasScope) {
-        defaultTotalEst = Math.max(30, Math.min(360, prog.scope.totalUnits * 6));
-      }
-      const baseTotalMinutes = todo.estimatedMinutes || defaultTotalEst;
-      const targetRemainingMinutes = Math.max(20, baseTotalMinutes - (prog.completedMinutes || 0));
-
-      // 現在AIが配置した未完了ブロックを集計
-      let scheduledMinutes = 0;
-      for (const [dStr, items] of Object.entries(result)) {
-        if (dStr < todayStr) continue;
-        items.forEach(ev => {
-          if (!isFixedBlock(ev) && ev.status !== 'success' && (ev.todoId === todo.id || ev.title.includes(todo.title))) {
-            ev.todoId = todo.id;
-            scheduledMinutes += Math.max(15, timeToMinutes(ev.endTime) - timeToMinutes(ev.startTime));
-          }
-        });
-      }
-
-      // 不足時間があれば今日〜期限日の空き時間に自動分割して追加配置
-      let deficitMinutes = targetRemainingMinutes - scheduledMinutes;
-      if (deficitMinutes >= 15) {
-        const daysToUse = Math.min(availableDays, Math.max(1, Math.ceil(deficitMinutes / 45)));
-        const chunkMinutes = Math.max(20, Math.min(90, Math.ceil(deficitMinutes / daysToUse / 5) * 5));
-
-        for (let i = 0; i < availableDays && deficitMinutes >= 15; i++) {
-          const dStr = addDaysToDateStr(todayStr, i);
-          if (!result[dStr]) result[dStr] = [];
-
-          const alreadyOnDay = result[dStr].some(
-            ev => !isFixedBlock(ev) && ev.status !== 'success' && ev.todoId === todo.id
-          );
-          if (alreadyOnDay && availableDays > 1) continue;
-
-          const dur = Math.min(deficitMinutes, chunkMinutes);
-          const occupied = result[dStr].map(t => ({
-            start: timeToMinutes(t.startTime),
-            end: timeToMinutes(t.endTime)
-          }));
-          const startSearch = dStr === todayStr ? Math.max(7 * 60, nowMin) : 7 * 60;
-          const slot = findNextAvailableSlot(dStr, startSearch, dur, occupied);
-          if (slot.end <= 23 * 60 + 30) {
-            result[dStr].push({
-              id: generateId(),
-              todoId: todo.id,
-              broadcastId: null,
-              title: todo.title,
-              dailyAmount: null,
-              startTime: minutesToTime(slot.start),
-              endTime: minutesToTime(slot.end),
-              type: 'task',
-              isTeacherBroadcast: false,
-              status: null
-            });
-            deficitMinutes -= dur;
-          }
-        }
-      }
-    });
-
-    // 5. 【最重要】範囲が設定されている全タスク＆教員配信について、残り範囲（ページ数など）を時間比率で正確に割り振り、必ず dailyAmount を設定する
-    const allTrackedTargets = [
-      ...remainingTodos.map(t => ({ key: 'todoId', id: t.id, title: t.title })),
-      ...activeAutoBroadcasts.map(b => ({ key: 'broadcastId', id: b.id, title: b.title }))
-    ];
-
-    allTrackedTargets.forEach(target => {
-      const prog = progressMap[target.id];
-      if (!prog || !prog.remainingScope || !prog.remainingScope.hasScope || prog.remainingScope.remainingUnits <= 0) {
-        return;
-      }
-
-      const remScope = prog.remainingScope;
-      const futureBlocks = [];
-      const sortedDates = Object.keys(result).filter(d => d >= todayStr).sort();
-
-      sortedDates.forEach(dStr => {
-        result[dStr].forEach(ev => {
-          if (!isFixedBlock(ev) && ev.status !== 'success' && ev[target.key] === target.id) {
-            const dur = Math.max(15, timeToMinutes(ev.endTime) - timeToMinutes(ev.startTime));
-            futureBlocks.push({ ev, dur });
-          }
-        });
-      });
-
-      if (futureBlocks.length === 0) return;
-
-      const totalFutureMinutes = futureBlocks.reduce((acc, b) => acc + b.dur, 0);
-      let cursorStart = remScope.remainingStart;
-      let unitsLeft = remScope.remainingUnits;
-
-      futureBlocks.forEach((blk, idx) => {
-        const isLastBlock = idx === futureBlocks.length - 1;
-        let allocUnits;
-        if (isLastBlock || unitsLeft <= 1) {
-          allocUnits = Math.max(1, unitsLeft);
-        } else {
-          const remainingBlocksCount = futureBlocks.length - idx;
-          const proportional = Math.round((remScope.remainingUnits * blk.dur) / totalFutureMinutes);
-          allocUnits = Math.max(1, Math.min(unitsLeft - (remainingBlocksCount - 1), proportional));
-        }
-
-        const segStart = cursorStart;
-        const segEnd = remScope.isRange
-          ? Math.min(remScope.remainingEnd, segStart + allocUnits - 1)
-          : (segStart + allocUnits - 1);
-        const actualUnits = remScope.isRange ? Math.max(1, segEnd - segStart + 1) : allocUnits;
-
-        blk.ev.allocatedUnits = actualUnits;
-        blk.ev.rangeStart = segStart;
-        blk.ev.rangeEnd = segEnd;
-        blk.ev.dailyAmount = formatDailyScopeLabel(remScope, segStart, segEnd, actualUnits);
-
-        cursorStart = segEnd + 1;
-        unitsLeft = Math.max(0, unitsLeft - actualUnits);
-      });
-    });
-
-    // 各日のブロックを開始時刻順にソート
-    for (const dStr of Object.keys(result)) {
-      result[dStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
-    }
-
-    return result;
-  }
-
-  // --- 実績フィードバック（完了 / 失敗 の2択） ---
-  function handleTaskFeedback(dateStr, taskId, status) {
+  function updateTaskStatus(dateStr, taskId, newStatus) {
     if (!appState.schedule[dateStr]) return;
-    const taskIndex = appState.schedule[dateStr].findIndex(t => t.id === taskId);
-    if (taskIndex === -1) return;
+    const task = appState.schedule[dateStr].find(t => t.id === taskId);
+    if (!task) return;
 
     pushHistoryState();
-
-    const task = appState.schedule[dateStr][taskIndex];
-    const nextStatus = (task.status === status) ? null : status;
-    task.status = nextStatus;
-    focusedEventId = null;
-
-    if (nextStatus === 'success') {
-      const completedParentTitles = checkAndCompleteParentTodos();
-      saveData();
-      updateUI();
-      if (completedParentTitles.length > 0) {
-        showToast(`タスク完了！「${completedParentTitles.join('・')}」をリストから完了済みにしました！`, 'success');
-      } else {
-        showToast('完了として記録しました！進行状況が保存されました', 'success');
-      }
-      return;
-    }
-
-    if (nextStatus === 'failed') {
-      saveData();
-      updateUI();
-      showToast('「失敗」を選択しました。上部の「リスケジュール」または「AIスケジュール構築」で進行状況を引き継いで再構築できます', 'info');
-      return;
-    }
-
+    task.status = (task.status === newStatus) ? null : newStatus;
+    const completedParentTitles = checkAndCompleteParentTodos();
     saveData();
     updateUI();
-    showToast('選択を解除しました', 'info');
+
+    if (completedParentTitles.length > 0) {
+      showToast(`タスク完了！「${completedParentTitles.join('」「')}」をタスク一覧から完了にしました`, 'success');
+    } else if (task.status === 'failed') {
+      showToast('「失敗」を記録しました。画面上部の「リスケジュール」で残り日程に再配分できます', 'info');
+    } else if (task.status === 'success') {
+      showToast('「完了」を記録しました！', 'success');
+    }
   }
 
-  // --- トースト通知 ---
+  // --- トースト通知機能 ---
   function showToast(message, type = 'info') {
     const container = document.getElementById('toastContainer');
     const toast = document.createElement('div');
     
-    let colors = 'bg-slate-800 text-white';
-    let icon = 'fa-circle-info';
-    if(type === 'success') { colors = 'bg-emerald-600 text-white'; icon = 'fa-circle-check'; }
-    if(type === 'error') { colors = 'bg-red-600 text-white'; icon = 'fa-triangle-exclamation'; }
+    const bgColors = {
+      info: 'bg-gray-800 border-gray-700',
+      success: 'bg-green-600 border-green-500',
+      error: 'bg-red-600 border-red-500'
+    };
+    const icons = {
+      info: 'fa-circle-info',
+      success: 'fa-circle-check',
+      error: 'fa-circle-exclamation'
+    };
 
-    toast.className = `${colors} px-4 py-3 rounded-lg shadow-lg flex items-center gap-3 text-xs md:text-sm font-medium toast-enter pointer-events-auto`;
-    toast.innerHTML = `<i class="fa-solid ${icon} text-lg flex-shrink-0"></i><span class="leading-snug">${message}</span>`;
+    toast.className = `${bgColors[type]} text-white px-4 py-3 rounded-lg shadow-xl border flex items-center gap-3 text-xs md:text-sm font-bold toast-enter pointer-events-auto`;
+    toast.innerHTML = `<i class="fa-solid ${icons[type]} text-lg flex-shrink-0"></i> <span>${escapeHtml(message)}</span>`;
     
     container.appendChild(toast);
     
@@ -4768,8 +3068,398 @@ ${JSON.stringify(historyData, null, 2)}`;
     setTimeout(() => {
       toast.classList.remove('toast-enter-active');
       toast.classList.add('toast-leave-active');
-      setTimeout(() => toast.remove(), 300);
-    }, 3500);
+      toast.addEventListener('transitionend', () => toast.remove());
+    }, 4500);
+  }
+
+  // --- AIスケジュールの厳密検証・補正（空き時間厳守・期限内配置・AI設定の範囲反映・タスク間10分間隔保証） ---
+  function ensureAllTasksScheduled(
+    aiSchedule,
+    preservedSchedule,
+    activeTodos,
+    progressMap,
+    todayStr,
+    nowMin,
+    maxEndDateStr
+  ) {
+    const result = {};
+
+    // 1. 保持済みの固定予定・完了済みタスクをすべてセット
+    for (const [dStr, items] of Object.entries(preservedSchedule)) {
+      result[dStr] = items.map(item => ({ ...item }));
+    }
+
+    const allDates = [];
+    let cur = todayStr;
+    while (cur <= maxEndDateStr) {
+      allDates.push(cur);
+      cur = addDaysToDateStr(cur, 1);
+    }
+
+    const validTodoIds = new Set(activeTodos.map(t => t.id));
+    const todoById = Object.fromEntries(activeTodos.map(t => [t.id, t]));
+
+    const findMatchingTodoByTitle = (title) => {
+      if (!title) return null;
+      for (const t of activeTodos) {
+        if (title === t.title || title.includes(t.title) || t.title.includes(title)) {
+          return t;
+        }
+      }
+      return null;
+    };
+
+    // 2. AI出力のブロックを検証（時間重複・固定予定衝突・タスク間10分間隔・期限超過を厳格チェック）
+    for (const dStr of allDates) {
+      if (!result[dStr]) result[dStr] = [];
+      const minAllowedStart = (dStr === todayStr) ? Math.min(23 * 60, nowMin + 5) : 7 * 60;
+      const occupied = result[dStr].map(item => ({
+        start: timeToMinutes(item.startTime),
+        end: timeToMinutes(item.endTime),
+        isTask: !isFixedBlock(item)
+      }));
+
+      const aiItems = (aiSchedule && Array.isArray(aiSchedule[dStr])) ? aiSchedule[dStr] : [];
+      for (const rawItem of aiItems) {
+        if (!rawItem || !rawItem.title || !rawItem.startTime || !rawItem.endTime) continue;
+
+        let matchedTodo = (rawItem.todoId && validTodoIds.has(rawItem.todoId))
+          ? todoById[rawItem.todoId]
+          : findMatchingTodoByTitle(rawItem.title);
+
+        if (matchedTodo) {
+          const effDeadline = matchedTodo.deadline >= todayStr ? matchedTodo.deadline : todayStr;
+          if (dStr > effDeadline) continue;
+          const prog = progressMap[matchedTodo.id];
+          if (prog && prog.remainingMinutes !== null && prog.remainingMinutes <= 0) continue;
+        }
+
+        let sMin = timeToMinutes(rawItem.startTime);
+        let eMin = timeToMinutes(rawItem.endTime);
+        let dur = Math.max(15, eMin - sMin);
+        if (isNaN(sMin) || isNaN(eMin) || eMin <= sMin) {
+          sMin = minAllowedStart;
+          dur = (matchedTodo && matchedTodo.dailyMinutes) ? matchedTodo.dailyMinutes : 45;
+        }
+        if (sMin < minAllowedStart) {
+          sMin = minAllowedStart;
+        }
+
+        const slot = findNextAvailableSlot(dStr, sMin, dur, occupied, true);
+        if (slot.end <= 24 * 60) {
+          const newItem = {
+            id: generateId(),
+            todoId: matchedTodo ? matchedTodo.id : null,
+            title: matchedTodo ? matchedTodo.title : rawItem.title,
+            startTime: minutesToTime(slot.start),
+            endTime: minutesToTime(slot.end),
+            type: 'task',
+            status: null,
+            dailyAmount: rawItem.dailyAmount || null
+          };
+          result[dStr].push(newItem);
+          occupied.push({ start: slot.start, end: slot.end, isTask: true });
+        }
+      }
+    }
+
+    // 3. AIが万が一配置漏れしたタスクがあれば、AIがネット参照で設定した時間配分・範囲ステップをもとに期限内に自動補完
+    for (const t of activeTodos) {
+      const prog = progressMap[t.id];
+      const effDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
+      const candidateDates = allDates.filter(d => d <= effDeadline);
+      if (candidateDates.length === 0) continue;
+
+      let scheduledMins = 0;
+      for (const d of candidateDates) {
+        (result[d] || []).forEach(item => {
+          if (!isFixedBlock(item) && item.todoId === t.id) {
+            scheduledMins += Math.max(10, timeToMinutes(item.endTime) - timeToMinutes(item.startTime));
+          }
+        });
+      }
+
+      const defaultEst = t.estimatedMinutes || (candidateDates.length * (t.dailyMinutes || 60));
+      const targetRemMins = (prog && prog.remainingMinutes !== null)
+        ? prog.remainingMinutes
+        : defaultEst;
+
+      if (targetRemMins <= 0) continue;
+
+      let deficitMins = Math.max(0, targetRemMins - scheduledMins);
+      if (scheduledMins === 0 && deficitMins < 30) {
+        deficitMins = 30;
+      }
+
+      if (deficitMins > 0) {
+        const perDayAdd = Math.max(20, t.dailyMinutes || Math.ceil(deficitMins / candidateDates.length));
+        candidateDates.forEach((d, dayIdx) => {
+          if (deficitMins <= 0) return;
+          if (!result[d]) result[d] = [];
+          const alreadyOnDay = result[d].some(item => !isFixedBlock(item) && item.todoId === t.id);
+          if (alreadyOnDay && candidateDates.length > 1) return;
+
+          const addDur = Math.min(120, Math.min(deficitMins, perDayAdd));
+          const minAllowedStart = (d === todayStr) ? Math.min(23 * 60, nowMin + 5) : 7 * 60;
+          const occupied = result[d].map(item => ({
+            start: timeToMinutes(item.startTime),
+            end: timeToMinutes(item.endTime),
+            isTask: !isFixedBlock(item)
+          }));
+          const slot = findNextAvailableSlot(d, Math.max(minAllowedStart, 17 * 60), addDur, occupied, true);
+          const fallbackSlot = (slot.end <= 24 * 60)
+            ? slot
+            : findNextAvailableSlot(d, minAllowedStart, addDur, occupied, true);
+
+          if (fallbackSlot.end <= 24 * 60) {
+            const stepObj = Array.isArray(t.dailyPlanSteps) ? t.dailyPlanSteps[dayIdx] : null;
+            const fallbackAmount = (stepObj && stepObj.rangeLabel)
+              ? stepObj.rangeLabel
+              : (t.scopeSummary ? `${t.scopeSummary} (${dayIdx + 1}/${candidateDates.length}日目)` : null);
+
+            result[d].push({
+              id: generateId(),
+              todoId: t.id,
+              title: t.title,
+              startTime: minutesToTime(fallbackSlot.start),
+              endTime: minutesToTime(fallbackSlot.end),
+              type: 'task',
+              status: null,
+              dailyAmount: fallbackAmount
+            });
+            deficitMins -= addDur;
+          }
+        });
+      }
+    }
+
+    // 4. 各日のスケジュールを開始時刻順にソートし、最終安全チェックとして非固定タスク同士の間隔が必ず10分以上あることを保証
+    for (const dStr of Object.keys(result)) {
+      result[dStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+
+      const verifiedList = [];
+      const occupiedFinal = [];
+
+      result[dStr].forEach(item => {
+        if (isFixedBlock(item) || item.status === 'success') {
+          verifiedList.push(item);
+          occupiedFinal.push({
+            start: timeToMinutes(item.startTime),
+            end: timeToMinutes(item.endTime),
+            isTask: !isFixedBlock(item)
+          });
+        }
+      });
+
+      result[dStr].forEach(item => {
+        if (isFixedBlock(item) || item.status === 'success') return;
+        const origStart = timeToMinutes(item.startTime);
+        const origEnd = timeToMinutes(item.endTime);
+        const dur = Math.max(10, origEnd - origStart);
+
+        const slot = findNextAvailableSlot(dStr, origStart, dur, occupiedFinal, true);
+        if (slot.end <= 24 * 60) {
+          verifiedList.push({
+            ...item,
+            startTime: minutesToTime(slot.start),
+            endTime: minutesToTime(slot.end)
+          });
+          occupiedFinal.push({ start: slot.start, end: slot.end, isTask: true });
+        }
+      });
+
+      verifiedList.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+      result[dStr] = verifiedList;
+    }
+
+    return result;
+  }
+
+  // --- AIスケジュール構築＆リスケジュール実行（ネット上のデータを参照して時間配分・範囲を設定） ---
+  async function generateSchedule(isReschedule = false) {
+    const now = new Date();
+    const todayStr = toDateString(now);
+
+    const activeTodos = appState.todos.filter(t => !t.completed);
+
+    if (activeTodos.length === 0) {
+      return showToast('まずは「タスク」を追加してください！', 'info');
+    }
+
+    const overlay = document.getElementById('loadingOverlay');
+    const loadingTitle = document.getElementById('loadingTitle');
+    const loadingSub = document.getElementById('loadingSub');
+
+    if (isReschedule) {
+      loadingTitle.innerText = 'ネット上のデータと進行状況を参照してリスケジュール中...';
+      loadingSub.innerText = '完了済み分・未達成のやり残しを計算し、ネット上の標準データをもとに時間配分と範囲を再設定しています';
+    } else {
+      loadingTitle.innerText = 'AIがネット上のデータを参照して構築中...';
+      loadingSub.innerText = '入力されたタスクをもとにネット上の教材ページ数・標準所要時間を検索し、時間配分と範囲を設定しています';
+    }
+
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+
+    const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const currentDayOfWeek = DAY_NAMES[now.getDay()];
+
+    let maxEndDateStr = todayStr;
+    activeTodos.forEach(t => {
+      if (t.deadline > maxEndDateStr) maxEndDateStr = t.deadline;
+    });
+
+    const maxHorizonDate = addDaysToDateStr(todayStr, 21);
+    if (maxEndDateStr > maxHorizonDate) {
+      maxEndDateStr = maxHorizonDate;
+    }
+
+    // 1. 事前集計：これまでの進行状況（完了時間・消化範囲・失敗した未消化分）を算出
+    const progressMap = computeTaskProgressMap(activeTodos, todayStr);
+
+    const preservedSchedule = {};
+    for (const [dStr, items] of Object.entries(appState.schedule)) {
+      if (!Array.isArray(items)) continue;
+      const kept = items.filter(t => isFixedBlock(t) || t.status === 'success');
+      if (kept.length > 0) {
+        preservedSchedule[dStr] = kept;
+      }
+    }
+
+    // 2. 各日の空き時間帯（固定予定＋完了済みタスクと前後10分バッファを除外した時間枠）を事前計算してAIに渡す
+    const nowMin = now.getHours() * 60 + now.getMinutes();
+    const availSlotsByDate = {};
+    let dIter = todayStr;
+    while (dIter <= maxEndDateStr) {
+      const minStart = (dIter === todayStr) ? Math.min(23 * 60, nowMin + 5) : 7 * 60;
+      const extraOcc = (preservedSchedule[dIter] || []).map(t => ({
+        start: timeToMinutes(t.startTime),
+        end: timeToMinutes(t.endTime),
+        isTask: !isFixedBlock(t)
+      }));
+      availSlotsByDate[dIter] = getFreeSlotsForDate(dIter, minStart, 23 * 60, extraOcc);
+      dIter = addDaysToDateStr(dIter, 1);
+    }
+
+    const todosPayload = activeTodos.map(t => {
+      const prog = progressMap[t.id];
+      return {
+        todoId: t.id,
+        title: t.title,
+        deadline: t.deadline >= todayStr ? t.deadline : todayStr,
+        priority: t.priority || 'normal',
+        memo: t.memo || '',
+        previousWebScopeSummary: t.scopeSummary || null,
+        previousEstimatedMinutes: t.estimatedMinutes || null,
+        completedMinutesSoFar: prog ? prog.completedMinutes : 0,
+        completedRangesSoFar: prog ? prog.completedRanges : [],
+        failedMinutesToRecover: prog ? prog.failedMinutes : 0
+      };
+    });
+
+    const pastPerformance = getMergedPerformanceData(false);
+
+    const promptText = `あなたはユーザーの「専属AIマネージャー」です。
+ユーザーがタスクに入力したデータ（\`activeTodos\`）をもとに、**必ずGoogle検索ツールを使用してネット上の最新データ（該当する参考書・問題集の総ページ数や章立て、試験の標準勉強時間、作業の一般的所要時間など）を参照**し、各タスクの「時間配分」と「具体的な学習・作業範囲（ページ番号・章・単元・作業工程）」を設定したうえで、今日(${todayStr})から最終期限日(${maxEndDateStr})までの最適なスケジュールを構築してください。
+
+【絶対厳守ルール】
+1. **【ネット上のデータを参照した時間配分・範囲設定】**:
+   - 各タスクの \`title\` と \`memo\` を手がかりに、ネット上の実際の教材構成・総ページ数・標準所要時間を検索・参照してください。
+   - そのデータと期限日(\`deadline\`)までの残り日数をもとに、各タスクの合計必要時間・1日あたりの時間配分・毎日の具体的な実施範囲（\`dailyAmount\`：例 \`"第1章 数と式 p.6〜21 (16ページ)"\`、\`"Section 1〜3 (300語)"\` など）をAI自身が設定してください。
+   - さらに \`taskConfigs\` に、各タスクの参照結果を格納してください。
+2. **【進行状況と未達リカバリーの反映】**:
+   - \`completedMinutesSoFar\`（すでに完了した時間）や \`completedRangesSoFar\`（すでに消化した範囲）は重複させず、残りの未消化範囲と \`failedMinutesToRecover\`（失敗してやり残した分）を期限日までに完了できるよう再配分してください。
+3. **【空き時間帯の厳守】**:
+   - 各日付の \`availableFreeSlotsByDate\`（固定スケジュール・完了済みタスクを除いた空き枠）の**内側のみ**にタスクを配置してください。固定スケジュールと1分も重複させてはいけません。
+   - 今日(${todayStr})は現在時刻(${currentTimeStr})より後にのみ配置してください。
+4. **【タスク間の10分インターバル（必須）】**:
+   - スケジュールに配置する**すべてのタスクとタスクの間には、必ず10分間以上の合間（休憩時間）を空けて配置してください**（例：タスクAが \`18:00〜19:00\` の場合、次のタスクBは早くても \`19:10\` から開始すること）。連続配置や10分未満の間隔は厳禁です。
+5. **【出力フォーマット】**:
+   - 必ず純粋なJSONオブジェクトのみを出力してください（\`\`\`json 等のマークダウン記号は禁止）。
+
+【出力JSONフォーマット】
+{
+  "taskConfigs": {
+    "タスクID": {
+      "totalEstimatedMinutes": 360,
+      "dailyMinutes": 60,
+      "scopeSummary": "全120ページ（第1章〜第4章）",
+      "researchNote": "ネット上の教材データ（全120p・標準学習時間6時間）を参照して設定"
+    }
+  },
+  "schedule": {
+    "${todayStr}": [
+      {
+        "todoId": "タスクのID",
+        "title": "タスク名",
+        "startTime": "HH:MM",
+        "endTime": "HH:MM",
+        "dailyAmount": "第1章 p.6〜25 (20ページ)"
+      }
+    ]
+  }
+}
+
+【入力データ】
+- 現在日時: ${todayStr} (${currentDayOfWeek}曜日) ${currentTimeStr}
+- モード: ${isReschedule ? 'リスケジュール（進行状況・やり残しを引き継いだ再構築）' : 'スケジュール新規・更新構築'}
+- 各日の空き時間帯 (availableFreeSlotsByDate):
+${JSON.stringify(availSlotsByDate, null, 2)}
+- 進行中のタスク一覧 (activeTodos):
+${JSON.stringify(todosPayload, null, 2)}
+- 過去3週間の実績データ (pastPerformance):
+${JSON.stringify(pastPerformance, null, 2)}`;
+
+    try {
+      const { parsed, usedWebSearch, webSources } = await callGeminiWithWebSearch(promptText, 0.2);
+
+      // AIがネット参照から算出した時間配分・範囲設定をタスク一覧データにも反映
+      if (parsed && parsed.taskConfigs && typeof parsed.taskConfigs === 'object') {
+        activeTodos.forEach(t => {
+          const cfg = parsed.taskConfigs[t.id];
+          if (cfg) {
+            if (cfg.totalEstimatedMinutes) t.estimatedMinutes = Math.max(15, parseInt(cfg.totalEstimatedMinutes, 10));
+            if (cfg.dailyMinutes) t.dailyMinutes = Math.max(15, parseInt(cfg.dailyMinutes, 10));
+            if (cfg.scopeSummary) t.scopeSummary = String(cfg.scopeSummary).trim();
+            if (cfg.researchNote) t.researchNote = String(cfg.researchNote).trim();
+            if (webSources && webSources.length > 0) t.webSources = webSources;
+          }
+        });
+      }
+
+      const rawAiSchedule = (parsed && parsed.schedule && typeof parsed.schedule === 'object') ? parsed.schedule : {};
+
+      // 3. プログラム側でも空き時間重複・期限・タスク間10分空けを100%保証する最終検証＆補完
+      const verifiedSchedule = ensureAllTasksScheduled(
+        rawAiSchedule,
+        preservedSchedule,
+        activeTodos,
+        progressMap,
+        todayStr,
+        nowMin,
+        maxEndDateStr
+      );
+
+      pushHistoryState();
+      appState.schedule = verifiedSchedule;
+      saveData();
+      updateUI();
+
+      const searchTag = usedWebSearch ? '（ネット上のデータを参照）' : '';
+      showToast(
+        isReschedule
+          ? `進行状況とネットデータ${searchTag}をもとにリスケジュールしました！`
+          : `ネット上のデータ${searchTag}を参照して時間配分・範囲を設定し、スケジュールを構築しました！`,
+        'success'
+      );
+
+    } catch (error) {
+      console.error("AI Schedule Error:", error);
+      showToast('スケジュール生成エラー: ' + error.message, 'error');
+    } finally {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
   }
   </script>
 </body>
