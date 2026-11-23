@@ -4161,8 +4161,7 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
         throw new Error("AIからの応答が空でした。");
       }
       const parts = data.candidates[0].content.parts || [];
-      let aiText = parts.map(p => p.text || '').join('
-').trim();
+      let aiText = parts.map(p => p.text || '').join('\n').trim();
       aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
       const firstBrace = aiText.indexOf('{');
       const lastBrace = aiText.lastIndexOf('}');
