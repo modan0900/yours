@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>yours - 専属AIマネージャー</title>
+  <title>yours - 専属AIパーソナルマネージャー</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ffffff'/%3E%3Cg transform='translate(64 64) scale(0.75)'%3E%3Cpath fill='%234338ca' d='M184 0c30.9 0 56 25.1 56 56V456c0 30.9-25.1 56-56 56c-28.9 0-52.7-21.9-55.7-50.1c-5.2 1.4-10.7 2.1-16.3 2.1c-35.3 0-64-28.7-64-64c0-7.4 1.3-14.6 3.6-21.2C21.4 367.4 0 338.2 0 304c0-31.9 18.7-59.5 45.8-72.3C37.1 220.8 32 207 32 192c0-30.7 21.6-56.3 50.4-62.6C80.8 123.9 80 118 80 112c0-29.9 20.6-55.1 48.3-62.1C131.3 21.9 155.1 0 184 0zM328 0c28.9 0 52.6 21.9 55.7 49.9c27.8 7 48.3 32.1 48.3 62.1c0 6-.8 11.9-2.4 17.4c28.8 6.2 50.4 31.9 50.4 62.6c0 15-5.1 28.8-13.8 39.7C493.3 244.5 512 272.1 512 304c0 34.2-21.4 63.4-51.6 74.8c2.3 6.6 3.6 13.8 3.6 21.2c0 35.3-28.7 64-64 64c-5.6 0-11.1-.7-16.3-2.1c-3 28.2-26.8 50.1-55.7 50.1c-30.9 0-56-25.1-56-56V56c0-30.9 25.1-56 56-56z'/%3E%3C/g%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -45,15 +45,15 @@
   <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-gray-900/50 z-30 hidden md:hidden transition-opacity"></div>
 
   <!-- 左サイドバー -->
-  <aside id="sidebar" class="fixed md:relative z-40 w-[85%] max-w-[340px] md:w-80 flex-shrink-0 h-full overflow-y-auto bg-white border-r border-gray-200 flex flex-col p-5 space-y-5 shadow-2xl md:shadow-sm transition-transform duration-300 transform -translate-x-full md:translate-x-0">
-    <div class="border-b border-gray-100 pb-4 flex justify-between items-start">
+  <aside id="sidebar" class="fixed md:relative z-40 w-[88%] max-w-[360px] md:w-80 flex-shrink-0 h-full overflow-y-auto bg-white border-r border-gray-200 flex flex-col p-4 md:p-5 space-y-4 shadow-2xl md:shadow-sm transition-transform duration-300 transform -translate-x-full md:translate-x-0">
+    <div class="border-b border-gray-100 pb-3 flex justify-between items-start">
       <div>
         <div class="flex items-center gap-1.5 flex-wrap">
           <h1 class="text-xl font-black text-indigo-700 flex items-center gap-2 tracking-tight">
             <i class="fa-solid fa-brain"></i> yours
           </h1>
           <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 flex items-center gap-1">
-            <i class="fa-solid fa-globe text-[9px]"></i> AI一括Web配分
+            <i class="fa-solid fa-sparkles text-[9px]"></i> AIパーソナル学習
           </span>
         </div>
         <p class="text-xs text-gray-500 mt-1 font-medium">専属AIマネージャー</p>
@@ -68,24 +68,40 @@
       </div>
     </div>
 
-    <!-- タスク -->
-    <div class="space-y-2.5">
+    <!-- ① マイタグ管理（タグ名＆1ページごとの基準時間＋過去3週間AI学習状況） -->
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-indigo-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-tags text-indigo-500"></i> マイタグ（科目・教材）
+        </h2>
+        <span id="tagCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0個</span>
+      </div>
+
+      <div id="tagsList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+
+      <button type="button" onclick="openTagModal()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-2 px-3 rounded-lg font-extrabold text-xs transition-all flex items-center justify-center gap-1.5">
+        <i class="fa-solid fa-tag"></i> 新しいタグを作成
+      </button>
+    </div>
+
+    <!-- ② タスク（タグを選んでやる量を指定） -->
+    <div class="space-y-2 pt-3 border-t border-gray-100">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-indigo-800 flex items-center gap-1.5">
-          <i class="fa-solid fa-list-check text-indigo-400"></i> タスク
+          <i class="fa-solid fa-list-check text-indigo-400"></i> 進行中タスク
         </h2>
         <span id="todoCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0件</span>
       </div>
 
-      <div id="todosList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+      <div id="todosList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
 
       <button type="button" onclick="openTodoModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-3 rounded-lg font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
-        <i class="fa-solid fa-plus"></i> タスクを追加
+        <i class="fa-solid fa-plus"></i> タグからタスクを追加
       </button>
     </div>
 
-    <!-- 固定スケジュール手動作成・日別管理 -->
-    <div class="space-y-2.5 pt-4 border-t border-gray-100">
+    <!-- ③ 固定スケジュール手動作成・日別管理 -->
+    <div class="space-y-2 pt-3 border-t border-gray-100">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
           <i class="fa-solid fa-thumbtack text-slate-500"></i> 固定スケジュール
@@ -93,26 +109,26 @@
         <span id="fixedScheduleCountBadge" class="text-[10px] font-bold text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded">AI固定枠</span>
       </div>
 
-      <div id="fixedSchedulesList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
+      <div id="fixedSchedulesList" class="space-y-1.5 max-h-36 overflow-y-auto pr-1"></div>
 
-      <button type="button" onclick="openManualEventModal()" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 py-2.5 px-3 rounded-lg font-extrabold text-xs md:text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
+      <button type="button" onclick="openManualEventModal()" class="w-full bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 py-2 px-3 rounded-lg font-extrabold text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
         <i class="fa-regular fa-calendar-plus text-slate-600"></i> 日時を指定して固定予定を作成
       </button>
     </div>
 
-    <!-- ミニカレンダー -->
-    <div class="flex-1 min-h-[240px] flex flex-col pt-4 border-t border-gray-100 mt-auto">
-      <div class="flex justify-between items-center mb-3">
+    <!-- ④ ミニカレンダー -->
+    <div class="flex-1 min-h-[220px] flex flex-col pt-3 border-t border-gray-100 mt-auto">
+      <div class="flex justify-between items-center mb-2">
         <h2 class="text-sm font-bold text-gray-700" id="miniCalendarMonthYear">YYYY年 M月</h2>
         <div class="flex gap-2 text-gray-500">
-          <button onclick="changeMonth(-1)" class="hover:text-gray-800 px-3 py-1 bg-gray-100 rounded text-sm"><i class="fa-solid fa-chevron-left"></i></button>
-          <button onclick="changeMonth(1)" class="hover:text-gray-800 px-3 py-1 bg-gray-100 rounded text-sm"><i class="fa-solid fa-chevron-right"></i></button>
+          <button onclick="changeMonth(-1)" class="hover:text-gray-800 px-2.5 py-1 bg-gray-100 rounded text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+          <button onclick="changeMonth(1)" class="hover:text-gray-800 px-2.5 py-1 bg-gray-100 rounded text-xs"><i class="fa-solid fa-chevron-right"></i></button>
         </div>
       </div>
       <div class="grid grid-cols-7 gap-1 text-center text-xs font-bold text-gray-400 mb-1">
         <div class="text-red-400">日</div><div>月</div><div>火</div><div>水</div><div>木</div><div>金</div><div class="text-blue-400">土</div>
       </div>
-      <div id="miniCalendarGrid" class="grid grid-cols-7 gap-1 text-sm md:text-xs"></div>
+      <div id="miniCalendarGrid" class="grid grid-cols-7 gap-1 text-xs"></div>
     </div>
   </aside>
 
@@ -186,7 +202,7 @@
 
           <!-- グループ3：リスケジュール ＆ AIスケジュール構築 -->
           <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button id="rescheduleBtn" onclick="generateSchedule(true)" class="h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm" title="各タスクの完了・失敗を選択したあと、進行状況を引き継いで残りの予定を再構築します">
+            <button id="rescheduleBtn" onclick="generateSchedule(true)" class="h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm" title="各タスクの完了・早期・超過・失敗を記録したあと、進行状況とタグ別学習データをもとに再構築します">
               <i class="fa-solid fa-arrows-rotate"></i>
               <span>リスケジュール</span>
               <span id="delayedCountBadge" class="hidden bg-white text-amber-700 text-[10px] px-1.5 py-0.5 rounded-full font-black leading-none">0</span>
@@ -234,18 +250,112 @@
     </div>
   </main>
 
-  <!-- タスク追加・編集モーダル（Web検索はスケジュール構築時に一括実行） -->
+  <!-- タグ作成・編集モーダル（名前＆1ページごとによくかかる時間＋過去3週間AI分析） -->
+  <div id="tagModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[55] hidden items-center justify-center p-4">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/90">
+        <div>
+          <h3 class="text-base md:text-lg font-bold text-indigo-950 flex items-center gap-2">
+            <i class="fa-solid fa-tag text-indigo-600"></i>
+            <span id="tagModalHeading">新しいタグを作成</span>
+          </h3>
+          <p class="text-[11px] text-indigo-700 mt-0.5">タグごとの基準時間と過去3週間の実績からAIが最適時間・時間帯を学習します</p>
+        </div>
+        <button type="button" onclick="closeTagModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <input type="hidden" id="tagEditId" value="">
+        <input type="hidden" id="tagReturnToTodoModal" value="">
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">タグ名（科目名・教材名・作業名） <span class="text-red-500">*</span></label>
+          <input type="text" id="tagModalName" placeholder="例: 英単語ターゲット1900 / 数学青チャート / 現代文読解" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">1ページごとによくかかる時間（分） <span class="text-red-500">*</span></label>
+          <div class="flex items-center gap-2">
+            <input type="number" id="tagModalMinsPerPage" min="0.5" max="180" step="0.5" value="5" class="w-28 px-3 py-2 border border-gray-300 rounded-lg text-base font-black text-center text-indigo-900 outline-none focus:ring-2 focus:ring-indigo-500">
+            <span class="text-sm font-bold text-gray-700">分 / 1ページ</span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap mt-2">
+            <span class="text-[11px] text-gray-500 font-bold">クイック選択:</span>
+            <button type="button" onclick="setTagMinsPreset(2)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">2分</button>
+            <button type="button" onclick="setTagMinsPreset(3)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">3分</button>
+            <button type="button" onclick="setTagMinsPreset(5)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">5分</button>
+            <button type="button" onclick="setTagMinsPreset(7)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">7分</button>
+            <button type="button" onclick="setTagMinsPreset(10)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">10分</button>
+            <button type="button" onclick="setTagMinsPreset(15)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">15分</button>
+            <button type="button" onclick="setTagMinsPreset(20)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">20分</button>
+          </div>
+          <p class="text-[10px] text-gray-500 mt-1.5">※まずは目安でOKです。日々の「完了・早期・超過」の記録が溜まると、AIが自動的にあなたの実測ペースへ補正します。</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1.5">タグカラー</label>
+          <div class="grid grid-cols-6 gap-2" id="tagColorSelector">
+            <label class="cursor-pointer">
+              <input type="radio" name="tagModalColor" value="indigo" class="hidden peer" checked>
+              <div class="h-8 rounded-lg bg-indigo-500 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-indigo-600 transition-all"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tagModalColor" value="emerald" class="hidden peer">
+              <div class="h-8 rounded-lg bg-emerald-500 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-emerald-600 transition-all"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tagModalColor" value="sky" class="hidden peer">
+              <div class="h-8 rounded-lg bg-sky-500 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-sky-600 transition-all"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tagModalColor" value="violet" class="hidden peer">
+              <div class="h-8 rounded-lg bg-violet-500 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-violet-600 transition-all"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tagModalColor" value="rose" class="hidden peer">
+              <div class="h-8 rounded-lg bg-rose-500 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-rose-600 transition-all"></div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tagModalColor" value="amber" class="hidden peer">
+              <div class="h-8 rounded-lg bg-amber-500 peer-checked:ring-2 peer-checked:ring-offset-2 peer-checked:ring-amber-600 transition-all"></div>
+            </label>
+          </div>
+        </div>
+
+        <!-- 編集時のみ表示：このタグの過去3週間のAIパーソナライズ統計 -->
+        <div id="tagAnalyticsPreviewBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2 text-xs">
+          <div class="font-extrabold text-indigo-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-brain text-indigo-600"></i> 過去3週間のAI学習データ（このタグ）
+          </div>
+          <div id="tagAnalyticsPreviewContent" class="space-y-1.5 text-[11px] text-indigo-900"></div>
+        </div>
+      </div>
+
+      <div class="px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeTagModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold">
+          キャンセル
+        </button>
+        <button type="button" onclick="saveTagFromModal()" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
+          <i class="fa-solid fa-check"></i> <span id="tagModalSubmitText">タグを保存</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- タスク追加・編集モーダル（タグ選択 ＋ やる量を選択） -->
   <div id="todoModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/80">
         <div>
           <h3 class="text-base md:text-lg font-bold text-indigo-950 flex items-center gap-2">
             <i class="fa-solid fa-list-check text-indigo-600"></i>
-            <span id="todoModalHeading">タスクを追加</span>
+            <span id="todoModalHeading">タグからタスクを追加</span>
           </h3>
           <p class="text-[11px] text-indigo-700 mt-0.5 flex items-center gap-1">
-            <i class="fa-solid fa-layer-group text-[10px]"></i>
-            <span>時間配分・Web調査は「AIスケジュール構築」実行時に全タスク一括で行います</span>
+            <i class="fa-solid fa-sparkles text-[10px]"></i>
+            <span>タグの基準時間と過去3週間の実績からAIが最適時間・時間帯に配分します</span>
           </p>
         </div>
         <button type="button" onclick="closeTodoModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
@@ -255,16 +365,91 @@
 
       <div class="p-5 overflow-y-auto space-y-4">
         <input type="hidden" id="todoEditId" value="">
+        <input type="hidden" id="todoSelectedTagId" value="">
 
+        <!-- ステップ1：タグ選択 -->
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">タスク名・教材名・資格名など <span class="text-red-500">*</span></label>
-          <input type="text" id="todoModalTitle" placeholder="例: ターゲット1900 / チャート式 数学I+A / 基本情報技術者試験" class="w-full px-3 py-2.5 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-indigo-500">
-          <p class="text-[10px] text-gray-500 mt-1">※参考書名・単語帳名・試験名・ページ範囲などを入力しておくと、スケジュール構築時にAIがネット情報を一括検索して期日内で均等に配分します。</p>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold text-gray-700">1. タグを選択 <span class="text-red-500">*</span></label>
+            <button type="button" onclick="openTagModalFromTodoModal()" class="text-[11px] font-extrabold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              <i class="fa-solid fa-plus-circle"></i> 新しいタグを作成
+            </button>
+          </div>
+          <div id="todoTagSelectorGrid" class="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto p-0.5"></div>
         </div>
 
+        <!-- ステップ2：どれくらいの量をやるか選択 -->
+        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-gray-800">2. どれくらいの量をやる？ <span class="text-red-500">*</span></label>
+            <div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-[11px] font-bold">
+              <button type="button" id="amountModeRangeBtn" onclick="setTodoAmountInputMode('range')" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white transition-all">ページ範囲</button>
+              <button type="button" id="amountModeCountBtn" onclick="setTodoAmountInputMode('count')" class="px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition-all">ページ数</button>
+            </div>
+          </div>
+
+          <!-- ページ範囲指定（例: p.1 〜 p.50） -->
+          <div id="todoAmountRangeBox" class="space-y-2">
+            <div class="flex items-center gap-2">
+              <div class="flex-1">
+                <span class="block text-[10px] font-bold text-gray-500 mb-0.5">開始ページ</span>
+                <div class="flex items-center bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-indigo-500">
+                  <span class="text-xs font-bold text-gray-400 mr-1">p.</span>
+                  <input type="number" id="todoStartPageInput" min="1" max="9999" value="1" oninput="updateTodoCalculationPreview()" class="w-full text-sm font-black text-gray-800 outline-none">
+                </div>
+              </div>
+              <span class="text-gray-400 font-bold pt-4">〜</span>
+              <div class="flex-1">
+                <span class="block text-[10px] font-bold text-gray-500 mb-0.5">終了ページ</span>
+                <div class="flex items-center bg-white border border-gray-300 rounded-lg px-2.5 py-1.5 focus-within:ring-2 focus-within:ring-indigo-500">
+                  <span class="text-xs font-bold text-gray-400 mr-1">p.</span>
+                  <input type="number" id="todoEndPageInput" min="1" max="9999" value="30" oninput="updateTodoCalculationPreview()" class="w-full text-sm font-black text-gray-800 outline-none">
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] text-gray-500 font-bold">終了ページに足す:</span>
+              <button type="button" onclick="setRangePagesFromStart(10)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+10p</button>
+              <button type="button" onclick="setRangePagesFromStart(20)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+20p</button>
+              <button type="button" onclick="setRangePagesFromStart(30)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+30p</button>
+              <button type="button" onclick="setRangePagesFromStart(50)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+50p</button>
+              <button type="button" onclick="setRangePagesFromStart(100)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+100p</button>
+            </div>
+          </div>
+
+          <!-- ページ数直接指定（例: 30ページ） -->
+          <div id="todoAmountCountBox" class="hidden space-y-2">
+            <div class="flex items-center gap-2">
+              <input type="number" id="todoPageCountInput" min="1" max="9999" value="30" oninput="updateTodoCalculationPreview()" class="w-32 px-3 py-2 border border-gray-300 rounded-lg text-base font-black text-center text-indigo-900 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-sm font-bold text-gray-700">ページ分を完了させる</span>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[11px] text-gray-500 font-bold">クイック量:</span>
+              <button type="button" onclick="setTodoPageCountPreset(5)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">5ページ</button>
+              <button type="button" onclick="setTodoPageCountPreset(10)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">10ページ</button>
+              <button type="button" onclick="setTodoPageCountPreset(20)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">20ページ</button>
+              <button type="button" onclick="setTodoPageCountPreset(30)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">30ページ</button>
+              <button type="button" onclick="setTodoPageCountPreset(50)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">50ページ</button>
+              <button type="button" onclick="setTodoPageCountPreset(100)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">100ページ</button>
+            </div>
+          </div>
+
+          <!-- リアルタイム想定時間・AIパーソナライズ補正プレビュー -->
+          <div id="todoCalcPreviewCard" class="bg-indigo-50/90 border border-indigo-200 rounded-lg p-3 text-xs space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-indigo-900">合計分量・AIパーソナライズ想定時間</span>
+              <span id="todoPreviewTotalBadge" class="font-black text-indigo-700 text-sm">-</span>
+            </div>
+            <div id="todoPreviewDetailText" class="text-[11px] text-indigo-800/90 leading-relaxed">
+              タグとページ数を選択すると自動計算されます
+            </div>
+          </div>
+        </div>
+
+        <!-- ステップ3：期限日 -->
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">期限日（いつまでに終わらせる？） <span class="text-red-500">*</span></label>
-          <input type="date" id="todoModalDeadline" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-500">
+          <label class="block text-xs font-bold text-gray-700 mb-1">3. 期限日（いつまでに終わらせる？） <span class="text-red-500">*</span></label>
+          <input type="date" id="todoModalDeadline" onchange="updateTodoCalculationPreview()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-500">
           <div class="flex items-center gap-1.5 flex-wrap mt-2">
             <span class="text-[11px] text-gray-500 font-bold">クイック設定:</span>
             <button type="button" onclick="setTodoDeadlineOffset(0)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">今日</button>
@@ -275,112 +460,35 @@
           </div>
         </div>
 
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">範囲の指定・学習条件・メモ（任意）</label>
-          <input type="text" id="todoModalMemo" placeholder="例: p.1〜60 / 第1章〜第3章 / 1〜500語（空欄ならAI構築時に全体範囲を自動取得）" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs md:text-sm outline-none focus:ring-2 focus:ring-indigo-500">
-          <p class="text-[10px] text-indigo-600 mt-1 font-medium">※「p.1〜60」のように範囲を書くと、期限までの日数でページ数を均等割りし、1日のページ数に合わせて想定時間を自動調整します。</p>
-        </div>
-
-        <!-- 時間配分・範囲の設定モード -->
-        <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-xl p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
-              <i class="fa-solid fa-wand-magic-sparkles text-indigo-600"></i> 時間配分・範囲の設定方式
-            </label>
-          </div>
-          <div class="grid grid-cols-2 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="todoAllocationMode" value="ai_auto" class="hidden peer" checked onchange="toggleTodoAllocationMode()">
-              <div class="p-2.5 rounded-lg border border-indigo-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-600 peer-checked:text-white text-indigo-950 text-center transition-all shadow-2xs">
-                <div class="text-xs font-extrabold flex items-center justify-center gap-1">
-                  <i class="fa-solid fa-globe"></i> AI一括自動配分
+        <!-- 優先度＆補足メモ -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">優先度</label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <label class="cursor-pointer">
+                <input type="radio" name="todoModalPriority" value="high" class="hidden peer">
+                <div class="py-2 px-1 rounded-lg border border-gray-200 bg-red-50/50 text-red-900 peer-checked:border-red-500 peer-checked:bg-red-100 text-center text-xs font-bold transition-all">
+                  高
                 </div>
-                <div class="text-[10px] opacity-85 mt-0.5">構築時に一括Web検索・均等割</div>
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="todoAllocationMode" value="manual" class="hidden peer" onchange="toggleTodoAllocationMode()">
-              <div class="p-2.5 rounded-lg border border-gray-200 bg-white peer-checked:border-slate-700 peer-checked:bg-slate-700 peer-checked:text-white text-gray-800 text-center transition-all shadow-2xs">
-                <div class="text-xs font-extrabold flex items-center justify-center gap-1">
-                  <i class="fa-solid fa-sliders"></i> 手動で合計時間指定
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="todoModalPriority" value="normal" class="hidden peer" checked>
+                <div class="py-2 px-1 rounded-lg border border-gray-200 bg-indigo-50/50 text-indigo-900 peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-center text-xs font-bold transition-all">
+                  標準
                 </div>
-                <div class="text-[10px] opacity-85 mt-0.5">合計時間を自分で固定</div>
-              </div>
-            </label>
-          </div>
-
-          <!-- AI一括自動配分の説明・構築済み結果表示領域 -->
-          <div id="aiAutoAllocationBox" class="space-y-2 pt-1">
-            <div class="bg-white/90 rounded-lg border border-indigo-200/90 p-2.5 text-[11px] text-indigo-900 leading-relaxed flex items-start gap-2">
-              <i class="fa-solid fa-circle-info text-indigo-500 mt-0.5 flex-shrink-0"></i>
-              <div>
-                タスク追加時は即座にリストへ登録されます。「<strong>AIスケジュール構築</strong>」を押したタイミングで全タスクをまとめてWeb検索し、<strong>期日内でタスク量を均等配分</strong>したうえで<strong>その日のページ数等に合わせて想定時間を自動調整</strong>します。
-              </div>
-            </div>
-
-            <!-- すでにAIスケジュール構築済みのタスクを編集する場合のみ表示 -->
-            <div id="aiExistingAnalysisCard" class="hidden bg-white rounded-lg border border-indigo-200 p-3 space-y-2 text-xs shadow-2xs">
-              <div class="flex items-center justify-between border-b border-indigo-100 pb-1.5">
-                <span class="font-extrabold text-indigo-900 flex items-center gap-1">
-                  <i class="fa-solid fa-globe text-indigo-600"></i> 前回のAI一括配分結果
-                </span>
-                <span id="aiExistingDailyPaceBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">-</span>
-              </div>
-              <div class="grid grid-cols-2 gap-2">
-                <div class="bg-gray-50 p-2 rounded border border-gray-200">
-                  <div class="text-[10px] text-gray-500 font-bold">設定された範囲・総量</div>
-                  <div id="aiExistingScopeText" class="font-extrabold text-gray-800 mt-0.5 text-xs">-</div>
+              </label>
+              <label class="cursor-pointer">
+                <input type="radio" name="todoModalPriority" value="low" class="hidden peer">
+                <div class="py-2 px-1 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 peer-checked:border-gray-600 peer-checked:bg-gray-200 text-center text-xs font-bold transition-all">
+                  低め
                 </div>
-                <div class="bg-gray-50 p-2 rounded border border-gray-200">
-                  <div class="text-[10px] text-gray-500 font-bold">合計想定時間 / 1日基準</div>
-                  <div id="aiExistingTimeText" class="font-extrabold text-indigo-800 mt-0.5 text-xs">-</div>
-                </div>
-              </div>
-              <div class="text-[11px] text-gray-600 leading-relaxed bg-indigo-50/40 p-2 rounded border border-indigo-100/80" id="aiExistingRationaleText"></div>
+              </label>
             </div>
           </div>
 
-          <!-- 手動時間指定フィールド -->
-          <div id="manualDurationAllocationBox" class="hidden pt-1">
-            <label class="block text-xs font-bold text-gray-700 mb-1">合計の予想所要時間（期日内で均等に分割されます）</label>
-            <select id="todoModalDuration" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold text-gray-800 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
-              <option value="30">約 30分</option>
-              <option value="45">約 45分</option>
-              <option value="60" selected>約 60分（1時間）</option>
-              <option value="90">約 90分（1時間30分）</option>
-              <option value="120">約 120分（2時間）</option>
-              <option value="180">約 180分（3時間）</option>
-              <option value="240">約 240分（4時間）</option>
-              <option value="300">約 300分（5時間）</option>
-              <option value="450">約 450分（7時間30分）</option>
-              <option value="600">約 600分（10時間）</option>
-              <option value="900">約 900分（15時間）</option>
-              <option value="1200">約 1200分（20時間）</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">優先度</label>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="cursor-pointer">
-              <input type="radio" name="todoModalPriority" value="high" class="hidden peer">
-              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-red-50/50 text-red-900 peer-checked:border-red-500 peer-checked:bg-red-100 text-center text-xs font-bold transition-all">
-                高（優先）
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="todoModalPriority" value="normal" class="hidden peer" checked>
-              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-indigo-50/50 text-indigo-900 peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-center text-xs font-bold transition-all">
-                標準
-              </div>
-            </label>
-            <label class="cursor-pointer">
-              <input type="radio" name="todoModalPriority" value="low" class="hidden peer">
-              <div class="py-2 px-2 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 peer-checked:border-gray-600 peer-checked:bg-gray-200 text-center text-xs font-bold transition-all">
-                低め
-              </div>
-            </label>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1.5">補足メモ（任意）</label>
+            <input type="text" id="todoModalMemo" placeholder="例: 復習メイン・演習問題" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
       </div>
@@ -418,7 +526,7 @@
         <input type="hidden" id="manualEditOrigType" value="fixed">
 
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">固定スケジュール名 <span class="text-red-500">*</span></label>
+          <label class="block text-xs font-bold text-gray-700 mb-1">予定名 <span class="text-red-500">*</span></label>
           <input type="text" id="manualTitle" placeholder="例: 通院 / 習い事 / 部活の試合 / 食事" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold outline-none focus:ring-2 focus:ring-slate-500">
         </div>
 
@@ -484,20 +592,21 @@
     </div>
   </div>
 
-  <!-- 過去3週間の振り返りモーダル -->
+  <!-- 過去3週間の振り返りモーダル（タグ別パーソナライズ分析付き） -->
   <div id="reviewModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/60">
         <h3 class="text-base md:text-lg font-bold text-indigo-900 flex items-center gap-2">
-          <i class="fa-solid fa-chart-line text-indigo-600"></i> 過去3週間の行動振り返り
+          <i class="fa-solid fa-chart-line text-indigo-600"></i> 過去3週間の行動振り返り・タグ別分析
         </h3>
         <button onclick="closeReviewModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
       
-      <div class="p-6 overflow-y-auto space-y-4">
-        <div id="reviewStatsSummary" class="grid grid-cols-2 gap-3 text-center"></div>
+      <div class="p-5 overflow-y-auto space-y-4">
+        <div id="reviewStatsSummary" class="grid grid-cols-4 gap-2 text-center"></div>
+        <div id="reviewTagBreakdown" class="space-y-2"></div>
         <div id="reviewContent" class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-700 leading-relaxed space-y-3">
           <div class="flex flex-col items-center justify-center py-8 text-gray-500">
             <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
@@ -652,7 +761,7 @@
             <i class="fa-solid fa-clock text-indigo-500"></i> 固定ルーティン
           </h4>
           <p class="text-[11px] text-gray-500 leading-relaxed">
-            毎週繰り返す予定を設定します。特定の日だけ休みにしたい場合は、タイムライン上またはサイドバーの「この日だけ削除」から日別に削除できます。
+            毎週繰り返す予定を設定します。特定の日だけ休みにしたい場合は、タイムライン上またはサイドバーの「この日削除」から日別に削除できます。
           </p>
           <div id="routinesList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
           <div class="bg-gray-50 p-4 rounded-xl border border-gray-200 space-y-3">
@@ -691,8 +800,8 @@
   <!-- ローディングオーバーレイ -->
   <div id="loadingOverlay" class="fixed inset-0 bg-white/80 z-50 hidden flex-col items-center justify-center text-center px-4">
     <i class="fa-solid fa-circle-notch fa-spin text-5xl text-indigo-600 mb-4"></i>
-    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">全タスクのWeb検索・一括配分を実行中...</h3>
-    <p class="text-sm text-gray-500 mt-2" id="loadingSub">ネット上のデータから全タスクの総量・標準時間を一括調査し、期日内の均等量と毎日の想定時間を計算しています</p>
+    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">タグ別過去3週間データを分析・パーソナライズ構築中...</h3>
+    <p class="text-sm text-gray-500 mt-2" id="loadingSub">各タグの基準時間と過去3週間の完了・早期・超過・失敗データから最適な所要時間と時間帯を算出しています</p>
   </div>
 
   <!-- トースト通知コンテナ -->
@@ -783,6 +892,7 @@
     if(!db || !window.currentUser) return;
     try {
       await setDoc(doc(db, "users", window.currentUser.uid), {
+        tags: state.tags || [],
         quickButtons: state.quickButtons || [],
         routines: state.routines,
         todos: state.todos,
@@ -799,6 +909,9 @@
       const docSnap = await getDoc(doc(db, "users", uid));
       if (docSnap.exists()) {
         const data = docSnap.data();
+        if (Array.isArray(data.tags)) {
+          appState.tags = data.tags;
+        }
         if (Array.isArray(data.quickButtons)) {
           appState.quickButtons = data.quickButtons.slice(0, 4);
         }
@@ -807,6 +920,7 @@
         appState.schedule = data.schedule || {};
         appState.history = data.history || {};
         
+        localStorage.setItem('ai_arch_tags', JSON.stringify(appState.tags));
         localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
         localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
         localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
@@ -834,8 +948,23 @@
     { id: 'qb_default_3', label: '休憩', duration: 30, icon: 'fa-mug-hot' }
   ];
 
+  // --- タグカラー定義 ---
+  const TAG_COLOR_STYLES = {
+    indigo:  { dot: 'bg-indigo-500',  badge: 'bg-indigo-100 text-indigo-800 border-indigo-200',  card: 'bg-indigo-50/90 border-indigo-500 text-indigo-950' },
+    emerald: { dot: 'bg-emerald-500', badge: 'bg-emerald-100 text-emerald-800 border-emerald-200', card: 'bg-emerald-50/90 border-emerald-500 text-emerald-950' },
+    sky:     { dot: 'bg-sky-500',     badge: 'bg-sky-100 text-sky-800 border-sky-200',           card: 'bg-sky-50/90 border-sky-500 text-sky-950' },
+    violet:  { dot: 'bg-violet-500',  badge: 'bg-violet-100 text-violet-800 border-violet-200',  card: 'bg-violet-50/90 border-violet-500 text-violet-950' },
+    rose:    { dot: 'bg-rose-500',    badge: 'bg-rose-100 text-rose-800 border-rose-200',        card: 'bg-rose-50/90 border-rose-500 text-rose-950' },
+    amber:   { dot: 'bg-amber-500',   badge: 'bg-amber-100 text-amber-800 border-amber-200',     card: 'bg-amber-50/90 border-amber-500 text-amber-950' }
+  };
+
+  function getTagColorStyle(colorKey) {
+    return TAG_COLOR_STYLES[colorKey] || TAG_COLOR_STYLES.indigo;
+  }
+
   // --- 状態管理 ---
   let appState = {
+    tags: [],
     quickButtons: [],
     routines: [],
     todos: [],
@@ -851,6 +980,7 @@
   const MAX_HISTORY_STEPS = 30;
   let focusedEventId = null;
   let cachedReviewHtml = null;
+  let todoAmountInputMode = 'range'; // 'range' | 'count'
 
   const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
 
@@ -912,10 +1042,6 @@
     return `${rem}分`;
   }
 
-  function normalizeNumbers(str) {
-    return (str || '').replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0));
-  }
-
   function escapeHtml(str) {
     return String(str || '')
       .replace(/&/g, '&amp;')
@@ -924,7 +1050,170 @@
       .replace(/"/g, '&quot;');
   }
 
-  // --- 期日内でタスク量を完全に均等配分する（最大差±1単位のBresenham的均等配分） ---
+  // --- タスクが「完了扱い（消化済み）」かどうかを判定（完了・早期・超過は消化済み、失敗・未記録は未消化） ---
+  function isBlockDoneStatus(status) {
+    return status === 'success' || status === 'early' || status === 'overtime';
+  }
+
+  // --- 時間帯スロット分類（パーソナライズ分析用） ---
+  function getTimeSlotBucket(startMinutes) {
+    const h = Math.floor(startMinutes / 60);
+    if (h >= 5 && h < 12) return { key: 'morning', label: '朝 (5:00〜12:00)', defaultStart: 9 * 60 };
+    if (h >= 12 && h < 17) return { key: 'afternoon', label: '昼 (12:00〜17:00)', defaultStart: 14 * 60 };
+    if (h >= 17 && h < 21) return { key: 'evening', label: '夕方〜夜 (17:00〜21:00)', defaultStart: 18 * 60 };
+    return { key: 'night', label: '深夜 (21:00〜)', defaultStart: 21 * 60 };
+  }
+
+  // --- タグごとの過去3週間（21日間）実績分析＆パーソナライズ指標算出エンジン ---
+  function computeTagAnalyticsMap() {
+    const merged = getMergedPerformanceData(true);
+    const tags = appState.tags || [];
+    const analyticsMap = {};
+
+    // 全タグ分の統計バケットを初期化
+    tags.forEach(tag => {
+      analyticsMap[tag.id] = {
+        tagId: tag.id,
+        tagName: tag.name,
+        baseMinutesPerPage: parseFloat(tag.minutesPerPage) || 5,
+        totalRecords: 0,
+        successCount: 0,
+        earlyCount: 0,
+        overtimeCount: 0,
+        failedCount: 0,
+        totalPlannedMinutes: 0,
+        totalActualMinutes: 0,
+        totalCompletedPages: 0,
+        bucketStats: {
+          morning:   { label: '朝 (5:00〜12:00)', total: 0, positive: 0, negative: 0, defaultStart: 9 * 60 },
+          afternoon: { label: '昼 (12:00〜17:00)', total: 0, positive: 0, negative: 0, defaultStart: 14 * 60 },
+          evening:   { label: '夕方〜夜 (17:00〜21:00)', total: 0, positive: 0, negative: 0, defaultStart: 18 * 60 },
+          night:     { label: '深夜 (21:00〜)', total: 0, positive: 0, negative: 0, defaultStart: 21 * 60 }
+        },
+        personalizedMinutesPerPage: parseFloat(tag.minutesPerPage) || 5,
+        paceAdjustmentFactor: 1.0,
+        bestBucketKey: 'evening',
+        bestTimeSlotLabel: '標準 (17:00〜21:00)',
+        preferredStartMinutes: 18 * 60,
+        tendencySummary: 'データ蓄積中（基準時間を使用）'
+      };
+    });
+
+    // 過去3週間の全レコードを走査してタグごとに集計
+    for (const [, records] of Object.entries(merged)) {
+      if (!Array.isArray(records)) continue;
+      records.forEach(rec => {
+        if (!rec.status) return; // 未記録は学習データ対象外
+
+        let matchedTagId = rec.tagId;
+        if (!matchedTagId && rec.todoId) {
+          const parentTodo = (appState.todos || []).find(td => td.id === rec.todoId);
+          if (parentTodo && parentTodo.tagId) matchedTagId = parentTodo.tagId;
+        }
+        if (!matchedTagId && rec.title) {
+          const byName = tags.find(tg => rec.title === tg.name || rec.title.startsWith(tg.name));
+          if (byName) matchedTagId = byName.id;
+        }
+        if (!matchedTagId || !analyticsMap[matchedTagId]) return;
+
+        const stat = analyticsMap[matchedTagId];
+        const plannedDur = Math.max(10, timeToMinutes(rec.endTime) - timeToMinutes(rec.startTime));
+        const startMin = timeToMinutes(rec.startTime);
+        const bucket = getTimeSlotBucket(startMin);
+        const bStat = stat.bucketStats[bucket.key];
+
+        stat.totalRecords += 1;
+        bStat.total += 1;
+
+        const pages = (typeof rec.allocatedUnits === 'number' && rec.allocatedUnits > 0)
+          ? rec.allocatedUnits
+          : Math.max(1, Math.round(plannedDur / stat.baseMinutesPerPage));
+
+        if (rec.status === 'success') {
+          stat.successCount += 1;
+          bStat.positive += 1;
+          const actual = rec.actualMinutes || plannedDur;
+          stat.totalPlannedMinutes += plannedDur;
+          stat.totalActualMinutes += actual;
+          stat.totalCompletedPages += pages;
+        } else if (rec.status === 'early') {
+          stat.earlyCount += 1;
+          bStat.positive += 1.15; // 早期完了は時間帯相性が非常に良い
+          const actual = rec.actualMinutes || Math.max(10, Math.round(plannedDur * 0.8));
+          stat.totalPlannedMinutes += plannedDur;
+          stat.totalActualMinutes += actual;
+          stat.totalCompletedPages += pages;
+        } else if (rec.status === 'overtime') {
+          stat.overtimeCount += 1;
+          bStat.negative += 0.6; // 超過は時間帯の集中力低下または時間見積もり不足
+          const actual = rec.actualMinutes || Math.round(plannedDur * 1.3);
+          stat.totalPlannedMinutes += plannedDur;
+          stat.totalActualMinutes += actual;
+          stat.totalCompletedPages += pages;
+        } else if (rec.status === 'failed') {
+          stat.failedCount += 1;
+          bStat.negative += 1.0;
+        }
+      });
+    }
+
+    // 各タグのパーソナライズ時間・時間帯を算出
+    Object.values(analyticsMap).forEach(stat => {
+      if (stat.totalRecords > 0) {
+        // 1. 1ページあたりのパーソナライズ所要時間算出
+        if (stat.totalCompletedPages > 0 && stat.totalActualMinutes > 0) {
+          const empiricalPerPage = stat.totalActualMinutes / stat.totalCompletedPages;
+          // 急激なブレを防ぐため、基準時間と実測平均を実績件数に応じてブレンド（最大80%実測反映）
+          const weight = Math.min(0.8, stat.totalRecords * 0.16);
+          const blended = stat.baseMinutesPerPage * (1 - weight) + empiricalPerPage * weight;
+          stat.personalizedMinutesPerPage = Math.max(0.5, Math.round(blended * 10) / 10);
+          stat.paceAdjustmentFactor = Math.round((stat.personalizedMinutesPerPage / stat.baseMinutesPerPage) * 100) / 100;
+        } else if (stat.failedCount > 0 && stat.totalCompletedPages === 0) {
+          // 失敗のみ続いている場合は1ブロックあたりの負荷を下げるため少し余裕を持たせる
+          stat.personalizedMinutesPerPage = Math.round(stat.baseMinutesPerPage * 1.15 * 10) / 10;
+          stat.paceAdjustmentFactor = 1.15;
+        }
+
+        // 2. 最適な時間帯スロット（完了・早期が多く、失敗・超過が少ない時間帯）を特定
+        let bestKey = 'evening';
+        let bestScore = -999;
+        Object.entries(stat.bucketStats).forEach(([key, b]) => {
+          if (b.total === 0) return;
+          const netRate = (b.positive - b.negative) / b.total;
+          const score = netRate * 10 + Math.min(3, b.positive * 0.5);
+          if (score > bestScore) {
+            bestScore = score;
+            bestKey = key;
+          }
+        });
+
+        const chosenBucket = stat.bucketStats[bestKey];
+        if (chosenBucket && chosenBucket.total > 0 && bestScore > 0) {
+          stat.bestBucketKey = bestKey;
+          stat.bestTimeSlotLabel = chosenBucket.label;
+          stat.preferredStartMinutes = chosenBucket.defaultStart;
+        }
+
+        // 3. 傾向サマリー文言を生成
+        const parts = [];
+        if (stat.overtimeCount > stat.earlyCount && stat.overtimeCount > 0) {
+          parts.push(`超過${stat.overtimeCount}回→余裕配分(${stat.personalizedMinutesPerPage}分/p)`);
+        } else if (stat.earlyCount > stat.overtimeCount && stat.earlyCount > 0) {
+          parts.push(`早期${stat.earlyCount}回→効率配分(${stat.personalizedMinutesPerPage}分/p)`);
+        } else {
+          parts.push(`実測ペース ${stat.personalizedMinutesPerPage}分/p`);
+        }
+        if (chosenBucket && chosenBucket.total > 0 && bestScore > 0) {
+          parts.push(`最適: ${chosenBucket.label}`);
+        }
+        stat.tendencySummary = parts.join(' / ');
+      }
+    });
+
+    return analyticsMap;
+  }
+
+  // --- 期日内でタスク量を完全に均等配分する（最大差±1ページ） ---
   function distributeUnitsEvenly(totalUnits, numDays) {
     const total = Math.max(0, Math.round(totalUnits));
     const days = Math.max(1, Math.round(numDays));
@@ -945,124 +1234,21 @@
       return Math.max(15, Math.round(fallbackMinutes / 5) * 5);
     }
     const rawMinutes = dayUnits * minsPerUnit;
-    // 5分刻みに丸め（最小15分、最大240分）
     return Math.max(15, Math.min(240, Math.round(rawMinutes / 5) * 5));
   }
 
-  // --- タスクの範囲・分量パーサー（「p.24〜35」「ワーク10ページ」「英単語1〜1900」などを解析） ---
-  function parseTaskScope(rawText) {
-    const text = normalizeNumbers(rawText || '');
-    if (!text.trim()) return null;
-
-    // 1. 範囲指定パターン（例: p.24〜35 / P10-25 / 10〜30ページ / 第1章〜第5章 / No.1〜40 / 1〜1900語）
-    const rangeRegex = /(?:(p\.?|P\.?|ページ|第|No\.?|no\.?)\s*)?(\d+)\s*(?:ページ|問|語|単語|章|節|番|題|枚|講|単元)?\s*[〜～\-~－]\s*(?:(p\.?|P\.?|ページ|第|No\.?|no\.?)\s*)?(\d+)\s*(ページ|p\.?|P\.?|問|語|単語|章|節|番|題|枚|講|単元)?/i;
-    const rm = text.match(rangeRegex);
-    if (rm) {
-      const start = parseInt(rm[2], 10);
-      const end = parseInt(rm[4], 10);
-      if (!isNaN(start) && !isNaN(end) && end >= start && (end - start) <= 20000) {
-        const prefixHint = (rm[1] || rm[3] || '').toLowerCase();
-        const suffixHint = (rm[5] || '').toLowerCase();
-        let unit = 'ページ';
-        let prefix = '';
-
-        if (suffixHint.includes('問') || suffixHint.includes('題')) {
-          unit = '問';
-        } else if (suffixHint.includes('語') || suffixHint.includes('単語')) {
-          unit = '語';
-        } else if (prefixHint.includes('第') || suffixHint.includes('章')) {
-          unit = '章';
-          prefix = prefixHint.includes('第') ? '第' : '';
-        } else if (suffixHint.includes('講')) {
-          unit = '講';
-          prefix = prefixHint.includes('第') ? '第' : '';
-        } else if (suffixHint.includes('単元')) {
-          unit = '単元';
-        } else if (suffixHint.includes('節')) {
-          unit = '節';
-        } else if (prefixHint.includes('no') || suffixHint.includes('番')) {
-          unit = '番';
-          prefix = prefixHint.includes('no') ? 'No.' : '';
-        } else if (suffixHint.includes('枚')) {
-          unit = '枚';
-        } else if (prefixHint.includes('p') || suffixHint.includes('p') || suffixHint.includes('ページ')) {
-          unit = 'ページ';
-          prefix = 'p.';
-        } else {
-          unit = 'ページ';
-          prefix = 'p.';
-        }
-
-        const totalUnits = end - start + 1;
-        return {
-          hasScope: true,
-          isRange: true,
-          start,
-          end,
-          totalUnits,
-          unit,
-          prefix,
-          rawMatched: rm[0].trim()
-        };
-      }
+  function formatDailyScopeLabel(isRange, startPage, endPage, countPages) {
+    if (countPages <= 0) return '';
+    if (isRange) {
+      return startPage === endPage
+        ? `p.${startPage} (1ページ)`
+        : `p.${startPage}〜${endPage} (${countPages}ページ)`;
     }
-
-    // 2. 総量指定パターン（例: ワーク10ページ / 英単語1900語 / 問題集300問 / プリント5枚）
-    const totalRegex = /(\d+)\s*(ページ|p\.?|問|語|単語|章|節|題|枚|個|講|単元)/i;
-    const tm = text.match(totalRegex);
-    if (tm) {
-      const totalUnits = parseInt(tm[1], 10);
-      if (!isNaN(totalUnits) && totalUnits > 0 && totalUnits <= 20000) {
-        const rawUnit = tm[2].toLowerCase();
-        let unit = 'ページ';
-        if (rawUnit.includes('問') || rawUnit.includes('題')) unit = '問';
-        else if (rawUnit.includes('語') || rawUnit.includes('単語')) unit = '語';
-        else if (rawUnit.includes('章')) unit = '章';
-        else if (rawUnit.includes('講')) unit = '講';
-        else if (rawUnit.includes('単元')) unit = '単元';
-        else if (rawUnit.includes('節')) unit = '節';
-        else if (rawUnit.includes('枚')) unit = '枚';
-        else if (rawUnit.includes('個')) unit = '個';
-        else unit = 'ページ';
-
-        return {
-          hasScope: true,
-          isRange: false,
-          start: 1,
-          end: totalUnits,
-          totalUnits,
-          unit,
-          prefix: '',
-          rawMatched: tm[0].trim()
-        };
-      }
-    }
-
-    return null;
+    return `${countPages}ページ`;
   }
 
-  function formatDailyScopeLabel(scopeInfo, segStart, segEnd, segUnits) {
-    if (!scopeInfo || !scopeInfo.hasScope || segUnits <= 0) return '';
-    if (scopeInfo.isRange) {
-      const s = Math.min(scopeInfo.end, Math.max(scopeInfo.start, segStart));
-      const e = Math.min(scopeInfo.end, Math.max(s, segEnd));
-      const count = e - s + 1;
-      if (scopeInfo.prefix === 'p.') {
-        return s === e ? `p.${s} (1ページ)` : `p.${s}〜${e} (${count}ページ)`;
-      }
-      if (scopeInfo.prefix === '第') {
-        return s === e ? `第${s}${scopeInfo.unit}` : `第${s}〜${e}${scopeInfo.unit} (${count}${scopeInfo.unit})`;
-      }
-      if (scopeInfo.prefix === 'No.') {
-        return s === e ? `No.${s}` : `No.${s}〜${e} (${count}問)`;
-      }
-      return s === e ? `${s}${scopeInfo.unit}` : `${s}〜${e}${scopeInfo.unit} (${count}${scopeInfo.unit})`;
-    }
-    return `${segStart}〜${segEnd}${scopeInfo.unit} (${segUnits}${scopeInfo.unit})`;
-  }
-
-  // --- スケジュール作成・リスケジュール前の進行状況（完了済み時間・消化済み範囲・残り分量）を集計 ---
-  function computeTaskProgressMap(activeTodos, todayStr) {
+  // --- スケジュール作成・リスケジュール前の進行状況（完了/早期/超過による消化済みページ・残りページ）を集計 ---
+  function computeTaskProgressMap(activeTodos, todayStr, tagAnalyticsMap) {
     const progressMap = {};
 
     const collectAllBlocks = () => {
@@ -1093,125 +1279,78 @@
     activeTodos.forEach(t => {
       const effectiveDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
       const daysRemaining = Math.max(1, Math.round((parseLocalDate(effectiveDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
-      const combinedText = `${t.aiScopeLabel || ''} ${t.memo || ''} ${t.title}`;
-      let scope = parseTaskScope(combinedText);
 
-      // AI一括検索で総量数値が得られている場合はそちらもスコープとして活用
-      if ((!scope || !scope.hasScope) && t.aiTotalUnits && t.aiTotalUnits > 0) {
-        const unit = t.aiUnitName || 'ページ';
-        const prefix = (unit === 'ページ') ? 'p.' : (unit === '章' ? '第' : '');
-        scope = {
-          hasScope: true,
-          isRange: true,
-          start: 1,
-          end: t.aiTotalUnits,
-          totalUnits: t.aiTotalUnits,
-          unit,
-          prefix,
-          rawMatched: `${prefix}1〜${t.aiTotalUnits}${unit === 'ページ' && prefix === 'p.' ? '' : unit}`
-        };
-      }
+      const tag = (appState.tags || []).find(tg => tg.id === t.tagId);
+      const tagStat = t.tagId ? tagAnalyticsMap[t.tagId] : null;
+      const minsPerPage = tagStat
+        ? tagStat.personalizedMinutesPerPage
+        : (tag ? (parseFloat(tag.minutesPerPage) || 5) : 5);
 
-      const estimatedTotalMinutes = t.estimatedMinutes || null;
+      const isRange = Boolean(t.isRange && typeof t.startPage === 'number' && typeof t.endPage === 'number');
+      const startPage = isRange ? t.startPage : 1;
+      const totalPages = isRange
+        ? Math.max(1, t.endPage - t.startPage + 1)
+        : Math.max(1, parseInt(t.totalPages, 10) || 10);
+      const endPage = isRange ? t.endPage : totalPages;
 
-      const relatedBlocks = allBlocks.filter(b => {
-        if (b.todoId && b.todoId === t.id) return true;
-        if (!b.todoId && b.title) {
-          const cleanTitle = t.title.split('[')[0].trim();
-          return cleanTitle.length >= 2 && b.title.includes(cleanTitle);
-        }
-        return false;
-      });
+      const relatedBlocks = allBlocks.filter(b => b.todoId && b.todoId === t.id);
 
       let completedMinutes = 0;
-      let completedUnits = 0;
-      let highestReachedEnd = scope && scope.isRange ? scope.start - 1 : 0;
-      let failedMinutes = 0;
+      let completedPages = 0;
+      let highestReachedEnd = isRange ? startPage - 1 : 0;
       let failedCount = 0;
 
       relatedBlocks.forEach(b => {
         const dur = Math.max(10, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
-        if (b.status === 'success') {
-          completedMinutes += dur;
-          if (scope && scope.hasScope) {
-            if (typeof b.allocatedUnits === 'number' && b.allocatedUnits > 0) {
-              completedUnits += b.allocatedUnits;
-            } else if (typeof b.rangeStart === 'number' && typeof b.rangeEnd === 'number' && b.rangeEnd >= b.rangeStart) {
-              completedUnits += (b.rangeEnd - b.rangeStart + 1);
-            } else if (estimatedTotalMinutes && estimatedTotalMinutes > 0) {
-              completedUnits += Math.max(1, Math.round((scope.totalUnits * dur) / estimatedTotalMinutes));
-            } else {
-              completedUnits += Math.max(1, Math.round(scope.totalUnits / daysRemaining));
-            }
+        if (isBlockDoneStatus(b.status)) {
+          completedMinutes += (b.actualMinutes || dur);
+          if (typeof b.allocatedUnits === 'number' && b.allocatedUnits > 0) {
+            completedPages += b.allocatedUnits;
+          } else if (typeof b.rangeStart === 'number' && typeof b.rangeEnd === 'number' && b.rangeEnd >= b.rangeStart) {
+            completedPages += (b.rangeEnd - b.rangeStart + 1);
+          } else {
+            completedPages += Math.max(1, Math.round(dur / minsPerPage));
+          }
 
-            if (scope.isRange && typeof b.rangeEnd === 'number' && b.rangeEnd >= scope.start) {
-              highestReachedEnd = Math.max(highestReachedEnd, Math.min(scope.end, b.rangeEnd));
-            }
+          if (isRange && typeof b.rangeEnd === 'number' && b.rangeEnd >= startPage) {
+            highestReachedEnd = Math.max(highestReachedEnd, Math.min(endPage, b.rangeEnd));
           }
         } else if (b.status === 'failed') {
-          failedMinutes += dur;
           failedCount += 1;
         }
       });
 
-      let remainingMinutes = null;
-      if (estimatedTotalMinutes && estimatedTotalMinutes > 0) {
-        remainingMinutes = Math.max(0, estimatedTotalMinutes - completedMinutes);
-      }
+      const nextStart = isRange
+        ? Math.max(startPage, Math.max(highestReachedEnd + 1, startPage + completedPages))
+        : (completedPages + 1);
+      const remPages = isRange
+        ? Math.max(0, endPage - nextStart + 1)
+        : Math.max(0, totalPages - completedPages);
 
-      let remainingScope = null;
-      if (scope && scope.hasScope) {
-        if (scope.isRange) {
-          const nextStart = Math.max(scope.start, Math.max(highestReachedEnd + 1, scope.start + completedUnits));
-          const remUnits = Math.max(0, scope.end - nextStart + 1);
-          remainingScope = {
-            ...scope,
-            remainingStart: nextStart,
-            remainingEnd: scope.end,
-            remainingUnits: remUnits,
-            completedUnits: Math.min(scope.totalUnits, scope.totalUnits - remUnits),
-            remainingLabel: remUnits > 0
-              ? formatDailyScopeLabel(scope, nextStart, scope.end, remUnits)
-              : '全範囲完了'
-          };
-        } else {
-          const remUnits = Math.max(0, scope.totalUnits - completedUnits);
-          remainingScope = {
-            ...scope,
-            remainingStart: completedUnits + 1,
-            remainingEnd: scope.totalUnits,
-            remainingUnits: remUnits,
-            completedUnits: Math.min(scope.totalUnits, completedUnits),
-            remainingLabel: remUnits > 0 ? `残り${remUnits}${scope.unit}` : '全量完了'
-          };
-        }
-      }
-
-      // 1単位あたりの標準所要時間（分）を算出
-      let minutesPerUnit = t.aiMinutesPerUnit || null;
-      if (!minutesPerUnit && scope && scope.hasScope && scope.totalUnits > 0) {
-        if (estimatedTotalMinutes && estimatedTotalMinutes > 0) {
-          minutesPerUnit = estimatedTotalMinutes / scope.totalUnits;
-        } else {
-          minutesPerUnit = scope.unit === '語' ? 0.35 : (scope.unit === '章' ? 45 : (scope.unit === '問' ? 5 : 7));
-        }
-      }
+      const remainingLabel = remPages > 0
+        ? formatDailyScopeLabel(isRange, nextStart, endPage, remPages)
+        : '全ページ完了';
 
       progressMap[t.id] = {
         id: t.id,
+        tagId: t.tagId,
+        tagName: tag ? tag.name : (t.tagName || t.title),
         title: t.title,
         startDate: todayStr,
         endDate: effectiveDeadline,
         daysRemaining,
-        estimatedTotalMinutes,
-        dailyRecommendedMinutes: t.dailyRecommendedMinutes || null,
-        minutesPerUnit,
+        isRange,
+        startPage,
+        endPage,
+        totalPages,
+        completedPages: Math.min(totalPages, totalPages - remPages),
+        remainingStart: nextStart,
+        remainingEnd: endPage,
+        remainingPages: remPages,
+        remainingLabel,
+        minutesPerPage: minsPerPage,
         completedMinutes,
-        remainingMinutes,
-        failedMinutes,
-        failedCount,
-        scope,
-        remainingScope
+        failedCount
       };
     });
 
@@ -1223,6 +1362,7 @@
       'settingsModal',
       'manualEventModal',
       'todoModal',
+      'tagModal',
       'reviewModal'
     ];
     return modalIds.some(id => {
@@ -1254,6 +1394,7 @@
     return JSON.stringify({
       schedule: appState.schedule,
       todos: appState.todos,
+      tags: appState.tags,
       routines: appState.routines
     });
   }
@@ -1273,6 +1414,7 @@
     const prev = JSON.parse(undoStack.pop());
     appState.schedule = prev.schedule || {};
     appState.todos = prev.todos || [];
+    if (Array.isArray(prev.tags)) appState.tags = prev.tags;
     if (Array.isArray(prev.routines)) appState.routines = prev.routines;
     focusedEventId = null;
     saveData();
@@ -1286,6 +1428,7 @@
     const next = JSON.parse(redoStack.pop());
     appState.schedule = next.schedule || {};
     appState.todos = next.todos || [];
+    if (Array.isArray(next.tags)) appState.tags = next.tags;
     if (Array.isArray(next.routines)) appState.routines = next.routines;
     focusedEventId = null;
     saveData();
@@ -1442,7 +1585,7 @@
     const tasksToShift = [];
 
     todaysItems.forEach(t => {
-      if (isFixedBlock(t) || t.status === 'success' || timeToMinutes(t.endTime) <= nowMin) {
+      if (isFixedBlock(t) || isBlockDoneStatus(t.status) || timeToMinutes(t.endTime) <= nowMin) {
         keptTasks.push(t);
         return;
       }
@@ -1520,64 +1663,361 @@
     showToast(msg, 'success');
   }
 
-  // --- タスク追加・編集モーダル（Web検索は呼ばず即座に保存し、スケジュール構築時に一括検索） ---
-  function toggleTodoAllocationMode() {
-    const mode = document.querySelector('input[name="todoAllocationMode"]:checked')?.value || 'ai_auto';
-    const aiBox = document.getElementById('aiAutoAllocationBox');
-    const manualBox = document.getElementById('manualDurationAllocationBox');
-    const submitText = document.getElementById('todoModalSubmitText');
-    const isEdit = Boolean(document.getElementById('todoEditId').value);
+  // --- タグ作成・編集・削除・一覧描画 ---
+  function setTagMinsPreset(mins) {
+    const input = document.getElementById('tagModalMinsPerPage');
+    if (input) input.value = mins;
+  }
 
-    if (mode === 'manual') {
-      aiBox.classList.add('hidden');
-      manualBox.classList.remove('hidden');
-      submitText.innerText = isEdit ? '変更を保存' : 'タスクを追加';
+  function openTagModal(editTagId = null, returnToTodo = false) {
+    closeSidebarOnMobileIfOpen();
+
+    const editIdInput = document.getElementById('tagEditId');
+    const returnInput = document.getElementById('tagReturnToTodoModal');
+    const nameInput = document.getElementById('tagModalName');
+    const minsInput = document.getElementById('tagModalMinsPerPage');
+    const headingEl = document.getElementById('tagModalHeading');
+    const submitTextEl = document.getElementById('tagModalSubmitText');
+    const analyticsBox = document.getElementById('tagAnalyticsPreviewBox');
+    const analyticsContent = document.getElementById('tagAnalyticsPreviewContent');
+
+    returnInput.value = returnToTodo ? '1' : '';
+    analyticsBox.classList.add('hidden');
+
+    if (editTagId) {
+      const target = (appState.tags || []).find(tg => tg.id === editTagId);
+      if (target) {
+        headingEl.innerText = 'タグの設定を編集';
+        submitTextEl.innerText = '変更を保存';
+        editIdInput.value = target.id;
+        nameInput.value = target.name || '';
+        minsInput.value = target.minutesPerPage || 5;
+
+        const colorRadio = document.querySelector(`input[name="tagModalColor"][value="${target.color || 'indigo'}"]`);
+        if (colorRadio) colorRadio.checked = true;
+
+        const analyticsMap = computeTagAnalyticsMap();
+        const stat = analyticsMap[target.id];
+        if (stat && stat.totalRecords > 0) {
+          analyticsContent.innerHTML = `
+            <div class="flex flex-wrap gap-1.5 font-bold">
+              <span class="px-2 py-0.5 rounded bg-green-100 text-green-800">完了: ${stat.successCount}回</span>
+              <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800">早期: ${stat.earlyCount}回</span>
+              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800">超過: ${stat.overtimeCount}回</span>
+              <span class="px-2 py-0.5 rounded bg-red-100 text-red-800">失敗: ${stat.failedCount}回</span>
+            </div>
+            <div class="pt-1 font-bold text-indigo-950">
+              ・AI補正後の1ページ時間: <span class="text-indigo-700">${stat.personalizedMinutesPerPage}分/ページ</span>（設定値 ${stat.baseMinutesPerPage}分）
+            </div>
+            <div class="font-bold text-indigo-950">
+              ・最も集中しやすい時間帯: <span class="text-indigo-700">${escapeHtml(stat.bestTimeSlotLabel)}</span>
+            </div>
+          `;
+          analyticsBox.classList.remove('hidden');
+        }
+      }
     } else {
-      aiBox.classList.remove('hidden');
-      manualBox.classList.add('hidden');
-      submitText.innerText = isEdit ? '変更を保存' : 'タスクを追加';
+      headingEl.innerText = '新しいタグを作成';
+      submitTextEl.innerText = 'タグを作成';
+      editIdInput.value = '';
+      nameInput.value = '';
+      minsInput.value = '5';
+      const defaultColor = document.querySelector('input[name="tagModalColor"][value="indigo"]');
+      if (defaultColor) defaultColor.checked = true;
+    }
+
+    const modal = document.getElementById('tagModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    setTimeout(() => nameInput.focus(), 50);
+  }
+
+  function openTagModalFromTodoModal() {
+    openTagModal(null, true);
+  }
+
+  function closeTagModal() {
+    const modal = document.getElementById('tagModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+
+  function saveTagFromModal() {
+    const editId = document.getElementById('tagEditId').value;
+    const returnToTodo = document.getElementById('tagReturnToTodoModal').value === '1';
+    const name = document.getElementById('tagModalName').value.trim();
+    const minsPerPage = parseFloat(document.getElementById('tagModalMinsPerPage').value);
+    const color = document.querySelector('input[name="tagModalColor"]:checked')?.value || 'indigo';
+
+    if (!name) {
+      return showToast('タグ名を入力してください', 'error');
+    }
+    if (isNaN(minsPerPage) || minsPerPage <= 0 || minsPerPage > 240) {
+      return showToast('1ページあたりの時間は0.5分〜240分の間で設定してください', 'error');
+    }
+
+    pushHistoryState();
+    let savedTagId = editId;
+
+    if (editId) {
+      const target = (appState.tags || []).find(tg => tg.id === editId);
+      if (target) {
+        target.name = name;
+        target.minutesPerPage = minsPerPage;
+        target.color = color;
+      }
+      // 紐づく進行中タスクの名前も最新化
+      (appState.todos || []).forEach(td => {
+        if (td.tagId === editId) {
+          td.tagName = name;
+          td.title = name;
+        }
+      });
+      showToast(`タグ「${name} (${minsPerPage}分/ページ)」を更新しました`, 'success');
+    } else {
+      savedTagId = generateId();
+      appState.tags.push({
+        id: savedTagId,
+        name,
+        minutesPerPage: minsPerPage,
+        color,
+        createdAt: new Date().toISOString()
+      });
+      showToast(`タグ「${name} (${minsPerPage}分/ページ)」を作成しました`, 'success');
+    }
+
+    closeTagModal();
+    saveData();
+    updateUI();
+
+    if (returnToTodo) {
+      renderTodoTagSelectorGrid(savedTagId);
+      updateTodoCalculationPreview();
     }
   }
 
-  function openTodoModal(editTodoId = null) {
+  function deleteTag(tagId) {
+    const target = (appState.tags || []).find(tg => tg.id === tagId);
+    if (!target) return;
+
+    pushHistoryState();
+    appState.tags = (appState.tags || []).filter(tg => tg.id !== tagId);
+    saveData();
+    updateUI();
+    showToast(`タグ「${target.name}」を削除しました（「戻る」で復元できます）`, 'info');
+  }
+
+  function renderTagsSidebar() {
+    const container = document.getElementById('tagsList');
+    const badge = document.getElementById('tagCountBadge');
+    const tags = appState.tags || [];
+
+    if (badge) {
+      badge.innerText = `${tags.length}個`;
+    }
+
+    if (!container) return;
+
+    if (tags.length === 0) {
+      container.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-2.5 bg-gray-50 rounded-lg border border-dashed border-gray-200">タグがまだありません。「新しいタグを作成」から登録してください</p>`;
+      return;
+    }
+
+    const analyticsMap = computeTagAnalyticsMap();
+
+    container.innerHTML = tags.map(tg => {
+      const style = getTagColorStyle(tg.color);
+      const stat = analyticsMap[tg.id];
+      const hasLearned = stat && stat.totalRecords > 0;
+      const aiBadge = hasLearned
+        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-200" title="${escapeHtml(stat.tendencySummary)}"><i class="fa-solid fa-brain text-[8px] mr-0.5"></i>AI実測 ${stat.personalizedMinutesPerPage}分/p</span>`
+        : '';
+
+      return `
+      <div onclick="openTodoModal(null, '${tg.id}')" class="flex items-center justify-between bg-white hover:bg-indigo-50/40 px-2.5 py-2 rounded-lg border border-gray-200 hover:border-indigo-200 shadow-2xs cursor-pointer transition-colors gap-1.5 group">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5">
+            <span class="w-2.5 h-2.5 rounded-full ${style.dot} flex-shrink-0"></span>
+            <span class="font-bold text-gray-800 text-xs truncate">${escapeHtml(tg.name)}</span>
+          </div>
+          <div class="flex items-center gap-1 mt-1 flex-wrap pl-4">
+            <span class="text-[10px] font-bold text-gray-500">基準 ${tg.minutesPerPage}分/ページ</span>
+            ${aiBadge}
+          </div>
+        </div>
+        <div class="flex items-center gap-0.5 flex-shrink-0">
+          <button type="button" onclick="event.stopPropagation(); openTagModal('${tg.id}', false)" class="text-gray-400 hover:text-indigo-600 p-1.5 text-xs" title="タグ設定・AI学習データを表示/編集">
+            <i class="fa-solid fa-pen"></i>
+          </button>
+          <button type="button" onclick="event.stopPropagation(); deleteTag('${tg.id}')" class="text-gray-300 hover:text-red-500 p-1.5 text-xs" title="タグを削除">
+            <i class="fa-solid fa-trash-can"></i>
+          </button>
+        </div>
+      </div>
+      `;
+    }).join('');
+  }
+
+  // --- タスク追加・編集モーダル（タグ選択 ＋ やる量指定） ---
+  function setTodoAmountInputMode(mode) {
+    todoAmountInputMode = mode;
+    const rangeBtn = document.getElementById('amountModeRangeBtn');
+    const countBtn = document.getElementById('amountModeCountBtn');
+    const rangeBox = document.getElementById('todoAmountRangeBox');
+    const countBox = document.getElementById('todoAmountCountBox');
+
+    if (mode === 'range') {
+      rangeBtn.className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white transition-all';
+      countBtn.className = 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition-all';
+      rangeBox.classList.remove('hidden');
+      countBox.classList.add('hidden');
+    } else {
+      countBtn.className = 'px-2.5 py-1 rounded-md bg-indigo-600 text-white transition-all';
+      rangeBtn.className = 'px-2.5 py-1 rounded-md text-gray-600 hover:text-gray-900 transition-all';
+      countBox.classList.remove('hidden');
+      rangeBox.classList.add('hidden');
+    }
+    updateTodoCalculationPreview();
+  }
+
+  function setRangePagesFromStart(addPages) {
+    const startVal = Math.max(1, parseInt(document.getElementById('todoStartPageInput').value, 10) || 1);
+    document.getElementById('todoEndPageInput').value = startVal + addPages - 1;
+    updateTodoCalculationPreview();
+  }
+
+  function setTodoPageCountPreset(pages) {
+    document.getElementById('todoPageCountInput').value = pages;
+    updateTodoCalculationPreview();
+  }
+
+  function selectTodoTag(tagId) {
+    document.getElementById('todoSelectedTagId').value = tagId;
+    renderTodoTagSelectorGrid(tagId);
+    updateTodoCalculationPreview();
+  }
+
+  function renderTodoTagSelectorGrid(selectedTagId) {
+    const grid = document.getElementById('todoTagSelectorGrid');
+    const tags = appState.tags || [];
+    if (!grid) return;
+
+    if (tags.length === 0) {
+      grid.innerHTML = `
+        <div class="col-span-2 bg-amber-50 border border-amber-200 rounded-lg p-3 text-center space-y-2">
+          <p class="text-xs font-bold text-amber-900">まだタグが作成されていません</p>
+          <button type="button" onclick="openTagModalFromTodoModal()" class="inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-sm">
+            <i class="fa-solid fa-plus"></i> 最初のタグを作成する
+          </button>
+        </div>
+      `;
+      return;
+    }
+
+    const analyticsMap = computeTagAnalyticsMap();
+
+    grid.innerHTML = tags.map(tg => {
+      const isSelected = tg.id === selectedTagId;
+      const style = getTagColorStyle(tg.color);
+      const stat = analyticsMap[tg.id];
+      const paceText = (stat && stat.totalRecords > 0)
+        ? `AI補正 ${stat.personalizedMinutesPerPage}分/p`
+        : `${tg.minutesPerPage}分/ページ`;
+
+      return `
+      <button type="button" onclick="selectTodoTag('${tg.id}')" class="text-left p-2.5 rounded-lg border transition-all flex items-center gap-2 ${isSelected ? 'border-indigo-600 bg-indigo-50/90 ring-2 ring-indigo-500/30 shadow-xs' : 'border-gray-200 bg-white hover:bg-gray-50'}">
+        <span class="w-3 h-3 rounded-full ${style.dot} flex-shrink-0"></span>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-extrabold text-gray-800 truncate">${escapeHtml(tg.name)}</div>
+          <div class="text-[10px] font-bold ${isSelected ? 'text-indigo-700' : 'text-gray-500'}">${paceText}</div>
+        </div>
+        ${isSelected ? '<i class="fa-solid fa-circle-check text-indigo-600 text-sm flex-shrink-0"></i>' : ''}
+      </button>
+      `;
+    }).join('');
+  }
+
+  function updateTodoCalculationPreview() {
+    const selectedTagId = document.getElementById('todoSelectedTagId').value;
+    const tag = (appState.tags || []).find(tg => tg.id === selectedTagId);
+    const badgeEl = document.getElementById('todoPreviewTotalBadge');
+    const detailEl = document.getElementById('todoPreviewDetailText');
+
+    if (!tag) {
+      badgeEl.innerText = 'タグ未選択';
+      detailEl.innerText = '上のリストからタグを選択してください。';
+      return;
+    }
+
+    let pages = 0;
+    let scopeStr = '';
+    if (todoAmountInputMode === 'range') {
+      const s = Math.max(1, parseInt(document.getElementById('todoStartPageInput').value, 10) || 1);
+      const e = Math.max(s, parseInt(document.getElementById('todoEndPageInput').value, 10) || s);
+      pages = e - s + 1;
+      scopeStr = `p.${s}〜${e}（計 ${pages}ページ）`;
+    } else {
+      pages = Math.max(1, parseInt(document.getElementById('todoPageCountInput').value, 10) || 1);
+      scopeStr = `計 ${pages}ページ`;
+    }
+
+    const analyticsMap = computeTagAnalyticsMap();
+    const stat = analyticsMap[tag.id];
+    const effectiveMinsPerPage = (stat && stat.totalRecords > 0)
+      ? stat.personalizedMinutesPerPage
+      : (parseFloat(tag.minutesPerPage) || 5);
+
+    const totalMins = Math.round(pages * effectiveMinsPerPage);
+    const todayStr = toDateString(new Date());
+    const deadlineStr = document.getElementById('todoModalDeadline').value || todayStr;
+    const effDeadline = deadlineStr >= todayStr ? deadlineStr : todayStr;
+    const daysCount = Math.max(1, Math.round((parseLocalDate(effDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
+
+    const dailyPages = Math.max(1, Math.round((pages / daysCount) * 10) / 10);
+    const dailyMins = Math.max(15, Math.round((totalMins / daysCount) / 5) * 5);
+
+    badgeEl.innerText = `${pages}ページ / 約${formatMinutesHuman(totalMins)}`;
+
+    let learnNote = `基準単価: ${tag.minutesPerPage}分/ページ`;
+    if (stat && stat.totalRecords > 0) {
+      learnNote = `AI学習補正: ${effectiveMinsPerPage}分/ページ（過去3週間 ${stat.totalRecords}回の実績反映・得意: ${stat.bestTimeSlotLabel}）`;
+    }
+
+    detailEl.innerHTML = `
+      <div>範囲: <strong>${scopeStr}</strong> ｜ ${daysCount}日間均等目安: <strong>1日 約${dailyPages}ページ（約${dailyMins}分）</strong></div>
+      <div class="text-indigo-700 font-bold mt-0.5">${escapeHtml(learnNote)}</div>
+    `;
+  }
+
+  function openTodoModal(editTodoId = null, preselectTagId = null) {
     closeSidebarOnMobileIfOpen();
 
     const editIdInput = document.getElementById('todoEditId');
-    const titleInput = document.getElementById('todoModalTitle');
+    const selectedTagInput = document.getElementById('todoSelectedTagId');
     const deadlineInput = document.getElementById('todoModalDeadline');
-    const durationSelect = document.getElementById('todoModalDuration');
     const memoInput = document.getElementById('todoModalMemo');
     const headingEl = document.getElementById('todoModalHeading');
-    const existingCard = document.getElementById('aiExistingAnalysisCard');
+    const submitText = document.getElementById('todoModalSubmitText');
 
     const todayStr = toDateString(new Date());
-    if (existingCard) existingCard.classList.add('hidden');
 
     if (editTodoId) {
       const target = (appState.todos || []).find(t => t.id === editTodoId);
       if (target) {
         headingEl.innerText = 'タスクの編集';
+        submitText.innerText = '変更を保存';
         editIdInput.value = target.id;
-        titleInput.value = target.title || '';
+        selectedTagInput.value = target.tagId || (appState.tags[0]?.id || '');
         deadlineInput.value = target.deadline || todayStr;
         memoInput.value = target.memo || '';
 
-        const allocMode = target.allocationMode || 'ai_auto';
-        const modeRadio = document.querySelector(`input[name="todoAllocationMode"][value="${allocMode}"]`);
-        if (modeRadio) modeRadio.checked = true;
-
-        if (target.estimatedMinutes) {
-          durationSelect.value = String(target.estimatedMinutes);
-        }
-
-        if (allocMode === 'ai_auto' && (target.aiScopeLabel || target.aiRationale || target.estimatedMinutes)) {
-          document.getElementById('aiExistingDailyPaceBadge').innerText = target.aiDailyPace || (target.dailyRecommendedMinutes ? `1日約${target.dailyRecommendedMinutes}分` : 'AI一括設定済');
-          document.getElementById('aiExistingScopeText').innerText = target.aiScopeLabel || target.memo || '全体範囲';
-          document.getElementById('aiExistingTimeText').innerText = target.estimatedMinutes
-            ? `計 ${formatMinutesHuman(target.estimatedMinutes)}（1日基準 ${target.dailyRecommendedMinutes || '-'}分）`
-            : 'スケジュール構築時に自動算出';
-          document.getElementById('aiExistingRationaleText').innerText = target.aiRationale || '次回の「AIスケジュール構築」実行時に最新条件で一括再計算されます。';
-          existingCard.classList.remove('hidden');
+        if (target.isRange) {
+          setTodoAmountInputMode('range');
+          document.getElementById('todoStartPageInput').value = target.startPage || 1;
+          document.getElementById('todoEndPageInput').value = target.endPage || 30;
+        } else {
+          setTodoAmountInputMode('count');
+          document.getElementById('todoPageCountInput').value = target.totalPages || 30;
         }
 
         const prioVal = target.priority || 'normal';
@@ -1585,26 +2025,28 @@
         if (prioRadio) prioRadio.checked = true;
       }
     } else {
-      headingEl.innerText = 'タスクを追加';
+      headingEl.innerText = 'タグからタスクを追加';
+      submitText.innerText = 'タスクを追加';
       editIdInput.value = '';
-      titleInput.value = '';
+      const defaultTagId = preselectTagId || (appState.tags[0]?.id || '');
+      selectedTagInput.value = defaultTagId;
       deadlineInput.value = addDaysToDateStr(todayStr, 7);
-      durationSelect.value = '60';
       memoInput.value = '';
-
-      const defaultMode = document.querySelector('input[name="todoAllocationMode"][value="ai_auto"]');
-      if (defaultMode) defaultMode.checked = true;
+      setTodoAmountInputMode('range');
+      document.getElementById('todoStartPageInput').value = 1;
+      document.getElementById('todoEndPageInput').value = 30;
+      document.getElementById('todoPageCountInput').value = 30;
 
       const defaultPrio = document.querySelector('input[name="todoModalPriority"][value="normal"]');
       if (defaultPrio) defaultPrio.checked = true;
     }
 
-    toggleTodoAllocationMode();
+    renderTodoTagSelectorGrid(selectedTagInput.value);
+    updateTodoCalculationPreview();
 
     const modal = document.getElementById('todoModal');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
-    setTimeout(() => titleInput.focus(), 50);
   }
 
   function closeTodoModal() {
@@ -1616,88 +2058,97 @@
   function setTodoDeadlineOffset(daysOffset) {
     const targetStr = addDaysToDateStr(toDateString(new Date()), daysOffset);
     const input = document.getElementById('todoModalDeadline');
-    if (input) input.value = targetStr;
+    if (input) {
+      input.value = targetStr;
+      updateTodoCalculationPreview();
+    }
   }
 
   function saveTodoFromModal() {
     const editId = document.getElementById('todoEditId').value;
-    const title = document.getElementById('todoModalTitle').value.trim();
+    const tagId = document.getElementById('todoSelectedTagId').value;
     const deadline = document.getElementById('todoModalDeadline').value;
-    const allocMode = document.querySelector('input[name="todoAllocationMode"]:checked')?.value || 'ai_auto';
     const priority = document.querySelector('input[name="todoModalPriority"]:checked')?.value || 'normal';
     const memo = document.getElementById('todoModalMemo').value.trim();
 
-    if (!title || !deadline) {
-      return showToast('タスク名と期限日を入力してください', 'error');
+    const tag = (appState.tags || []).find(tg => tg.id === tagId);
+    if (!tag) {
+      return showToast('タグを選択してください（未作成の場合は先にタグを作成してください）', 'error');
+    }
+    if (!deadline) {
+      return showToast('期限日を入力してください', 'error');
     }
 
-    // ローカルで範囲記述（p.1〜60 等）が書かれている場合は事前解析しておく（Web検索はスケジュール構築時に一括実行）
-    const localScope = parseTaskScope(`${title} ${memo}`);
+    let isRange = false;
+    let startPage = 1;
+    let endPage = 1;
+    let totalPages = 1;
+    let scopeLabel = '';
+
+    if (todoAmountInputMode === 'range') {
+      isRange = true;
+      startPage = Math.max(1, parseInt(document.getElementById('todoStartPageInput').value, 10) || 1);
+      endPage = Math.max(startPage, parseInt(document.getElementById('todoEndPageInput').value, 10) || startPage);
+      totalPages = endPage - startPage + 1;
+      scopeLabel = `p.${startPage}〜${endPage} (${totalPages}ページ)`;
+    } else {
+      isRange = false;
+      totalPages = Math.max(1, parseInt(document.getElementById('todoPageCountInput').value, 10) || 1);
+      startPage = 1;
+      endPage = totalPages;
+      scopeLabel = `${totalPages}ページ`;
+    }
+
+    const analyticsMap = computeTagAnalyticsMap();
+    const stat = analyticsMap[tag.id];
+    const minsPerPage = (stat && stat.totalRecords > 0)
+      ? stat.personalizedMinutesPerPage
+      : (parseFloat(tag.minutesPerPage) || 5);
+    const estimatedMinutes = Math.round(totalPages * minsPerPage);
+
+    pushHistoryState();
 
     if (editId) {
       const target = (appState.todos || []).find(t => t.id === editId);
       if (target) {
-        const titleOrMemoChanged = (target.title !== title || (target.memo || '') !== memo);
-        target.title = title;
+        target.tagId = tag.id;
+        target.tagName = tag.name;
+        target.title = tag.name;
         target.deadline = deadline;
-        target.allocationMode = allocMode;
         target.priority = priority;
         target.memo = memo;
-
-        if (allocMode === 'manual') {
-          const durationRaw = document.getElementById('todoModalDuration').value;
-          target.estimatedMinutes = durationRaw ? parseInt(durationRaw, 10) : 60;
-          target.aiScopeLabel = localScope ? localScope.rawMatched : (memo || '');
-          target.aiTotalUnits = localScope ? localScope.totalUnits : null;
-          target.aiUnitName = localScope ? localScope.unit : null;
-          target.aiMinutesPerUnit = (localScope && localScope.totalUnits > 0)
-            ? (target.estimatedMinutes / localScope.totalUnits)
-            : null;
-          target.aiRationale = '';
-        } else if (titleOrMemoChanged) {
-          // タイトルやメモが変わった場合は、次回のスケジュール構築時に一括Web検索で再取得できるようキャッシュをリセット
-          target.estimatedMinutes = null;
-          target.dailyRecommendedMinutes = null;
-          target.aiScopeLabel = localScope ? localScope.rawMatched : '';
-          target.aiTotalUnits = localScope ? localScope.totalUnits : null;
-          target.aiUnitName = localScope ? localScope.unit : null;
-          target.aiMinutesPerUnit = null;
-          target.aiDailyPace = '';
-          target.aiRationale = '';
-        }
+        target.isRange = isRange;
+        target.startPage = startPage;
+        target.endPage = endPage;
+        target.totalPages = totalPages;
+        target.scopeLabel = scopeLabel;
+        target.estimatedMinutes = estimatedMinutes;
       }
       closeTodoModal();
       saveData();
       updateUI();
-      showToast(`「${title}」を更新しました（「AIスケジュール構築」で一括配分されます）`, 'success');
+      showToast(`「${tag.name} (${scopeLabel})」を更新しました`, 'success');
     } else {
-      const manualDuration = allocMode === 'manual'
-        ? (parseInt(document.getElementById('todoModalDuration').value, 10) || 60)
-        : null;
-
       appState.todos.push({
         id: generateId(),
-        title,
+        tagId: tag.id,
+        tagName: tag.name,
+        title: tag.name,
         deadline,
-        allocationMode: allocMode,
-        estimatedMinutes: manualDuration,
-        dailyRecommendedMinutes: null,
-        aiScopeLabel: localScope ? localScope.rawMatched : '',
-        aiTotalUnits: localScope ? localScope.totalUnits : null,
-        aiUnitName: localScope ? localScope.unit : null,
-        aiMinutesPerUnit: (allocMode === 'manual' && localScope && localScope.totalUnits > 0)
-          ? (manualDuration / localScope.totalUnits)
-          : null,
-        aiDailyPace: '',
-        aiRationale: '',
         priority,
         memo,
+        isRange,
+        startPage,
+        endPage,
+        totalPages,
+        scopeLabel,
+        estimatedMinutes,
         completed: false
       });
       closeTodoModal();
       saveData();
       updateUI();
-      showToast(`「${title}」を追加しました（「AIスケジュール構築」で一括Web検索・均等配分されます）`, 'success');
+      showToast(`「${tag.name} (${scopeLabel})」を追加しました（「AIスケジュール構築」でパーソナライズ配分されます）`, 'success');
     }
   }
 
@@ -1952,13 +2403,13 @@
   function clearSelectedDaySchedule() {
     const dateStr = toDateString(appState.selectedDate);
     const list = appState.schedule[dateStr] || [];
-    const clearableTasks = list.filter(t => !isFixedBlock(t) && t.status !== 'success');
+    const clearableTasks = list.filter(t => !isFixedBlock(t) && !isBlockDoneStatus(t.status));
     if (clearableTasks.length === 0) {
-      return showToast('この日にクリアできる生成タスクはありません（固定スケジュールは保持されます）', 'info');
+      return showToast('この日にクリアできる未実施タスクはありません（固定スケジュールや完了済タスクは保持されます）', 'info');
     }
 
     pushHistoryState();
-    appState.schedule[dateStr] = list.filter(t => isFixedBlock(t) || t.status === 'success');
+    appState.schedule[dateStr] = list.filter(t => isFixedBlock(t) || isBlockDoneStatus(t.status));
     if (appState.schedule[dateStr].length === 0) {
       delete appState.schedule[dateStr];
     }
@@ -1966,7 +2417,7 @@
 
     saveData();
     updateUI();
-    showToast(`${formatShortDate(dateStr)} の生成タスク（${clearableTasks.length}件）をクリアしました`, 'info');
+    showToast(`${formatShortDate(dateStr)} の未実施タスク（${clearableTasks.length}件）をクリアしました`, 'info');
   }
 
   // --- 初期化 ---
@@ -1978,6 +2429,7 @@
       appState.quickButtons = JSON.parse(savedQuickButtonsRaw) || [];
     }
 
+    appState.tags = JSON.parse(localStorage.getItem('ai_arch_tags')) || [];
     appState.routines = JSON.parse(localStorage.getItem('ai_arch_routines')) || [];
     appState.todos = JSON.parse(localStorage.getItem('ai_arch_todos')) || [];
     appState.schedule = JSON.parse(localStorage.getItem('ai_arch_schedule')) || {};
@@ -2248,7 +2700,7 @@
     const tasksToSlide = [];
 
     todaysItems.forEach(t => {
-      if (isFixedBlock(t) || t.status === 'success' || timeToMinutes(t.endTime) <= intStartMin) {
+      if (isFixedBlock(t) || isBlockDoneStatus(t.status) || timeToMinutes(t.endTime) <= intStartMin) {
         keptTasks.push(t);
         return;
       }
@@ -2355,7 +2807,7 @@
     showToast(msg, 'success');
   }
 
-  // --- 学習用履歴アーカイブに実績を保存（固定スケジュールは除外） ---
+  // --- 学習用履歴アーカイブに実績を保存（タグID・ステータス・実測時間・ページ数を記録） ---
   function archiveTasksToHistory() {
     if (!appState.history || typeof appState.history !== 'object') {
       appState.history = {};
@@ -2364,15 +2816,20 @@
       if (!Array.isArray(tasks)) continue;
       tasks.forEach(t => {
         if (isFixedBlock(t)) return;
-        if (t.status === 'success' || t.status === 'failed') {
+        if (t.status === 'success' || t.status === 'early' || t.status === 'overtime' || t.status === 'failed') {
           if (!appState.history[dateStr]) appState.history[dateStr] = [];
           const existingIdx = appState.history[dateStr].findIndex(h => h.id === t.id);
+          const plannedMins = Math.max(10, timeToMinutes(t.endTime) - timeToMinutes(t.startTime));
           const record = {
             id: t.id,
+            tagId: t.tagId || null,
+            tagName: t.tagName || t.title,
             todoId: t.todoId || null,
             title: t.title,
             startTime: t.startTime,
             endTime: t.endTime,
+            plannedMinutes: plannedMins,
+            actualMinutes: t.actualMinutes || plannedMins,
             status: t.status,
             dailyAmount: t.dailyAmount || null,
             allocatedUnits: t.allocatedUnits || null,
@@ -2409,26 +2866,32 @@
           if (!merged[dStr]) merged[dStr] = [];
 
           const normalizedStatus = t.status || null;
-          const exists = merged[dStr].some(m =>
+          const plannedMins = Math.max(10, timeToMinutes(t.endTime) - timeToMinutes(t.startTime));
+          const existsIdx = merged[dStr].findIndex(m =>
             (t.id && m.id === t.id) ||
             (m.title === t.title && m.startTime === t.startTime && m.endTime === t.endTime)
           );
-          if (!exists) {
+          if (existsIdx === -1) {
             merged[dStr].push({
               id: t.id,
+              tagId: t.tagId || null,
+              tagName: t.tagName || t.title,
+              todoId: t.todoId || null,
               title: t.title,
               startTime: t.startTime,
               endTime: t.endTime,
+              plannedMinutes: t.plannedMinutes || plannedMins,
+              actualMinutes: t.actualMinutes || plannedMins,
               status: normalizedStatus,
-              dailyAmount: t.dailyAmount || null
+              dailyAmount: t.dailyAmount || null,
+              allocatedUnits: t.allocatedUnits || null
             });
           } else {
-            const idx = merged[dStr].findIndex(m =>
-              (t.id && m.id === t.id) ||
-              (m.title === t.title && m.startTime === t.startTime && m.endTime === t.endTime)
-            );
-            if (idx !== -1 && normalizedStatus) {
-              merged[dStr][idx].status = normalizedStatus;
+            if (normalizedStatus) {
+              merged[dStr][existsIdx].status = normalizedStatus;
+              if (t.actualMinutes) merged[dStr][existsIdx].actualMinutes = t.actualMinutes;
+              if (t.tagId) merged[dStr][existsIdx].tagId = t.tagId;
+              if (t.allocatedUnits) merged[dStr][existsIdx].allocatedUnits = t.allocatedUnits;
             }
           }
         });
@@ -2442,6 +2905,7 @@
 
   function saveData() {
     archiveTasksToHistory();
+    localStorage.setItem('ai_arch_tags', JSON.stringify(appState.tags));
     localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
@@ -2455,6 +2919,7 @@
   }
 
   function updateUI() {
+    renderTagsSidebar();
     renderQuickButtonsUI();
     renderRoutines();
     renderTodos();
@@ -2480,30 +2945,23 @@
 
     const newlyCompletedTitles = [];
     const todayStr = toDateString(new Date());
-    const progressMap = computeTaskProgressMap(appState.todos.filter(t => !t.completed), todayStr);
+    const tagAnalyticsMap = computeTagAnalyticsMap();
+    const progressMap = computeTaskProgressMap(appState.todos.filter(t => !t.completed), todayStr, tagAnalyticsMap);
 
     appState.todos.forEach(todo => {
       if (todo.completed) return;
 
       const prog = progressMap[todo.id];
-      if (prog && prog.remainingScope && prog.remainingScope.remainingUnits === 0 && prog.completedMinutes > 0) {
+      if (prog && prog.remainingPages === 0 && prog.completedPages > 0) {
         todo.completed = true;
-        newlyCompletedTitles.push(todo.title);
+        newlyCompletedTitles.push(`${todo.title} (${todo.scopeLabel || ''})`);
         return;
       }
 
-      let relatedBlocks = allScheduledBlocks.filter(b => b.todoId && b.todoId === todo.id);
-      if (relatedBlocks.length === 0) {
-        const cleanTitle = todo.title;
-        const baseKeyword = cleanTitle.split(/[\s \[0-9０-９]/)[0].trim();
-        if (baseKeyword.length >= 2) {
-          relatedBlocks = allScheduledBlocks.filter(b => !b.todoId && b.title.includes(baseKeyword));
-        }
-      }
-
-      if (relatedBlocks.length > 0 && relatedBlocks.every(b => b.status === 'success')) {
+      const relatedBlocks = allScheduledBlocks.filter(b => b.todoId && b.todoId === todo.id);
+      if (relatedBlocks.length > 0 && relatedBlocks.every(b => isBlockDoneStatus(b.status))) {
         todo.completed = true;
-        newlyCompletedTitles.push(todo.title);
+        newlyCompletedTitles.push(`${todo.title} (${todo.scopeLabel || ''})`);
       }
     });
 
@@ -2519,18 +2977,18 @@
     const selectedStr = toDateString(appState.selectedDate);
     const targetDates = new Set([todayStr, selectedStr]);
 
-    let failedCount = 0;
+    let attentionCount = 0;
     targetDates.forEach(dStr => {
       if (appState.schedule[dStr]) {
-        failedCount += appState.schedule[dStr].filter(
-          t => !isFixedBlock(t) && t.status === 'failed'
+        attentionCount += appState.schedule[dStr].filter(
+          t => !isFixedBlock(t) && (t.status === 'failed' || t.status === 'overtime')
         ).length;
       }
     });
 
-    if (failedCount > 0) {
+    if (attentionCount > 0) {
       btn.className = "h-9 bg-amber-500 hover:bg-amber-600 text-white border border-amber-600 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm shadow-amber-200 flex-shrink-0";
-      badge.innerText = failedCount;
+      badge.innerText = attentionCount;
       badge.classList.remove('hidden');
     } else {
       btn.className = "h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm flex-shrink-0";
@@ -2584,20 +3042,29 @@
   async function generateWeeklyReview(forceRefresh = false) {
     const contentEl = document.getElementById('reviewContent');
     const summaryEl = document.getElementById('reviewStatsSummary');
+    const tagBreakdownEl = document.getElementById('reviewTagBreakdown');
 
     const mergedData = getMergedPerformanceData(true);
+    const tagAnalyticsMap = computeTagAnalyticsMap();
     const historyData = {};
     let successCount = 0;
+    let earlyCount = 0;
+    let overtimeCount = 0;
     let failedCount = 0;
 
     for (const [dateStr, tasks] of Object.entries(mergedData)) {
       historyData[dateStr] = tasks.map(t => {
         if (t.status === 'success') successCount++;
+        else if (t.status === 'early') earlyCount++;
+        else if (t.status === 'overtime') overtimeCount++;
         else if (t.status === 'failed') failedCount++;
         return {
+          tagName: t.tagName || t.title,
           title: t.title,
           startTime: t.startTime,
           endTime: t.endTime,
+          plannedMinutes: t.plannedMinutes || null,
+          actualMinutes: t.actualMinutes || null,
           status: t.status || 'unmarked',
           dailyAmount: t.dailyAmount || null
         };
@@ -2605,15 +3072,50 @@
     }
 
     summaryEl.innerHTML = `
-      <div class="bg-green-50 border border-green-200 rounded-lg p-2.5">
-        <div class="text-[11px] font-bold text-green-700">完了</div>
-        <div class="text-lg font-black text-green-800">${successCount}<span class="text-xs font-normal ml-0.5">件</span></div>
+      <div class="bg-green-50 border border-green-200 rounded-lg p-2">
+        <div class="text-[10px] font-bold text-green-700">完了</div>
+        <div class="text-base font-black text-green-800">${successCount}<span class="text-[10px] font-normal ml-0.5">件</span></div>
       </div>
-      <div class="bg-red-50 border border-red-200 rounded-lg p-2.5">
-        <div class="text-[11px] font-bold text-red-700">未実施・失敗</div>
-        <div class="text-lg font-black text-red-800">${failedCount}<span class="text-xs font-normal ml-0.5">件</span></div>
+      <div class="bg-sky-50 border border-sky-200 rounded-lg p-2">
+        <div class="text-[10px] font-bold text-sky-700">早期</div>
+        <div class="text-base font-black text-sky-800">${earlyCount}<span class="text-[10px] font-normal ml-0.5">件</span></div>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-lg p-2">
+        <div class="text-[10px] font-bold text-amber-700">超過</div>
+        <div class="text-base font-black text-amber-800">${overtimeCount}<span class="text-[10px] font-normal ml-0.5">件</span></div>
+      </div>
+      <div class="bg-red-50 border border-red-200 rounded-lg p-2">
+        <div class="text-[10px] font-bold text-red-700">失敗</div>
+        <div class="text-base font-black text-red-800">${failedCount}<span class="text-[10px] font-normal ml-0.5">件</span></div>
       </div>
     `;
+
+    const activeTagStats = Object.values(tagAnalyticsMap).filter(s => s.totalRecords > 0);
+    if (tagBreakdownEl) {
+      if (activeTagStats.length > 0) {
+        tagBreakdownEl.innerHTML = `
+          <div class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+            <i class="fa-solid fa-tags text-indigo-600"></i> タグ別のAIパーソナライズ学習状況（過去3週間）
+          </div>
+          <div class="space-y-1.5">
+            ${activeTagStats.map(s => `
+              <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-lg p-2.5 text-[11px] flex flex-col gap-1">
+                <div class="flex items-center justify-between">
+                  <span class="font-extrabold text-indigo-950">${escapeHtml(s.tagName)}</span>
+                  <span class="font-bold text-indigo-700">基準 ${s.baseMinutesPerPage}分/p → AI補正 ${s.personalizedMinutesPerPage}分/p</span>
+                </div>
+                <div class="text-gray-600 flex items-center justify-between flex-wrap gap-1">
+                  <span>完了${s.successCount} / 早期${s.earlyCount} / 超過${s.overtimeCount} / 失敗${s.failedCount}</span>
+                  <span class="font-bold text-indigo-800">最適時間帯: ${escapeHtml(s.bestTimeSlotLabel)}</span>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        tagBreakdownEl.innerHTML = '';
+      }
+    }
 
     if (cachedReviewHtml && !forceRefresh) {
       contentEl.innerHTML = cachedReviewHtml;
@@ -2623,26 +3125,35 @@
     contentEl.innerHTML = `
       <div class="flex flex-col items-center justify-center py-8 text-gray-500">
         <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
-        <p class="text-xs font-bold">専属AIマネージャーが過去3週間の傾向を分析中...</p>
+        <p class="text-xs font-bold">専属AIマネージャーがタグ別の過去3週間傾向を分析中...</p>
       </div>
     `;
 
     try {
       const reviewPrompt = `あなたはユーザーの専属AIマネージャーです。
-提供された過去最大3週間（21日間）のスケジュール実績データをもとに、ユーザーの行動傾向を簡潔で分かりやすく振り返ってください。
+提供された過去最大3週間（21日間）のスケジュール実績データとタグ別学習統計をもとに、ユーザーの行動傾向を簡潔で分かりやすく振り返ってください。
+
+【ステータス定義】
+- success: 完了（予定時間通りに完了）
+- early: 早期（予定時間より早く完了）
+- overtime: 超過（予定時間をオーバーして完了）
+- failed: 失敗（未実施）
 
 【分析の観点】
-1. 全体の達成傾向と集中しやすい時間帯
-2. 未実施・失敗(failed)が起きやすいパターン（もし未記録unmarkedが多い場合は、完了ボタンでの記録を優しく促す）
-3. 明日からのスケジュール管理に向けた具体的なワンポイントアドバイス
+1. タグごとの達成傾向・早期完了している得意分野と集中しやすい時間帯
+2. 超過(overtime)や失敗(failed)が起きやすいタグや時間帯のパターン
+3. 明日からのタグ設定やスケジュール管理に向けた具体的なワンポイントアドバイス
 
 【出力ルール】
 - 必ず以下のJSON形式のみで出力してください（マークダウン記号は不要）。
 {
-  "goodPoints": "よくできている点・強み（2文程度）",
-  "cautionPoints": "つまずきやすい傾向・注意点（2文程度）",
-  "nextAdvice": "専属AIマネージャーからの具体的アドバイス（2文程度）"
+  "goodPoints": "よくできている点・早期完了している強み（2文程度）",
+  "cautionPoints": "超過・失敗が起きやすいタグや時間帯の傾向（2文程度）",
+  "nextAdvice": "専属AIマネージャーからのパーソナライズ提案（2文程度）"
 }
+
+【タグ別統計データ】
+${JSON.stringify(activeTagStats, null, 2)}
 
 【過去3週間の実績データ】
 ${JSON.stringify(historyData, null, 2)}`;
@@ -2681,13 +3192,13 @@ ${JSON.stringify(historyData, null, 2)}`;
           </div>
           <div class="bg-white p-3 rounded-lg border border-amber-100">
             <div class="text-xs font-bold text-amber-700 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-magnifying-glass-chart"></i> 注意したいパターン
+              <i class="fa-solid fa-magnifying-glass-chart"></i> 超過・失敗が起きやすいパターン
             </div>
             <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${escapeHtml(parsed.cautionPoints || '')}</p>
           </div>
           <div class="bg-indigo-50/70 p-3 rounded-lg border border-indigo-100">
             <div class="text-xs font-bold text-indigo-700 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-user-tie"></i> 専属AIマネージャーからの提案
+              <i class="fa-solid fa-user-tie"></i> 専属AIマネージャーからのパーソナライズ提案
             </div>
             <p class="text-xs md:text-sm text-indigo-950 font-medium leading-relaxed">${escapeHtml(parsed.nextAdvice || '')}</p>
           </div>
@@ -2848,7 +3359,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     for (const dStr of Object.keys(appState.schedule)) {
       if (Array.isArray(appState.schedule[dStr])) {
         appState.schedule[dStr] = appState.schedule[dStr].filter(
-          b => !(b.todoId === id && !isFixedBlock(b) && b.status !== 'success')
+          b => !(b.todoId === id && !isFixedBlock(b) && !isBlockDoneStatus(b.status))
         );
         if (appState.schedule[dStr].length === 0) {
           delete appState.schedule[dStr];
@@ -2876,7 +3387,8 @@ ${JSON.stringify(historyData, null, 2)}`;
       return;
     }
 
-    const progressMap = computeTaskProgressMap(activeList, todayStr);
+    const tagAnalyticsMap = computeTagAnalyticsMap();
+    const progressMap = computeTaskProgressMap(activeList, todayStr, tagAnalyticsMap);
 
     c.innerHTML = activeList.map(t => {
       const target = parseLocalDate(t.deadline);
@@ -2885,51 +3397,46 @@ ${JSON.stringify(historyData, null, 2)}`;
       const daysText = daysLeft >= 0 ? `残り${daysLeft}日` : '期限切れ';
       const color = daysLeft < 2 ? 'text-red-600 font-bold' : 'text-indigo-600';
 
+      const tag = (appState.tags || []).find(tg => tg.id === t.tagId);
+      const tagStyle = getTagColorStyle(tag ? tag.color : 'indigo');
+
       const prioBadge = t.priority === 'high'
         ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-red-100 text-red-700">優先</span>'
         : (t.priority === 'low'
             ? '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-gray-100 text-gray-600">低め</span>'
             : '');
 
-      const isAnalyzed = Boolean(t.estimatedMinutes || t.aiDailyPace);
-      const aiTag = (t.allocationMode !== 'manual')
-        ? (isAnalyzed
-            ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 inline-flex items-center gap-0.5"><i class="fa-solid fa-check text-[8px]"></i>均等配分済</span>'
-            : '<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-50 text-amber-800 border border-amber-200 inline-flex items-center gap-0.5">構築時に一括配分</span>')
+      const prog = progressMap[t.id];
+      const remPages = prog ? prog.remainingPages : (t.totalPages || 0);
+      const remEstMins = prog ? Math.round(remPages * prog.minutesPerPage) : (t.estimatedMinutes || 0);
+
+      const scopeBadge = prog && prog.remainingLabel
+        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">残: ${escapeHtml(prog.remainingLabel)}</span>`
         : '';
 
-      const durBadge = t.estimatedMinutes
-        ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">計${formatMinutesHuman(t.estimatedMinutes)}</span>`
+      const durBadge = remEstMins > 0
+        ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-indigo-50 text-indigo-700 border border-indigo-100">残約${formatMinutesHuman(remEstMins)}</span>`
         : '';
 
       const dailyPaceBadge = t.aiDailyPace
         ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-200">${escapeHtml(t.aiDailyPace)}</span>`
-        : (t.dailyRecommendedMinutes
-            ? `<span class="text-[9px] font-bold px-1.5 py-0.2 rounded bg-sky-50 text-sky-700 border border-sky-200">1日約${t.dailyRecommendedMinutes}分</span>`
-            : '');
-
-      const prog = progressMap[t.id];
-      const scopeText = (prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0)
-        ? `残: ${prog.remainingScope.remainingLabel}`
-        : (t.aiScopeLabel || '');
-
-      const remScopeBadge = scopeText
-        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">${escapeHtml(scopeText)}</span>`
         : '';
 
       return `
       <div onclick="openTodoModal('${t.id}')" class="flex justify-between items-start bg-white hover:bg-indigo-50/40 px-3 py-2.5 rounded-lg border border-indigo-100 shadow-sm cursor-pointer transition-colors gap-1.5">
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-1 flex-wrap">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span class="inline-flex items-center gap-1 text-[9px] font-extrabold px-1.5 py-0.5 rounded border ${tagStyle.badge}">
+              <span class="w-1.5 h-1.5 rounded-full ${tagStyle.dot}"></span>
+              ${escapeHtml(tag ? tag.name : (t.tagName || t.title))}
+            </span>
             ${prioBadge}
-            ${aiTag}
-            <span class="font-bold text-gray-800 text-xs md:text-sm truncate">${escapeHtml(t.title)}</span>
           </div>
-          <div class="flex items-center gap-1 mt-1 flex-wrap">
+          <div class="flex items-center gap-1 mt-1.5 flex-wrap">
             <span class="text-[10px] ${color}">${t.deadline} (${daysText})</span>
+            ${scopeBadge}
             ${durBadge}
             ${dailyPaceBadge}
-            ${remScopeBadge}
           </div>
           ${t.aiRationale ? `<div class="text-[10px] text-indigo-700/80 line-clamp-2 mt-1 bg-indigo-50/50 px-1.5 py-0.5 rounded">${escapeHtml(t.aiRationale)}</div>` : (t.memo ? `<div class="text-[10px] text-gray-400 truncate mt-0.5">${escapeHtml(t.memo)}</div>` : '')}
         </div>
@@ -2997,7 +3504,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     document.getElementById('miniCalendarGrid').innerHTML = html;
   }
 
-  // --- 縦型タイムライン描画 ---
+  // --- 縦型タイムライン描画（ステータス：完了 / 早期 / 超過 / 失敗 対応） ---
   function renderTimeline() {
     const dateStr = toDateString(appState.selectedDate);
     const currentDayOfWeek = appState.selectedDate.getDay();
@@ -3123,20 +3630,30 @@ ${JSON.stringify(historyData, null, 2)}`;
       } else {
         const isInterruptTask = Boolean(ev.isInterrupt);
         const isFocused = focusedEventId === ev.id;
+        const linkedTag = (appState.tags || []).find(tg => tg.id === ev.tagId);
+        const tagStyle = getTagColorStyle(linkedTag ? linkedTag.color : 'indigo');
         
         let statusClass = isInterruptTask
           ? 'bg-orange-50/95 border-orange-500 text-orange-950 shadow-sm'
-          : 'bg-indigo-50/90 border-indigo-500 text-indigo-950 shadow-sm';
+          : `${tagStyle.card} shadow-sm`;
         let badgeHtml = isInterruptTask
           ? '<span class="text-[9px] font-extrabold bg-orange-500 text-white px-1.5 py-0.5 rounded whitespace-nowrap ml-1">割り込み</span>'
           : '';
         
         if(ev.status === 'success') {
           statusClass = 'bg-green-50/95 border-green-500 text-green-900 shadow-sm';
-          badgeHtml = '<span class="text-xs font-bold bg-green-200/80 text-green-800 px-1.5 py-0.5 rounded whitespace-nowrap ml-1">完了</span>';
+          badgeHtml = '<span class="text-[11px] font-extrabold bg-green-200/90 text-green-900 px-1.5 py-0.5 rounded whitespace-nowrap ml-1"><i class="fa-solid fa-check mr-0.5"></i>完了</span>';
+        } else if(ev.status === 'early') {
+          statusClass = 'bg-sky-50/95 border-sky-500 text-sky-950 shadow-sm';
+          const actLabel = ev.actualMinutes ? ` (${ev.actualMinutes}分)` : '';
+          badgeHtml = `<span class="text-[11px] font-extrabold bg-sky-200/90 text-sky-900 px-1.5 py-0.5 rounded whitespace-nowrap ml-1"><i class="fa-solid fa-bolt mr-0.5"></i>早期${actLabel}</span>`;
+        } else if(ev.status === 'overtime') {
+          statusClass = 'bg-amber-50/95 border-amber-500 text-amber-950 shadow-sm';
+          const actLabel = ev.actualMinutes ? ` (${ev.actualMinutes}分)` : '';
+          badgeHtml = `<span class="text-[11px] font-extrabold bg-amber-200/90 text-amber-950 px-1.5 py-0.5 rounded whitespace-nowrap ml-1"><i class="fa-solid fa-hourglass-end mr-0.5"></i>超過${actLabel}</span>`;
         } else if(ev.status === 'failed') {
           statusClass = 'bg-red-50/95 border-red-500 text-red-900 shadow-sm';
-          badgeHtml = '<span class="text-xs font-bold bg-red-200/80 text-red-800 px-1.5 py-0.5 rounded whitespace-nowrap ml-1">失敗</span>';
+          badgeHtml = '<span class="text-[11px] font-extrabold bg-red-200/90 text-red-900 px-1.5 py-0.5 rounded whitespace-nowrap ml-1"><i class="fa-solid fa-xmark mr-0.5"></i>失敗</span>';
         }
 
         const dailyAmountHtml = ev.dailyAmount
@@ -3150,6 +3667,16 @@ ${JSON.stringify(historyData, null, 2)}`;
         const panelVisibilityClass = isFocused
           ? 'opacity-100 scale-100'
           : 'opacity-0 scale-95 group-hover:opacity-100 group-focus:opacity-100 focus-within:opacity-100 group-hover:scale-100 group-focus:scale-100';
+
+        const actualAdjustHtml = (ev.status === 'early' || ev.status === 'overtime')
+          ? `<div class="flex items-center justify-between bg-gray-50 px-2 py-1 rounded border border-gray-200 text-[11px]">
+              <span class="font-bold text-gray-600">実測時間: <strong class="text-gray-900">${ev.actualMinutes || durMins}分</strong> (想定${durMins}分)</span>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="adjustTaskActualMinutes('${dateStr}', '${ev.id}', -5)" class="px-1.5 py-0.5 bg-white hover:bg-gray-200 border border-gray-300 rounded font-extrabold text-gray-700">-5分</button>
+                <button type="button" onclick="adjustTaskActualMinutes('${dateStr}', '${ev.id}', 5)" class="px-1.5 py-0.5 bg-white hover:bg-gray-200 border border-gray-300 rounded font-extrabold text-gray-700">+5分</button>
+              </div>
+            </div>`
+          : '';
 
         eventsHtml += `
         <div onclick="event.stopPropagation(); focusedEventId='${ev.id}';" class="schedule-event-card absolute left-0 right-0 ${statusClass} border-l-[4px] md:border-l-[6px] rounded-r-md transition-all duration-200 group flex flex-col justify-between ${isFocused ? 'z-40 ring-2 ring-indigo-400/70' : 'z-20'} hover:z-40 focus:z-40 outline-none cursor-pointer" 
@@ -3167,14 +3694,21 @@ ${JSON.stringify(historyData, null, 2)}`;
           </div>
 
           <div onclick="event.stopPropagation();" class="absolute bottom-0 translate-y-[98%] left-0 right-0 flex flex-col gap-1.5 bg-white/95 backdrop-blur-md border border-gray-200 rounded-lg p-1.5 ${panelVisibilityClass} transition-all shadow-xl z-50 pointer-events-auto transform">
-            <div class="flex gap-1.5">
-              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'success')" class="flex-1 py-1.5 bg-green-500 hover:bg-green-600 text-white rounded text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1">
+            <div class="grid grid-cols-4 gap-1">
+              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'success')" class="py-1.5 bg-green-500 hover:bg-green-600 text-white rounded text-[11px] font-extrabold shadow-sm transition-colors flex items-center justify-center gap-0.5 ${ev.status === 'success' ? 'ring-2 ring-green-700 ring-offset-1' : ''}">
                 <i class="fa-solid fa-check"></i> 完了
               </button>
-              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'failed')" class="flex-1 py-1.5 bg-red-500 hover:bg-red-600 text-white rounded text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-1">
+              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'early')" class="py-1.5 bg-sky-500 hover:bg-sky-600 text-white rounded text-[11px] font-extrabold shadow-sm transition-colors flex items-center justify-center gap-0.5 ${ev.status === 'early' ? 'ring-2 ring-sky-700 ring-offset-1' : ''}">
+                <i class="fa-solid fa-bolt"></i> 早期
+              </button>
+              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'overtime')" class="py-1.5 bg-amber-500 hover:bg-amber-600 text-white rounded text-[11px] font-extrabold shadow-sm transition-colors flex items-center justify-center gap-0.5 ${ev.status === 'overtime' ? 'ring-2 ring-amber-700 ring-offset-1' : ''}">
+                <i class="fa-solid fa-hourglass-end"></i> 超過
+              </button>
+              <button type="button" onclick="updateTaskStatus('${dateStr}', '${ev.id}', 'failed')" class="py-1.5 bg-red-500 hover:bg-red-600 text-white rounded text-[11px] font-extrabold shadow-sm transition-colors flex items-center justify-center gap-0.5 ${ev.status === 'failed' ? 'ring-2 ring-red-700 ring-offset-1' : ''}">
                 <i class="fa-solid fa-xmark"></i> 失敗
               </button>
             </div>
+            ${actualAdjustHtml}
             <div class="flex items-center justify-between gap-1 pt-1 border-t border-gray-100">
               <div class="flex items-center gap-1">
                 <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${ev.id}', -15)" class="px-2 py-1 bg-gray-100 hover:bg-indigo-100 text-gray-700 hover:text-indigo-800 rounded text-[11px] font-extrabold transition-colors" title="15分前にずらす">
@@ -3208,18 +3742,52 @@ ${JSON.stringify(historyData, null, 2)}`;
     if (!task) return;
 
     pushHistoryState();
-    task.status = (task.status === newStatus) ? null : newStatus;
+    const plannedMins = Math.max(10, timeToMinutes(task.endTime) - timeToMinutes(task.startTime));
+
+    if (task.status === newStatus) {
+      task.status = null;
+      task.actualMinutes = null;
+    } else {
+      task.status = newStatus;
+      if (newStatus === 'success') {
+        task.actualMinutes = plannedMins;
+      } else if (newStatus === 'early') {
+        task.actualMinutes = Math.max(5, Math.round((plannedMins * 0.8) / 5) * 5);
+      } else if (newStatus === 'overtime') {
+        task.actualMinutes = Math.round((plannedMins * 1.3) / 5) * 5;
+      } else {
+        task.actualMinutes = null;
+      }
+    }
+
     const completedParentTitles = checkAndCompleteParentTodos();
     saveData();
     updateUI();
 
     if (completedParentTitles.length > 0) {
-      showToast(`タスク完了！「${completedParentTitles.join('」「')}」をタスク一覧から完了にしました`, 'success');
+      showToast(`タスク完了！「${completedParentTitles.join('」「')}」を完了にしました`, 'success');
+    } else if (task.status === 'early') {
+      showToast(`「早期完了 (${task.actualMinutes}分)」を記録しました！AIがこのタグの短縮ペースを学習します`, 'success');
+    } else if (task.status === 'overtime') {
+      showToast(`「時間超過 (${task.actualMinutes}分)」を記録しました！次回AIがこのタグの時間配分を余裕めに調整します`, 'info');
     } else if (task.status === 'failed') {
-      showToast('「失敗」を記録しました。画面上部の「リスケジュール」で残り日程に均等再配分できます', 'info');
+      showToast('「失敗」を記録しました。「リスケジュール」で残り日程に均等再配分できます', 'info');
     } else if (task.status === 'success') {
       showToast('「完了」を記録しました！', 'success');
     }
+  }
+
+  function adjustTaskActualMinutes(dateStr, taskId, deltaMins) {
+    if (!appState.schedule[dateStr]) return;
+    const task = appState.schedule[dateStr].find(t => t.id === taskId);
+    if (!task) return;
+
+    pushHistoryState();
+    const plannedMins = Math.max(10, timeToMinutes(task.endTime) - timeToMinutes(task.startTime));
+    const currentActual = task.actualMinutes || plannedMins;
+    task.actualMinutes = Math.max(5, Math.min(360, currentActual + deltaMins));
+    saveData();
+    updateUI();
   }
 
   // --- トースト通知機能 ---
@@ -3255,19 +3823,21 @@ ${JSON.stringify(historyData, null, 2)}`;
     }, 4500);
   }
 
-  // --- 期日内均等配分 ＋ 1日のページ数（分量）連動型想定時間調整エンジン ---
+  // --- 期日内均等配分 ＋ タグ別過去3週間パーソナライズ時間・時間帯配置エンジン ---
   function ensureAllTasksAndBroadcastsScheduled(
     aiSchedule,
+    aiTagPersonalization,
     preservedSchedule,
     activeTodos,
     progressMap,
+    tagAnalyticsMap,
     todayStr,
     nowMin,
     maxEndDateStr
   ) {
     const result = {};
 
-    // 1. 保持済みの固定予定・完了済みタスクをすべてセット
+    // 1. 保持済みの固定予定・完了済（完了/早期/超過）タスクをすべてセット
     for (const [dStr, items] of Object.entries(preservedSchedule)) {
       result[dStr] = items.map(item => ({ ...item }));
     }
@@ -3279,7 +3849,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       cur = addDaysToDateStr(cur, 1);
     }
 
-    // AIが提案した「日付 × タスクID」ごとの希望開始時刻（時間帯の好み・集中時間帯）を抽出
+    // AIが提案した「日付 × タスクID」ごとの最適開始時刻（パーソナライズ時間帯）を抽出
     const aiPreferredStartMap = {};
     const validTodoIds = new Set(activeTodos.map(t => t.id));
     const findMatchingTodoByTitle = (title) => {
@@ -3308,8 +3878,8 @@ ${JSON.stringify(historyData, null, 2)}`;
       });
     }
 
-    // 2. 優先度順にタスクを処理し、各タスクの「残り総量」を期日内の全日程で【完全に均等分割】したうえで、
-    //    その日のページ数（分量）に合わせて【想定時間】を調整して空き枠へ配置する
+    // 2. 優先度順にタスクを処理し、各タスクの残りページ数を期日内の全日程で【完全に均等分割】したうえで、
+    //    タグの基準時間＋過去3週間実績＋AIパーソナライズ補正後の1ページあたり時間で想定時間を決定する
     const priorityRank = { high: 0, normal: 1, low: 2 };
     const sortedTodos = [...activeTodos].sort((a, b) => {
       const pa = priorityRank[a.priority || 'normal'] ?? 1;
@@ -3320,88 +3890,50 @@ ${JSON.stringify(historyData, null, 2)}`;
 
     for (const t of sortedTodos) {
       const prog = progressMap[t.id];
+      if (!prog || prog.remainingPages <= 0) continue;
+
       const effDeadline = t.deadline >= todayStr ? t.deadline : todayStr;
       const candidateDates = allDates.filter(d => d <= effDeadline);
       if (candidateDates.length === 0) continue;
 
       const numDays = candidateDates.length;
+      const tagStat = t.tagId ? tagAnalyticsMap[t.tagId] : null;
+      const aiTagInfo = (t.tagId && aiTagPersonalization) ? aiTagPersonalization[t.tagId] : null;
 
-      // すでに全範囲・全時間が完了済みの場合はスキップ
-      if (prog && prog.remainingScope && prog.remainingScope.remainingUnits <= 0) {
-        continue;
-      }
-      if (prog && prog.remainingMinutes !== null && prog.remainingMinutes <= 0) {
-        continue;
-      }
-
-      const hasNumericScope = Boolean(prog && prog.remainingScope && prog.remainingScope.remainingUnits > 0);
-      const remScope = hasNumericScope ? prog.remainingScope : null;
-
-      // 1単位（1ページ/1語/1問など）あたりの標準時間（分）
-      const minsPerUnit = (prog && prog.minutesPerUnit && prog.minutesPerUnit > 0)
-        ? prog.minutesPerUnit
-        : (hasNumericScope ? 7 : 1);
-
-      // 全体の残り想定時間（数値スコープがない場合やフォールバック用）
-      const fallbackTotalMins = (prog && prog.remainingMinutes !== null && prog.remainingMinutes > 0)
-        ? prog.remainingMinutes
-        : (t.estimatedMinutes || (numDays * 45));
-
-      // 【均等配分】期日内の各日（numDays日）に対する分量配列を算出
-      // 例: 残り25ページを4日間に配分 → [7, 6, 6, 6]
-      const dailyUnitsList = hasNumericScope
-        ? distributeUnitsEvenly(remScope.remainingUnits, numDays)
-        : distributeUnitsEvenly(fallbackTotalMins, numDays);
-
-      // サマリー用に1日平均分量・時間をタスクメタデータにも記録
-      if (hasNumericScope) {
-        const avgUnits = Math.max(1, Math.round(remScope.remainingUnits / numDays));
-        const avgMins = calculateDurationForUnits(avgUnits, minsPerUnit, 45);
-        t.aiDailyPace = `1日約${avgUnits}${remScope.unit} (${avgMins}分)`;
-        t.dailyRecommendedMinutes = avgMins;
-      } else {
-        const avgMins = Math.max(15, Math.round((fallbackTotalMins / numDays) / 5) * 5);
-        t.aiDailyPace = `1日約${avgMins}分 (均等割)`;
-        t.dailyRecommendedMinutes = avgMins;
+      // パーソナライズされた1ページあたりの所要時間（分）を決定
+      let minsPerPage = prog.minutesPerPage;
+      if (aiTagInfo && typeof aiTagInfo.personalizedMinutesPerPage === 'number' && aiTagInfo.personalizedMinutesPerPage > 0) {
+        // AIのパーソナライズ提案値とローカル実測統計を安全範囲内で反映
+        minsPerPage = Math.max(0.5, Math.min(180, aiTagInfo.personalizedMinutesPerPage));
       }
 
-      let cursorUnit = hasNumericScope ? remScope.remainingStart : 1;
+      // 期日内の各日（numDays日）に対するページ数配分配列を算出
+      const dailyPagesList = distributeUnitsEvenly(prog.remainingPages, numDays);
+
+      const avgPages = Math.max(1, Math.round(prog.remainingPages / numDays));
+      const avgMins = calculateDurationForUnits(avgPages, minsPerPage, 30);
+      t.aiDailyPace = `1日約${avgPages}ページ (${avgMins}分)`;
+      t.estimatedMinutes = Math.round(prog.remainingPages * minsPerPage);
+      if (aiTagInfo && aiTagInfo.rationale) {
+        t.aiRationale = String(aiTagInfo.rationale).trim();
+      } else if (tagStat && tagStat.totalRecords > 0) {
+        t.aiRationale = `過去3週間実績(${tagStat.totalRecords}回)より ${minsPerPage}分/p・最適時間帯: ${tagStat.bestTimeSlotLabel}`;
+      }
+
+      let cursorPage = prog.remainingStart;
 
       candidateDates.forEach((dStr, dayIdx) => {
-        const dayQuota = dailyUnitsList[dayIdx];
-        if (dayQuota <= 0) return;
+        const dayPages = dailyPagesList[dayIdx];
+        if (dayPages <= 0) return;
 
         if (!result[dStr]) result[dStr] = [];
 
-        // 【1日のページ数・分量に合わせて想定時間を調整】
-        let adjustedDurationMins;
-        let dailyAmountLabel = '';
-        let rangeStart = null;
-        let rangeEnd = null;
-        let allocatedUnits = null;
+        const rangeStart = cursorPage;
+        const rangeEnd = Math.min(prog.remainingEnd, cursorPage + dayPages - 1);
+        cursorPage = rangeEnd + 1;
 
-        if (hasNumericScope) {
-          allocatedUnits = dayQuota;
-          rangeStart = cursorUnit;
-          rangeEnd = Math.min(remScope.remainingEnd, cursorUnit + dayQuota - 1);
-          cursorUnit = rangeEnd + 1;
-
-          dailyAmountLabel = formatDailyScopeLabel(remScope, rangeStart, rangeEnd, allocatedUnits);
-          adjustedDurationMins = calculateDurationForUnits(
-            allocatedUnits,
-            minsPerUnit,
-            Math.max(20, Math.round(fallbackTotalMins / numDays))
-          );
-        } else {
-          // 数値ページ等がないタスクでも、均等分割された分量（時間/進捗率）に合わせて想定時間を調整
-          adjustedDurationMins = Math.max(15, Math.min(240, Math.round(dayQuota / 5) * 5));
-          if (numDays > 1) {
-            const pct = Math.round((100 / numDays));
-            dailyAmountLabel = `均等分割 ${dayIdx + 1}/${numDays}日目 (約${pct}%)`;
-          } else {
-            dailyAmountLabel = '全体完了';
-          }
-        }
+        const dailyAmountLabel = formatDailyScopeLabel(prog.isRange, rangeStart, rangeEnd, dayPages);
+        const adjustedDurationMins = calculateDurationForUnits(dayPages, minsPerPage, 30);
 
         const minAllowedStart = (dStr === todayStr) ? Math.min(23 * 60, nowMin + 5) : 7 * 60;
         const occupied = result[dStr].map(item => ({
@@ -3410,29 +3942,35 @@ ${JSON.stringify(historyData, null, 2)}`;
           isTask: !isFixedBlock(item)
         }));
 
-        // AIが提案した好ましい時間帯があれば優先し、なければ夕方〜夜の標準学習時間帯（17:00）を基準にする
-        const preferredStart = aiPreferredStartMap[`${dStr}|${t.id}`] ?? Math.max(minAllowedStart, 17 * 60);
+        // AI提案時間帯 → タグ過去3週間の得意時間帯 → デフォルト(18:00) の優先順位で開始希望時刻を決定
+        const tagDefaultStart = (aiTagInfo && aiTagInfo.preferredStartTime)
+          ? timeToMinutes(aiTagInfo.preferredStartTime)
+          : (tagStat ? tagStat.preferredStartMinutes : 18 * 60);
+
+        const preferredStart = aiPreferredStartMap[`${dStr}|${t.id}`] ?? tagDefaultStart;
         const startCandidate = Math.max(minAllowedStart, preferredStart);
 
         let slot = findNextAvailableSlot(dStr, startCandidate, adjustedDurationMins, occupied, true);
         if (slot.end > 24 * 60) {
-          // 夕方以降に入らない場合は朝〜昼の空き枠から探索
           slot = findNextAvailableSlot(dStr, minAllowedStart, adjustedDurationMins, occupied, true);
         }
 
         if (slot.end <= 24 * 60) {
           result[dStr].push({
             id: generateId(),
+            tagId: t.tagId || null,
+            tagName: prog.tagName,
             todoId: t.id,
-            title: t.title,
+            title: prog.tagName,
             startTime: minutesToTime(slot.start),
             endTime: minutesToTime(slot.end),
             type: 'task',
             status: null,
+            actualMinutes: null,
             dailyAmount: dailyAmountLabel,
-            allocatedUnits,
-            rangeStart,
-            rangeEnd
+            allocatedUnits: dayPages,
+            rangeStart: prog.isRange ? rangeStart : null,
+            rangeEnd: prog.isRange ? rangeEnd : null
           });
         }
       });
@@ -3446,7 +3984,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       const occupiedFinal = [];
 
       result[dStr].forEach(item => {
-        if (isFixedBlock(item) || item.status === 'success') {
+        if (isFixedBlock(item) || isBlockDoneStatus(item.status)) {
           verifiedList.push(item);
           occupiedFinal.push({
             start: timeToMinutes(item.startTime),
@@ -3457,7 +3995,7 @@ ${JSON.stringify(historyData, null, 2)}`;
       });
 
       result[dStr].forEach(item => {
-        if (isFixedBlock(item) || item.status === 'success') return;
+        if (isFixedBlock(item) || isBlockDoneStatus(item.status)) return;
         const origStart = timeToMinutes(item.startTime);
         const origEnd = timeToMinutes(item.endTime);
         const dur = Math.max(10, origEnd - origStart);
@@ -3480,7 +4018,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     return result;
   }
 
-  // --- AIスケジュール構築＆リスケジュール実行（全タスクのWeb検索を一括で実行） ---
+  // --- AIスケジュール構築＆リスケジュール実行（タグごとの過去3週間データでパーソナライズ最適化） ---
   async function generateSchedule(isReschedule = false) {
     const now = new Date();
     const todayStr = toDateString(now);
@@ -3488,7 +4026,7 @@ ${JSON.stringify(historyData, null, 2)}`;
     const activeTodos = appState.todos.filter(t => !t.completed);
 
     if (activeTodos.length === 0) {
-      return showToast('まずは「タスク」を追加してください！', 'info');
+      return showToast('まずは「タグからタスクを追加」でタスクを登録してください！', 'info');
     }
 
     const overlay = document.getElementById('loadingOverlay');
@@ -3496,11 +4034,11 @@ ${JSON.stringify(historyData, null, 2)}`;
     const loadingSub = document.getElementById('loadingSub');
 
     if (isReschedule) {
-      loadingTitle.innerText = '全タスクを一括Web調査・均等リスケジュール中...';
-      loadingSub.innerText = '完了済み・やり残し分を集計し、残り日数で均等配分＆毎日の分量に合わせて想定時間を再調整しています';
+      loadingTitle.innerText = 'タグ別実績を学習し、パーソナライズ再構築中...';
+      loadingSub.innerText = '完了・早期・超過・失敗の記録と残りページ数を集計し、最適な時間と時間帯に再配分しています';
     } else {
-      loadingTitle.innerText = '全タスクのWeb検索・一括均等配分を実行中...';
-      loadingSub.innerText = '登録された全タスクの教材ボリューム・標準時間をネットから一括取得し、期日内の均等量と毎日の想定時間を計算しています';
+      loadingTitle.innerText = 'タグ別過去3週間データを分析・パーソナライズ構築中...';
+      loadingSub.innerText = '各タグの1ページあたり所要時間と過去3週間の達成傾向から最適な時間・時間帯を計算しています';
     }
 
     overlay.classList.remove('hidden');
@@ -3519,19 +4057,20 @@ ${JSON.stringify(historyData, null, 2)}`;
       maxEndDateStr = maxHorizonDate;
     }
 
-    // 1. 事前集計：これまでの進行状況（完了時間・消化済み範囲・残り分量）を算出
-    const progressMap = computeTaskProgressMap(activeTodos, todayStr);
+    // 1. タグごとの過去3週間実績統計と、進行中タスクの残りページ数を集計
+    const tagAnalyticsMap = computeTagAnalyticsMap();
+    const progressMap = computeTaskProgressMap(activeTodos, todayStr, tagAnalyticsMap);
 
     const preservedSchedule = {};
     for (const [dStr, items] of Object.entries(appState.schedule)) {
       if (!Array.isArray(items)) continue;
-      const kept = items.filter(t => isFixedBlock(t) || t.status === 'success');
+      const kept = items.filter(t => isFixedBlock(t) || isBlockDoneStatus(t.status));
       if (kept.length > 0) {
         preservedSchedule[dStr] = kept;
       }
     }
 
-    // 2. 各日の空き時間帯（固定予定＋完了済みタスクを除外した時間枠）を事前計算
+    // 2. 各日の空き時間帯（固定予定＋消化済みタスクを除外した時間枠）を事前計算
     const nowMin = now.getHours() * 60 + now.getMinutes();
     const availSlotsByDate = {};
     let dIter = todayStr;
@@ -3552,55 +4091,52 @@ ${JSON.stringify(historyData, null, 2)}`;
       const daysCount = Math.max(1, Math.round((parseLocalDate(effDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
       return {
         todoId: t.id,
-        title: t.title,
+        tagId: t.tagId || null,
+        tagName: prog ? prog.tagName : t.title,
         deadline: effDeadline,
         daysAvailable: daysCount,
         priority: t.priority || 'normal',
-        allocationMode: t.allocationMode || 'ai_auto',
-        manualTotalMinutes: t.allocationMode === 'manual' ? t.estimatedMinutes : null,
-        knownScope: (prog && prog.scope && prog.scope.hasScope) ? prog.scope.rawMatched : null,
-        completedMinutesSoFar: prog ? prog.completedMinutes : 0,
-        remainingScopeSoFar: (prog && prog.remainingScope) ? prog.remainingScope.remainingLabel : null,
+        totalPages: prog ? prog.totalPages : (t.totalPages || 10),
+        completedPagesSoFar: prog ? prog.completedPages : 0,
+        remainingPages: prog ? prog.remainingPages : (t.totalPages || 10),
+        remainingScopeLabel: prog ? prog.remainingLabel : '',
+        estimatedMinutesPerPage: prog ? prog.minutesPerPage : 5,
         memo: t.memo || ''
       };
     });
 
     const pastPerformance = getMergedPerformanceData(false);
 
-    const promptText = `あなたはユーザーの「専属AIマネージャー」です。
-ユーザーが登録した**すべてのタスク（activeTodos）**について、**この1回のリクエストでGoogle検索（ネット上のデータ）を一括実行**し、各タスクの教材ボリューム・標準所要時間・範囲を調査したうえで、今日(${todayStr})から最終期限日(${maxEndDateStr})までの最適な時間配分と配置時間帯を返してください。
+    const promptText = `あなたはユーザーの「専属AIパーソナルマネージャー」です。
+ユーザーが事前に設定した「タグ（科目・教材名と1ページあたりの基準時間）」と、**過去3週間（21日間）のタグ別実績データ（完了 success / 早期 early / 超過 overtime / 失敗 failed）**をもとに、ユーザー一人ひとりに最適化された**パーソナライズ時間配分**と**最適時間帯への配置**を行ってください。
 
-【絶対厳守ルール】
-1. **【全タスク一括Web検索による総量・標準時間・単価の算出】**:
-   - \`activeTodos\` に含まれる全タスクについて、教材名・参考書名・資格名・作業内容をGoogle検索で一括調査してください。
-   - 各タスクの全体範囲（\`scopeLabel\`：例 \`"p.1〜120"\`, \`"1〜1900語"\`, \`"1〜80問"\`, \`"第1章〜第6章"\`）、数値としての総量（\`totalUnits\`）、単位名（\`unitName\`：\`"ページ"\`, \`"語"\`, \`"問"\`, \`"章"\` 等）、1単位あたりの標準所要時間（\`minutesPerUnit\`：分）、全体の想定合計時間（\`totalEstimatedMinutes\`：分）を算出してください。
-   - ユーザーが \`memo\` や \`knownScope\` で範囲を指定している場合はその範囲を尊重し、1単位あたりの標準所要時間と合計想定時間を算出してください。
-   - \`allocationMode === "manual"\` のタスクは \`manualTotalMinutes\` を尊重してください。
-2. **【期日内でのタスク量の均等配分 ＆ 分量に応じた想定時間調整】**:
-   - 各タスクの総量（残り分量）は、今日から \`deadline\` までの \`daysAvailable\` 日間で**毎日均等**に割り振られます。
-   - 1日のタスクの想定時間は、その日に割り当てられたページ数・語数・問数（\`dailyUnits × minutesPerUnit\`）に比例して決定されます。
-3. **【各日の最適な開始時間帯の提案】**:
-   - \`availableFreeSlotsByDate\` の空き枠内で、過去実績（\`pastPerformance\`）やタスクの性質を考慮した最適な開始時刻（\`startTime\`）を各日について提案してください。
-4. **【出力フォーマット】**:
+【パーソナライズ最適化の絶対ルール】
+1. **【タグごとの1ページあたり所要時間のパーソナライズ】**:
+   - \`tagAnalytics\` にある各タグの過去3週間実績（\`baseMinutesPerPage\`, \`personalizedMinutesPerPage\`, \`earlyCount\`, \`overtimeCount\`, \`failedCount\`）を分析してください。
+   - \`overtimeCount\`（超過）が多いタグは1ページあたりの想定時間（\`personalizedMinutesPerPage\`）を基準より長めに設定し、ゆとりを持たせてください。
+   - \`earlyCount\`（早期）が多いタグは効率よく進められるため、基準よりやや短めに最適化してください。
+   - 実績がまだ少ないタグは \`baseMinutesPerPage\` を基準にしてください。
+2. **【タグごとの最適時間帯への配置パーソナライズ】**:
+   - 各タグの過去3週間データで「完了 (success)」「早期 (early)」が多い時間帯に優先的に配置し、「超過 (overtime)」「失敗 (failed)」が多い時間帯を避けてください。
+   - \`availableFreeSlotsByDate\` の空き時間枠の中で、今日(${todayStr})から最終期限日(${maxEndDateStr})までの各日の最適開始時刻（\`startTime\`）を提案してください。
+3. **【出力フォーマット】**:
    - 純粋なJSONオブジェクトのみを出力してください（\`\`\`json 等のマークダウン記号は禁止）。
 
 【出力JSONフォーマット】
 {
-  "taskAllocations": {
-    "タスクのtodoId": {
-      "totalUnits": 120,
-      "unitName": "ページ",
-      "scopeLabel": "p.1〜120",
-      "minutesPerUnit": 7.5,
-      "totalEstimatedMinutes": 900,
-      "rationale": "ネット上のデータと指定範囲に基づき、1ページ約7.5分・計900分で算出しました"
+  "tagPersonalization": {
+    "タグのtagId": {
+      "personalizedMinutesPerPage": 6.0,
+      "preferredStartTime": "19:00",
+      "rationale": "過去3週間で超過が2回あり、19時台の完了率が高いため1ページ6.0分・19時台に最適化しました"
     }
   },
   "schedule": {
     "${todayStr}": [
       {
-        "todoId": "タスクのID",
-        "title": "タスク名",
+        "todoId": "タスクのtodoId",
+        "tagId": "タグのtagId",
+        "title": "タグ名",
         "startTime": "HH:MM",
         "endTime": "HH:MM"
       }
@@ -3610,12 +4146,14 @@ ${JSON.stringify(historyData, null, 2)}`;
 
 【入力データ】
 - 現在日時: ${todayStr} (${currentDayOfWeek}曜日) ${currentTimeStr}
-- モード: ${isReschedule ? 'リスケジュール（未達・遅れの均等再構築）' : 'スケジュール一括新規・更新構築'}
+- モード: ${isReschedule ? 'リスケジュール（最新の実績ステータス反映・均等再構築）' : 'パーソナライズ新規・更新構築'}
+- タグ別・過去3週間パフォーマンス分析 (tagAnalytics):
+${JSON.stringify(tagAnalyticsMap, null, 2)}
 - 各日の空き時間帯 (availableFreeSlotsByDate):
 ${JSON.stringify(availSlotsByDate, null, 2)}
 - 進行中の全タスク一覧 (activeTodos):
 ${JSON.stringify(todosPayload, null, 2)}
-- 過去3週間の実績データ (pastPerformance):
+- 過去3週間の日別実績ログ (pastPerformance):
 ${JSON.stringify(pastPerformance, null, 2)}`;
 
     const extractJsonFromCandidate = (data) => {
@@ -3623,7 +4161,8 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
         throw new Error("AIからの応答が空でした。");
       }
       const parts = data.candidates[0].content.parts || [];
-      let aiText = parts.map(p => p.text || '').join('\n').trim();
+      let aiText = parts.map(p => p.text || '').join('
+').trim();
       aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
       const firstBrace = aiText.indexOf('{');
       const lastBrace = aiText.lastIndexOf('}');
@@ -3634,22 +4173,11 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
     };
 
     try {
-      // 全タスクまとめて1回のGoogle検索グラウンディング付きAPIリクエストを実行
-      let response = await fetch('/api/schedule', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: promptText }] }],
-          tools: [{ google_search: {} }],
-          generationConfig: {
-            temperature: 0.2
-          }
-        })
-      });
+      let rawAiSchedule = {};
+      let aiTagPersonalization = {};
 
-      // 万が一Google Searchツール併用がエラーになった場合のフォールバック
-      if (!response.ok) {
-        response = await fetch('/api/schedule', {
+      try {
+        const response = await fetch('/api/schedule', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3660,65 +4188,26 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
             }
           })
         });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || "HTTP " + response.status);
+        }
+        const parsed = extractJsonFromCandidate(data);
+        rawAiSchedule = (parsed && parsed.schedule && typeof parsed.schedule === 'object') ? parsed.schedule : {};
+        aiTagPersonalization = (parsed && parsed.tagPersonalization && typeof parsed.tagPersonalization === 'object') ? parsed.tagPersonalization : {};
+      } catch (apiErr) {
+        // API未接続・エラー時もローカルの過去3週間タグ別学習エンジンで確実にパーソナライズ配分を実行
+        console.warn("Fallback to local tag personalization engine:", apiErr);
       }
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error?.message || "HTTP Request failed with status " + response.status);
-      }
-
-      const parsed = extractJsonFromCandidate(data);
-      const rawAiSchedule = (parsed && parsed.schedule && typeof parsed.schedule === 'object') ? parsed.schedule : {};
-
-      // 一括Web検索で取得した全タスクの時間配分・総量・単価メタデータを各タスクに反映
-      if (parsed && parsed.taskAllocations && typeof parsed.taskAllocations === 'object') {
-        activeTodos.forEach(t => {
-          const alloc = parsed.taskAllocations[t.id];
-          if (!alloc) return;
-
-          const parsedTotalUnits = parseInt(alloc.totalUnits, 10);
-          const parsedTotalMins = parseInt(alloc.totalEstimatedMinutes, 10);
-          const parsedMinsPerUnit = parseFloat(alloc.minutesPerUnit);
-
-          if (!isNaN(parsedTotalUnits) && parsedTotalUnits > 0 && !t.aiTotalUnits) {
-            t.aiTotalUnits = parsedTotalUnits;
-          }
-          if (alloc.unitName && !t.aiUnitName) {
-            t.aiUnitName = String(alloc.unitName).trim();
-          }
-          if (alloc.scopeLabel && !t.aiScopeLabel) {
-            t.aiScopeLabel = String(alloc.scopeLabel).trim();
-          }
-
-          if (t.allocationMode !== 'manual') {
-            if (!isNaN(parsedTotalMins) && parsedTotalMins > 0) {
-              t.estimatedMinutes = parsedTotalMins;
-            }
-            if (!isNaN(parsedMinsPerUnit) && parsedMinsPerUnit > 0) {
-              t.aiMinutesPerUnit = parsedMinsPerUnit;
-            } else if (t.estimatedMinutes && t.aiTotalUnits && t.aiTotalUnits > 0) {
-              t.aiMinutesPerUnit = t.estimatedMinutes / t.aiTotalUnits;
-            }
-            if (alloc.rationale) {
-              t.aiRationale = String(alloc.rationale).trim();
-            }
-          } else {
-            // 手動合計時間指定の場合も、総量単位が判明したら1単位あたり時間を更新
-            if (t.estimatedMinutes && t.aiTotalUnits && t.aiTotalUnits > 0) {
-              t.aiMinutesPerUnit = t.estimatedMinutes / t.aiTotalUnits;
-            }
-          }
-        });
-      }
-
-      // 更新されたメタデータで進行状況マップを再計算し、期日内均等配分＆分量連動型時間調整を実行
-      const updatedProgressMap = computeTaskProgressMap(activeTodos, todayStr);
       const verifiedSchedule = ensureAllTasksAndBroadcastsScheduled(
         rawAiSchedule,
+        aiTagPersonalization,
         preservedSchedule,
         activeTodos,
-        updatedProgressMap,
+        progressMap,
+        tagAnalyticsMap,
         todayStr,
         nowMin,
         maxEndDateStr
@@ -3730,8 +4219,8 @@ ${JSON.stringify(pastPerformance, null, 2)}`;
       updateUI();
       showToast(
         isReschedule
-          ? `全タスクを一括再計算し、残り期日で均等配分・時間調整しました！`
-          : `全タスクを一括Web検索し、期日内の均等量＆ページ数に応じた想定時間で構築しました！`,
+          ? `タグ別の過去3週間実績を反映し、残り期日でパーソナライズ再構築しました！`
+          : `タグの基準時間と過去3週間データから最適な時間・時間帯にスケジュールを構築しました！`,
         'success'
       );
 
