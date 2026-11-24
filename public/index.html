@@ -185,22 +185,7 @@
 
           <div class="hidden xl:block w-[1px] h-5 bg-gray-200"></div>
 
-          <!-- グループ2：日次クリア ＆ 振り返り -->
-          <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button type="button" onclick="clearSelectedDaySchedule()" class="h-9 inline-flex items-center gap-1.5 text-xs font-bold text-gray-600 hover:text-red-600 bg-white hover:bg-red-50 border border-gray-200 hover:border-red-200 px-2.5 rounded-lg transition-colors whitespace-nowrap" title="表示中の日付の生成タスク（未完了）をクリアします">
-              <i class="fa-solid fa-eraser"></i>
-              <span>予定クリア</span>
-            </button>
-
-            <button id="reviewBtn" onclick="openReviewModal()" disabled class="h-9 bg-gray-100 text-gray-400 border border-gray-200 px-2.5 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-not-allowed" title="3日分の記録が溜まると解放されます">
-              <i id="reviewBtnIcon" class="fa-solid fa-lock"></i>
-              <span id="reviewBtnText">振り返り (0/3日)</span>
-            </button>
-          </div>
-
-          <div class="hidden xl:block w-[1px] h-5 bg-gray-200"></div>
-
-          <!-- グループ3：リスケジュール ＆ AIスケジュール構築 -->
+          <!-- グループ2：リスケジュール ＆ AIスケジュール構築 -->
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <button id="rescheduleBtn" onclick="generateSchedule(true)" class="h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm" title="各タスクの完了・早期・超過・明日やる・今日やり切るを反映して再構築します">
               <i class="fa-solid fa-arrows-rotate"></i>
@@ -351,7 +336,7 @@
 
         <div id="tagAnalyticsPreviewBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-xl p-3.5 space-y-2 text-xs">
           <div class="font-extrabold text-indigo-950 flex items-center gap-1.5">
-            <i class="fa-solid fa-brain text-indigo-600"></i> 過去3週間のAI学習データ（このタグ）
+            <i class="fa-solid fa-brain text-indigo-600"></i> 過去のAI学習データ（このタグ）
           </div>
           <div id="tagAnalyticsPreviewContent" class="space-y-1.5 text-[11px] text-indigo-900"></div>
         </div>
@@ -605,7 +590,7 @@
             <i class="fa-solid fa-thumbtack text-slate-600"></i>
             <span id="manualModalTitle">固定スケジュールを手動で作成</span>
           </h3>
-          <p class="text-[11px] text-slate-600 mt-0.5">AI構築やクリアでも動かず保護される予定枠です</p>
+          <p class="text-[11px] text-slate-600 mt-0.5">AI構築でも動かず保護される予定枠です</p>
         </div>
         <button onclick="closeManualEventModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
           <i class="fa-solid fa-xmark"></i>
@@ -678,40 +663,6 @@
         </button>
         <button type="button" onclick="saveManualEvent()" class="px-5 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
           <i class="fa-solid fa-check"></i> <span id="manualSubmitBtnText">固定スケジュールに追加</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 過去3週間の振り返りモーダル -->
-  <div id="reviewModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[88vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/60">
-        <h3 class="text-base md:text-lg font-bold text-indigo-900 flex items-center gap-2">
-          <i class="fa-solid fa-chart-line text-indigo-600"></i> 過去3週間の行動振り返り・タグ別分析
-        </h3>
-        <button onclick="closeReviewModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
-      
-      <div class="p-5 overflow-y-auto space-y-4">
-        <div id="reviewStatsSummary" class="grid grid-cols-5 gap-1.5 text-center"></div>
-        <div id="reviewTagBreakdown" class="space-y-2"></div>
-        <div id="reviewContent" class="bg-gray-50 border border-gray-200 rounded-xl p-4 text-sm text-gray-700 leading-relaxed space-y-3">
-          <div class="flex flex-col items-center justify-center py-8 text-gray-500">
-            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
-            <p class="text-xs font-bold">過去3週間の実績データを分析中...</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="px-6 py-3 border-t border-gray-100 bg-gray-50 flex justify-between items-center">
-        <button onclick="generateWeeklyReview(true)" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-          <i class="fa-solid fa-rotate-right"></i> 最新データで再分析
-        </button>
-        <button onclick="closeReviewModal()" class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 rounded-lg text-xs font-bold transition-colors">
-          閉じる
         </button>
       </div>
     </div>
@@ -873,8 +824,8 @@
   <!-- ローディングオーバーレイ -->
   <div id="loadingOverlay" class="fixed inset-0 bg-white/80 z-50 hidden flex-col items-center justify-center text-center px-4">
     <i class="fa-solid fa-circle-notch fa-spin text-5xl text-indigo-600 mb-4"></i>
-    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">空き時間・忘却曲線モデルを分析構築中...</h3>
-    <p class="text-sm text-gray-500 mt-2" id="loadingSub">平日・休日の空き時間キャパシティとタスクの範囲・周回数を最適配分しています</p>
+    <h3 class="text-xl font-bold text-gray-800" id="loadingTitle">空き時間・進捗状況・教科バランスを分析構築中...</h3>
+    <p class="text-sm text-gray-500 mt-2" id="loadingSub">過去の進捗を引き継ぎ、1日に同じ教科が固まらないよう最適配分しています</p>
   </div>
 
   <!-- トースト通知コンテナ -->
@@ -1011,7 +962,7 @@
   }
   </script>
   <script>
-  // --- タスク間の必須インターバル（分）＆ 1セッションの適正上限時間（無茶振り防止） ---
+  // --- タスク間の必須インターバル（分）＆ 1セッションの適正上限時間 ---
   const TASK_GAP_MINUTES = 10;
   const IDEAL_SESSION_MINUTES = 45; // 1ブロックあたりの標準集中単位（分）
   const MAX_SESSION_MINUTES = 60;   // 1ブロックあたりの最大連続時間（分）
@@ -1053,7 +1004,6 @@
   let redoStack = [];
   const MAX_HISTORY_STEPS = 30;
   let focusedEventId = null;
-  let cachedReviewHtml = null;
   let todoAmountInputMode = 'range'; // 'range' | 'count' | 'custom'
 
   const DAY_NAMES = ['日', '月', '火', '水', '木', '金', '土'];
@@ -1165,7 +1115,7 @@
     return { key: 'night', label: '深夜 (21:00〜)', defaultStart: 21 * 60 };
   }
 
-  // --- タグごとの過去3週間実績分析 ---
+  // --- タグごとの過去実績分析 ---
   function computeTagAnalyticsMap() {
     const merged = getMergedPerformanceData(true);
     const tags = (appState.tags || []).map(normalizeTag);
@@ -1316,7 +1266,7 @@
     return analyticsMap;
   }
 
-  // --- 期日内でタスク量を均等配分する（最大差±1単位） ---
+  // --- 期日内でタスク量を均等配分する ---
   function distributeUnitsEvenly(totalUnits, numDays) {
     const total = Math.max(0, Math.round(totalUnits));
     const days = Math.max(1, Math.round(numDays));
@@ -1331,7 +1281,7 @@
     return distribution;
   }
 
-  // --- 各日の実質空き容量（分）に比例して重み付け配分する（休日などの空き時間に多く、忙しい平日に少なく合理配分） ---
+  // --- 各日の実質空き容量（分）に比例して重み付け配分する ---
   function distributeUnitsByCapacity(totalUnits, dayCapacities) {
     const total = Math.max(0, Math.round(totalUnits));
     const days = dayCapacities.length;
@@ -1379,7 +1329,6 @@
   // --- 1日の割り当てを「1セッション最大50〜60分」の無理のない複数ブロックに分割する ---
   function splitDayAllocationIntoSessions(amountMode, rangePrefix, unitLabel, rangeStartVal, unitsToday, minsPerUnit, loopTimeMultiplier, customScopeText, dayIndex, totalDays) {
     const totalDuration = calculateDurationForUnits(unitsToday, minsPerUnit, 30, loopTimeMultiplier);
-    // 60分以下なら1セッションそのまま、60分を超える場合は45分目安で分割
     const sessionCount = totalDuration <= MAX_SESSION_MINUTES
       ? 1
       : Math.max(2, Math.min(unitsToday, Math.round(totalDuration / IDEAL_SESSION_MINUTES)));
@@ -1465,7 +1414,6 @@
     };
   }
 
-  // 特定のチャンクの1周目実施日（firstDayIdx）を基準に、残りの期間内でエビングハウスの忘却曲線に沿った復習日インデックスを算出
   function computeChunkReviewOffsetsFromFirstDay(totalDays, firstDayIdx, startLoop, targetLoops) {
     const steps = [];
     for (let l = startLoop; l <= targetLoops; l++) {
@@ -1503,7 +1451,6 @@
     });
   }
 
-  // プレビュー用の全体忘却曲線表示ヘルパー
   function computeForgettingCurveLoopOffsets(totalDays, startLoop, targetLoops) {
     const raw = computeChunkReviewOffsetsFromFirstDay(totalDays, 0, startLoop, targetLoops);
     return raw.map(s => ({
@@ -1512,29 +1459,52 @@
     }));
   }
 
-  // --- タスク進行状況集計 ---
+  // --- 連続ユニット番号リストを連続区間 [{start, end, count}] にまとめる ---
+  function groupConsecutiveUnitsIntoRanges(unitNumbers) {
+    if (!Array.isArray(unitNumbers) || unitNumbers.length === 0) return [];
+    const sorted = [...new Set(unitNumbers)].sort((a, b) => a - b);
+    const ranges = [];
+    let s = sorted[0];
+    let prev = sorted[0];
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i] === prev + 1) {
+        prev = sorted[i];
+      } else {
+        ranges.push({ start: s, end: prev, count: prev - s + 1 });
+        s = sorted[i];
+        prev = sorted[i];
+      }
+    }
+    ranges.push({ start: s, end: prev, count: prev - s + 1 });
+    return ranges;
+  }
+
+  // --- タスク進行状況集計（過去の進捗を周回・単元単位で完全に引き継ぐ） ---
   function computeTaskProgressMap(activeTodos, todayStr, tagAnalyticsMap) {
     const progressMap = {};
 
     const collectAllBlocks = () => {
       const blocks = [];
-      const seenIds = new Set();
+      const seenKeys = new Set();
+
+      const addUnique = (item, dStr) => {
+        if (isFixedBlock(item)) return;
+        const uniqueKey = item.id
+          ? `id:${item.id}`
+          : `slot:${dStr}:${item.todoId || ''}:${item.startTime}:${item.endTime}:${item.loopNumber || 1}:${item.rangeStart || ''}-${item.rangeEnd || ''}`;
+        if (seenKeys.has(uniqueKey)) return;
+        seenKeys.add(uniqueKey);
+        blocks.push({ ...item, _dateStr: dStr });
+      };
 
       for (const [dStr, items] of Object.entries(appState.schedule || {})) {
         if (!Array.isArray(items)) continue;
-        items.forEach(item => {
-          if (isFixedBlock(item)) return;
-          if (item.id) seenIds.add(item.id);
-          blocks.push({ ...item, _dateStr: dStr });
-        });
+        items.forEach(item => addUnique(item, dStr));
       }
 
       for (const [dStr, items] of Object.entries(appState.history || {})) {
         if (!Array.isArray(items)) continue;
-        items.forEach(item => {
-          if (item.id && seenIds.has(item.id)) return;
-          blocks.push({ ...item, _dateStr: dStr });
-        });
+        items.forEach(item => addUnique(item, dStr));
       }
       return blocks;
     };
@@ -1571,24 +1541,63 @@
       const relatedBlocks = allBlocks.filter(b => b.todoId && b.todoId === t.id);
 
       let completedMinutes = 0;
-      let completedTotalUnits = 0;
-      let highestReachedEndInCurrentLoop = amountMode === 'range' ? startUnit - 1 : 0;
+      let completedBlocksCount = 0;
       let tomorrowCount = 0;
       let todayFinishCount = 0;
 
-      relatedBlocks.forEach(b => {
+      // 周回ごとの完了済み管理（1 〜 targetLoops）
+      const completedUnitSetsByLoop = {};
+      const completedCountByLoop = {};
+      for (let l = 1; l <= targetLoops; l++) {
+        completedUnitSetsByLoop[l] = new Set();
+        completedCountByLoop[l] = 0;
+      }
+
+      // 完了済みブロックを時系列順に処理し、過去の進捗を正確に積算
+      const sortedRelated = [...relatedBlocks].sort((a, b) => {
+        if (a._dateStr !== b._dateStr) return a._dateStr.localeCompare(b._dateStr);
+        return timeToMinutes(a.startTime) - timeToMinutes(b.startTime);
+      });
+
+      sortedRelated.forEach(b => {
         const dur = Math.max(10, timeToMinutes(b.endTime) - timeToMinutes(b.startTime));
         if (isBlockDoneStatus(b.status)) {
+          completedBlocksCount += 1;
           completedMinutes += (b.actualMinutes || dur);
-          let unitsDone = 0;
-          if (typeof b.allocatedUnits === 'number' && b.allocatedUnits > 0) {
-            unitsDone = b.allocatedUnits;
-          } else if (typeof b.rangeStart === 'number' && typeof b.rangeEnd === 'number' && b.rangeEnd >= b.rangeStart) {
-            unitsDone = (b.rangeEnd - b.rangeStart + 1);
+
+          let loopIdx = Math.min(targetLoops, Math.max(1, parseInt(b.loopNumber, 10) || 1));
+
+          if (amountMode === 'range') {
+            if (typeof b.rangeStart === 'number' && typeof b.rangeEnd === 'number' && b.rangeEnd >= b.rangeStart) {
+              for (let u = Math.max(startUnit, b.rangeStart); u <= Math.min(endUnit, b.rangeEnd); u++) {
+                completedUnitSetsByLoop[loopIdx].add(u);
+              }
+            } else {
+              const fallbackUnits = (typeof b.allocatedUnits === 'number' && b.allocatedUnits > 0)
+                ? b.allocatedUnits
+                : Math.max(1, Math.round(dur / minsPerUnit));
+              let added = 0;
+              for (let u = startUnit; u <= endUnit && added < fallbackUnits; u++) {
+                if (!completedUnitSetsByLoop[loopIdx].has(u)) {
+                  completedUnitSetsByLoop[loopIdx].add(u);
+                  added++;
+                }
+              }
+            }
           } else {
-            unitsDone = Math.max(1, Math.round(dur / minsPerUnit));
+            const unitsDone = (typeof b.allocatedUnits === 'number' && b.allocatedUnits > 0)
+              ? b.allocatedUnits
+              : Math.max(1, Math.round(dur / minsPerUnit));
+
+            // 現在の周回が満杯なら次の未完了周回へ溢れ分をカウント
+            let remToCredit = unitsDone;
+            for (let l = loopIdx; l <= targetLoops && remToCredit > 0; l++) {
+              const room = Math.max(0, singlePassUnits - completedCountByLoop[l]);
+              const add = Math.min(room, remToCredit);
+              completedCountByLoop[l] += add;
+              remToCredit -= add;
+            }
           }
-          completedTotalUnits += unitsDone;
         } else if (b.status === 'tomorrow') {
           tomorrowCount += 1;
         } else if (b.status === 'today_finish') {
@@ -1596,45 +1605,73 @@
         }
       });
 
-      const completedLoopsCount = Math.min(targetLoops, Math.floor(completedTotalUnits / singlePassUnits));
-      const currentLoopNumber = Math.min(targetLoops, completedLoopsCount + 1);
-      const completedUnitsInCurrentLoop = completedLoopsCount >= targetLoops
-        ? singlePassUnits
-        : (completedTotalUnits % singlePassUnits);
+      // 周回ごとの未完了ユニット情報を構築
+      const remainingByLoop = {};
+      let totalRemainingUnits = 0;
+      let firstIncompleteLoop = null;
 
-      if (amountMode === 'range') {
-        relatedBlocks.forEach(b => {
-          const loopIdx = Math.max(1, parseInt(b.loopNumber, 10) || 1);
-          if (isBlockDoneStatus(b.status) && loopIdx === currentLoopNumber && typeof b.rangeEnd === 'number' && b.rangeEnd >= startUnit) {
-            highestReachedEndInCurrentLoop = Math.max(highestReachedEndInCurrentLoop, Math.min(endUnit, b.rangeEnd));
+      for (let l = 1; l <= targetLoops; l++) {
+        if (amountMode === 'range') {
+          const doneSet = completedUnitSetsByLoop[l];
+          const remUnitsList = [];
+          for (let u = startUnit; u <= endUnit; u++) {
+            if (!doneSet.has(u)) remUnitsList.push(u);
           }
-        });
+          const ranges = groupConsecutiveUnitsIntoRanges(remUnitsList);
+          remainingByLoop[l] = {
+            loop: l,
+            remUnitsCount: remUnitsList.length,
+            ranges
+          };
+          totalRemainingUnits += remUnitsList.length;
+          if (remUnitsList.length > 0 && firstIncompleteLoop === null) {
+            firstIncompleteLoop = l;
+          }
+        } else {
+          const doneCount = Math.min(singlePassUnits, completedCountByLoop[l]);
+          const remCount = Math.max(0, singlePassUnits - doneCount);
+          remainingByLoop[l] = {
+            loop: l,
+            remUnitsCount: remCount,
+            ranges: remCount > 0 ? [{ start: doneCount + 1, end: singlePassUnits, count: remCount }] : []
+          };
+          totalRemainingUnits += remCount;
+          if (remCount > 0 && firstIncompleteLoop === null) {
+            firstIncompleteLoop = l;
+          }
+        }
       }
 
-      const nextStartInCurrentLoop = amountMode === 'range'
-        ? Math.max(startUnit, Math.max(highestReachedEndInCurrentLoop + 1, startUnit + completedUnitsInCurrentLoop))
-        : (completedUnitsInCurrentLoop + 1);
+      const completedTotalUnits = Math.max(0, Math.min(totalUnitsAcrossLoops, totalUnitsAcrossLoops - totalRemainingUnits));
+      const completedLoopsCount = Object.values(remainingByLoop).filter(info => info.remUnitsCount === 0).length;
+      const currentLoopNumber = firstIncompleteLoop !== null ? firstIncompleteLoop : targetLoops;
 
-      const remUnitsInCurrentLoop = completedLoopsCount >= targetLoops
-        ? 0
-        : (amountMode === 'range'
-            ? Math.max(0, endUnit - nextStartInCurrentLoop + 1)
-            : Math.max(0, singlePassUnits - completedUnitsInCurrentLoop));
+      const currentLoopInfo = remainingByLoop[currentLoopNumber] || { remUnitsCount: 0, ranges: [] };
+      const remUnitsInCurrentLoop = currentLoopInfo.remUnitsCount;
+      const firstRangeInCurrent = currentLoopInfo.ranges[0] || { start: startUnit, end: endUnit, count: 0 };
+      const nextStartInCurrentLoop = firstRangeInCurrent.start;
 
       const remainingLoopsAfterCurrent = Math.max(0, targetLoops - currentLoopNumber);
-      const totalRemainingUnits = remUnitsInCurrentLoop + remainingLoopsAfterCurrent * singlePassUnits;
 
       let remainingLabel = '全完了';
       if (totalRemainingUnits > 0) {
-        const currentScopeStr = formatDailyScopeLabel(
-          amountMode,
-          rangePrefix,
-          unitLabel,
-          nextStartInCurrentLoop,
-          endUnit,
-          remUnitsInCurrentLoop,
-          t.customScopeText
-        );
+        let currentScopeStr = '';
+        if (amountMode === 'range' && currentLoopInfo.ranges.length > 1) {
+          currentScopeStr = currentLoopInfo.ranges
+            .map(rg => rg.start === rg.end ? `${rangePrefix}${rg.start}${unitLabel}` : `${rangePrefix}${rg.start}〜${rg.end}`)
+            .join(', ') + ` (計${remUnitsInCurrentLoop}${unitLabel})`;
+        } else {
+          currentScopeStr = formatDailyScopeLabel(
+            amountMode,
+            rangePrefix,
+            unitLabel,
+            nextStartInCurrentLoop,
+            firstRangeInCurrent.end,
+            remUnitsInCurrentLoop,
+            t.customScopeText
+          );
+        }
+
         if (taskCategory === 'study' && targetLoops > 1) {
           remainingLabel = `${currentLoopNumber}/${targetLoops}周目: ${currentScopeStr}`;
         } else {
@@ -1663,7 +1700,10 @@
         endUnit,
         singlePassUnits,
         totalUnitsAcrossLoops,
-        completedTotalUnits: Math.min(totalUnitsAcrossLoops, totalUnitsAcrossLoops - totalRemainingUnits),
+        completedTotalUnits,
+        completedBlocksCount,
+        hasPastProgress: completedTotalUnits > 0 || completedBlocksCount > 0,
+        remainingByLoop,
         remainingStartInCurrentLoop: nextStartInCurrentLoop,
         remainingEnd: endUnit,
         remUnitsInCurrentLoop,
@@ -1686,8 +1726,7 @@
       'settingsModal',
       'manualEventModal',
       'todoModal',
-      'tagModal',
-      'reviewModal'
+      'tagModal'
     ];
     return modalIds.some(id => {
       const el = document.getElementById(id);
@@ -1717,7 +1756,8 @@
       schedule: appState.schedule,
       todos: appState.todos,
       tags: appState.tags,
-      routines: appState.routines
+      routines: appState.routines,
+      history: appState.history
     });
   }
 
@@ -1738,6 +1778,7 @@
     appState.todos = prev.todos || [];
     if (Array.isArray(prev.tags)) appState.tags = prev.tags;
     if (Array.isArray(prev.routines)) appState.routines = prev.routines;
+    if (prev.history && typeof prev.history === 'object') appState.history = prev.history;
     focusedEventId = null;
     saveData();
     updateUI();
@@ -1752,6 +1793,7 @@
     appState.todos = next.todos || [];
     if (Array.isArray(next.tags)) appState.tags = next.tags;
     if (Array.isArray(next.routines)) appState.routines = next.routines;
+    if (next.history && typeof next.history === 'object') appState.history = next.history;
     focusedEventId = null;
     saveData();
     updateUI();
@@ -2416,7 +2458,7 @@
       badgeEl.innerText = `${targetLoops}周 / 合計約${formatMinutesHuman(totalStudyMins)}`;
       detailEl.innerHTML = `
         <div>範囲: <strong>${escapeHtml(scopeStr)}</strong> × <strong>${targetLoops}周</strong>（${daysCount}日間・休日空き時間比例配分）</div>
-        <div class="text-indigo-700 font-bold mt-0.5">単元分割＋エビングハウスの忘却曲線に基づき、無理なく反復定着できるよう配置します</div>
+        <div class="text-indigo-700 font-bold mt-0.5">単元分割＋エビングハウスの忘却曲線に基づき、1日に1教科が固まらないよう分散配置します</div>
       `;
 
       if (curvePreviewEl) {
@@ -2904,26 +2946,6 @@
     showToast(`${formatShortDate(dateStr)} の「${routine.name}」を復元しました`, 'success');
   }
 
-  function clearSelectedDaySchedule() {
-    const dateStr = toDateString(appState.selectedDate);
-    const list = appState.schedule[dateStr] || [];
-    const clearableTasks = list.filter(t => !isFixedBlock(t) && !isBlockDoneStatus(t.status));
-    if (clearableTasks.length === 0) {
-      return showToast('この日にクリアできる未実施タスクはありません（固定スケジュールや完了済タスクは保持されます）', 'info');
-    }
-
-    pushHistoryState();
-    appState.schedule[dateStr] = list.filter(t => isFixedBlock(t) || isBlockDoneStatus(t.status));
-    if (appState.schedule[dateStr].length === 0) {
-      delete appState.schedule[dateStr];
-    }
-    focusedEventId = null;
-
-    saveData();
-    updateUI();
-    showToast(`${formatShortDate(dateStr)} の未実施タスク（${clearableTasks.length}件）をクリアしました`, 'info');
-  }
-
   // --- 初期化 ---
   document.addEventListener('DOMContentLoaded', async () => {
     const savedQuickButtonsRaw = localStorage.getItem('ai_arch_quick_buttons');
@@ -3165,7 +3187,6 @@
     const intervals = getDayFreeIntervals(dateStr, minStartMinutes, maxEndMinutes, extraOccupied);
     let total = 0;
     intervals.forEach(iv => {
-      // タスク間休憩を考慮した実質配置可能時間を集計
       total += Math.max(0, iv.duration);
     });
     return total;
@@ -3195,9 +3216,36 @@
     };
   }
 
-  // --- 休日などの空き時間を合理的に活用して最適スロットを見つける ---
-  function findOptimalSlotOnDate(dateStr, minStartMin, maxEndMin, durationMin, occupiedIntervals, preferredStartMin = null) {
-    // 得意時間帯が明示的に学習されており、かつその日の空き時間がそこまで大きくない場合は優先探索
+  // --- 同じ教科が連続しないよう時間帯を分散させつつ最適スロットを探す ---
+  function findOptimalSlotOnDate(dateStr, minStartMin, maxEndMin, durationMin, occupiedIntervals, preferredStartMin = null, avoidAdjacentSubjectKey = null) {
+    const freeIntervals = getDayFreeIntervals(dateStr, minStartMin, maxEndMin, occupiedIntervals);
+
+    // 1. もし直前のブロックが同じ教科だった場合、直前ブロックの直後ではなく別の時間帯枠（または少し間を空けた枠）を優先探索
+    if (avoidAdjacentSubjectKey) {
+      const nonAdjacentSlots = [];
+      for (const iv of freeIntervals) {
+        if (iv.duration < durationMin) continue;
+        const slot = findNextAvailableSlot(dateStr, iv.start, durationMin, occupiedIntervals, true);
+        if (slot.end <= Math.min(iv.end, maxEndMin)) {
+          // 直前同教科ブロックと隣接（ギャップ15分以内）しているか判定
+          const isAdjacentToSameSubject = occupiedIntervals.some(occ =>
+            occ.subjectKey === avoidAdjacentSubjectKey &&
+            Math.abs(slot.start - occ.end) <= TASK_GAP_MINUTES + 5
+          );
+          if (!isAdjacentToSameSubject) {
+            nonAdjacentSlots.push(slot);
+          }
+        }
+      }
+      if (nonAdjacentSlots.length > 0) {
+        if (preferredStartMin !== null) {
+          nonAdjacentSlots.sort((a, b) => Math.abs(a.start - preferredStartMin) - Math.abs(b.start - preferredStartMin));
+        }
+        return nonAdjacentSlots[0];
+      }
+    }
+
+    // 2. 得意時間帯が設定されている場合
     if (preferredStartMin !== null && preferredStartMin >= minStartMin) {
       const prefSlot = findNextAvailableSlot(dateStr, preferredStartMin, durationMin, occupiedIntervals, true);
       if (prefSlot.end <= maxEndMin) {
@@ -3205,8 +3253,7 @@
       }
     }
 
-    // 朝〜夜の空き区間（休日なら午前・午後・夜すべて）を順番に走査して最も早い空き枠へ合理的に配置
-    const freeIntervals = getDayFreeIntervals(dateStr, minStartMin, maxEndMin, occupiedIntervals);
+    // 3. 朝〜夜の空き区間を順に走査して配置
     for (const iv of freeIntervals) {
       if (iv.duration >= durationMin) {
         const slot = findNextAvailableSlot(dateStr, iv.start, durationMin, occupiedIntervals, true);
@@ -3466,7 +3513,6 @@
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
     localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
     localStorage.setItem('ai_arch_history', JSON.stringify(appState.history));
-    cachedReviewHtml = null;
     
     if(window.saveToFirestore && window.currentUser) {
       window.saveToFirestore(appState);
@@ -3481,7 +3527,6 @@
     renderFixedSchedulesSidebar();
     renderMiniCalendar();
     renderTimeline();
-    updateReviewButtonState();
     updateRescheduleButtonState();
     updateHistoryButtons();
   }
@@ -3548,217 +3593,6 @@
     } else {
       btn.className = "h-9 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 px-3 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm flex-shrink-0";
       badge.classList.add('hidden');
-    }
-  }
-
-  function getRecordedDaysCount() {
-    const merged = getMergedPerformanceData(true);
-    return Object.keys(merged).length;
-  }
-
-  function updateReviewButtonState() {
-    const btn = document.getElementById('reviewBtn');
-    const icon = document.getElementById('reviewBtnIcon');
-    const text = document.getElementById('reviewBtnText');
-    if (!btn) return;
-
-    const daysCount = getRecordedDaysCount();
-    if (daysCount >= 3) {
-      btn.disabled = false;
-      btn.className = "h-9 bg-white hover:bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap shadow-sm cursor-pointer flex-shrink-0";
-      icon.className = "fa-solid fa-chart-line text-indigo-600";
-      text.innerHTML = `<span class="hidden sm:inline">3週間振り返り</span><span class="sm:hidden">振り返り</span>`;
-      btn.title = `過去3週間の記録（${daysCount}日分）を振り返る`;
-    } else {
-      btn.disabled = true;
-      btn.className = "h-9 bg-gray-100 text-gray-400 border border-gray-200 px-2.5 rounded-lg font-bold transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap cursor-not-allowed flex-shrink-0";
-      icon.className = "fa-solid fa-lock";
-      text.innerText = `振り返り (${daysCount}/3日)`;
-      btn.title = `最低3日目の記録から使用できます（現在 ${daysCount}/3日目）`;
-    }
-  }
-
-  function openReviewModal() {
-    if (getRecordedDaysCount() < 3) {
-      return showToast('振り返り機能は3日目の記録から利用できます', 'info');
-    }
-    const modal = document.getElementById('reviewModal');
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-    generateWeeklyReview(false);
-  }
-
-  function closeReviewModal() {
-    const modal = document.getElementById('reviewModal');
-    modal.classList.add('hidden');
-    modal.classList.remove('flex');
-  }
-
-  async function generateWeeklyReview(forceRefresh = false) {
-    const contentEl = document.getElementById('reviewContent');
-    const summaryEl = document.getElementById('reviewStatsSummary');
-    const tagBreakdownEl = document.getElementById('reviewTagBreakdown');
-
-    const mergedData = getMergedPerformanceData(true);
-    const tagAnalyticsMap = computeTagAnalyticsMap();
-    const historyData = {};
-    let successCount = 0;
-    let earlyCount = 0;
-    let overtimeCount = 0;
-    let tomorrowCount = 0;
-    let todayFinishCount = 0;
-
-    for (const [dateStr, tasks] of Object.entries(mergedData)) {
-      historyData[dateStr] = tasks.map(t => {
-        if (t.status === 'success') successCount++;
-        else if (t.status === 'early') earlyCount++;
-        else if (t.status === 'overtime') overtimeCount++;
-        else if (t.status === 'tomorrow') tomorrowCount++;
-        else if (t.status === 'today_finish') todayFinishCount++;
-        return {
-          tagName: t.tagName || t.title,
-          title: t.title,
-          startTime: t.startTime,
-          endTime: t.endTime,
-          plannedMinutes: t.plannedMinutes || null,
-          actualMinutes: t.actualMinutes || null,
-          status: t.status || 'unmarked',
-          dailyAmount: t.dailyAmount || null
-        };
-      });
-    }
-
-    summaryEl.innerHTML = `
-      <div class="bg-green-50 border border-green-200 rounded-lg p-1.5">
-        <div class="text-[10px] font-bold text-green-700">完了</div>
-        <div class="text-sm font-black text-green-800">${successCount}<span class="text-[9px] font-normal ml-0.5">件</span></div>
-      </div>
-      <div class="bg-sky-50 border border-sky-200 rounded-lg p-1.5">
-        <div class="text-[10px] font-bold text-sky-700">早期</div>
-        <div class="text-sm font-black text-sky-800">${earlyCount}<span class="text-[9px] font-normal ml-0.5">件</span></div>
-      </div>
-      <div class="bg-amber-50 border border-amber-200 rounded-lg p-1.5">
-        <div class="text-[10px] font-bold text-amber-700">超過</div>
-        <div class="text-sm font-black text-amber-800">${overtimeCount}<span class="text-[9px] font-normal ml-0.5">件</span></div>
-      </div>
-      <div class="bg-purple-50 border border-purple-200 rounded-lg p-1.5">
-        <div class="text-[10px] font-bold text-purple-700">明日やる</div>
-        <div class="text-sm font-black text-purple-800">${tomorrowCount}<span class="text-[9px] font-normal ml-0.5">件</span></div>
-      </div>
-      <div class="bg-rose-50 border border-rose-200 rounded-lg p-1.5">
-        <div class="text-[10px] font-bold text-rose-700">今日やり切る</div>
-        <div class="text-sm font-black text-rose-800">${todayFinishCount}<span class="text-[9px] font-normal ml-0.5">件</span></div>
-      </div>
-    `;
-
-    const activeTagStats = Object.values(tagAnalyticsMap).filter(s => s.totalRecords > 0);
-    if (tagBreakdownEl) {
-      if (activeTagStats.length > 0) {
-        tagBreakdownEl.innerHTML = `
-          <div class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
-            <i class="fa-solid fa-tags text-indigo-600"></i> タグ別のAIパーソナライズ学習状況（過去3週間）
-          </div>
-          <div class="space-y-1.5">
-            ${activeTagStats.map(s => `
-              <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-lg p-2.5 text-[11px] flex flex-col gap-1">
-                <div class="flex items-center justify-between">
-                  <span class="font-extrabold text-indigo-950">${escapeHtml(s.tagName)}</span>
-                  <span class="font-bold text-indigo-700">${escapeHtml(s.unitBasisText)}: 基準 ${s.baseMinutesPerBasis}分 → AI補正 ${s.personalizedMinutesPerBasis}分</span>
-                </div>
-                <div class="text-gray-600 flex items-center justify-between flex-wrap gap-1">
-                  <span>完了${s.successCount} / 早期${s.earlyCount} / 超過${s.overtimeCount} / 明日やる${s.tomorrowCount}</span>
-                  <span class="font-bold text-indigo-800">最適時間帯: ${escapeHtml(s.bestTimeSlotLabel)}</span>
-                </div>
-              </div>
-            `).join('')}
-          </div>
-        `;
-      } else {
-        tagBreakdownEl.innerHTML = '';
-      }
-    }
-
-    if (cachedReviewHtml && !forceRefresh) {
-      contentEl.innerHTML = cachedReviewHtml;
-      return;
-    }
-
-    contentEl.innerHTML = `
-      <div class="flex flex-col items-center justify-center py-8 text-gray-500">
-        <i class="fa-solid fa-circle-notch fa-spin text-2xl text-indigo-600 mb-2"></i>
-        <p class="text-xs font-bold">専属AIマネージャーがタグ別の過去3週間傾向を分析中...</p>
-      </div>
-    `;
-
-    try {
-      const reviewPrompt = `あなたはユーザーの専属AIマネージャーです。
-提供された過去最大3週間（21日間）のスケジュール実績データとタグ別学習統計をもとに、ユーザーの行動傾向を簡潔で分かりやすく振り返ってください。
-
-【出力ルール】
-- 必ず以下のJSON形式のみで出力してください（マークダウン記号は不要）。
-{
-  "goodPoints": "よくできている点・早期完了している強み（2文程度）",
-  "cautionPoints": "超過・明日回しが起きやすいタグや時間帯の傾向（2文程度）",
-  "nextAdvice": "専属AIマネージャーからのパーソナライズ提案（2文程度）"
-}
-
-【タグ別統計データ】
-${JSON.stringify(activeTagStats, null, 2)}
-
-【過去3週間の実績データ】
-${JSON.stringify(historyData, null, 2)}`;
-
-      const response = await fetch('/api/schedule', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: reviewPrompt }] }],
-          generationConfig: {
-            temperature: 0.3,
-            responseMimeType: "application/json"
-          }
-        })
-      });
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error?.message || "HTTP " + response.status);
-
-      let aiText = data.candidates[0].content.parts[0].text.trim();
-      aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
-      const firstBrace = aiText.indexOf('{');
-      const lastBrace = aiText.lastIndexOf('}');
-      if (firstBrace !== -1 && lastBrace !== -1) {
-        aiText = aiText.substring(firstBrace, lastBrace + 1);
-      }
-
-      const parsed = JSON.parse(aiText);
-      const html = `
-        <div class="space-y-3">
-          <div class="bg-white p-3 rounded-lg border border-green-100">
-            <div class="text-xs font-bold text-green-700 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-thumbs-up"></i> 強み・うまくいっている点
-            </div>
-            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${escapeHtml(parsed.goodPoints || '')}</p>
-          </div>
-          <div class="bg-white p-3 rounded-lg border border-amber-100">
-            <div class="text-xs font-bold text-amber-700 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-magnifying-glass-chart"></i> 超過・先送りが起きやすいパターン
-            </div>
-            <p class="text-xs md:text-sm text-gray-700 leading-relaxed">${escapeHtml(parsed.cautionPoints || '')}</p>
-          </div>
-          <div class="bg-indigo-50/70 p-3 rounded-lg border border-indigo-100">
-            <div class="text-xs font-bold text-indigo-700 mb-1 flex items-center gap-1.5">
-              <i class="fa-solid fa-user-tie"></i> 専属AIマネージャーからのパーソナライズ提案
-            </div>
-            <p class="text-xs md:text-sm text-indigo-950 font-medium leading-relaxed">${escapeHtml(parsed.nextAdvice || '')}</p>
-          </div>
-        </div>
-      `;
-      cachedReviewHtml = html;
-      contentEl.innerHTML = html;
-    } catch (e) {
-      console.error("Review Error:", e);
-      contentEl.innerHTML = `<p class="text-xs text-red-600 font-bold py-4 text-center">振り返りの生成に失敗しました: ${escapeHtml(e.message)}</p>`;
     }
   }
 
@@ -4152,710 +3986,1151 @@ ${JSON.stringify(historyData, null, 2)}`;
           else if (item.status === 'tomorrow') bgClass = 'bg-purple-50 border-l-4 border-purple-500 text-purple-900';
           else if (item.status === 'today_finish') bgClass = 'bg-rose-50 border-l-4 border-rose-500 text-rose-900 ring-1 ring-rose-300';
           else bgClass = 'bg-orange-50/95 border-l-4 border-orange-500 text-orange-950 shadow-sm';
+        } else if (item.status === 'success' || item.status === 'early') {
+          bgClass = 'bg-green-50 border-l-4 border-green-500 text-green-900 opacity-75';
+        } else if (item.status === 'overtime') {
+          bgClass = 'bg-amber-50 border-l-4 border-amber-500 text-amber-900';
+        } else if (item.status === 'tomorrow') {
+          bgClass = 'bg-purple-50 border-l-4 border-purple-500 text-purple-900';
+        } else if (item.status === 'today_finish') {
+          bgClass = 'bg-rose-50 border-l-4 border-rose-500 text-rose-900 ring-1 ring-rose-300';
         } else {
-          const parentTodo = item.todoId ? (appState.todos || []).find(td => td.id === item.todoId) : null;
-          const tag = parentTodo && parentTodo.tagId
-            ? (appState.tags || []).find(tg => tg.id === parentTodo.tagId)
-            : (item.tagId ? (appState.tags || []).find(tg => tg.id === item.tagId) : null);
-          const tagStyle = getTagColorStyle(tag ? tag.color : 'indigo');
-
-          if (item.status === 'success' || item.status === 'early') bgClass = 'bg-green-50 border-l-4 border-green-500 text-green-900 opacity-75';
-          else if (item.status === 'overtime') bgClass = 'bg-amber-50 border-l-4 border-amber-500 text-amber-900';
-          else if (item.status === 'tomorrow') bgClass = 'bg-purple-50 border-l-4 border-purple-500 text-purple-900';
-          else if (item.status === 'today_finish') bgClass = 'bg-rose-50 border-l-4 border-rose-500 text-rose-900 ring-1 ring-rose-300';
-          else bgClass = `${tagStyle.card} border-l-4 shadow-sm`;
+          const linkedTag = (appState.tags || []).find(tg => tg.id === item.tagId);
+          const tagCardCls = linkedTag
+            ? `${getTagColorStyle(linkedTag.color).card} border-l-4 shadow-sm`
+            : 'bg-indigo-50/90 border-l-4 border-indigo-500 text-indigo-950 shadow-sm';
+          bgClass = tagCardCls;
         }
       }
 
       const isFocused = focusedEventId === item.id;
-      const focusRingClass = isFocused ? 'ring-2 ring-indigo-500 z-20' : '';
+      const focusRingClass = isFocused ? 'ring-2 ring-indigo-500 shadow-lg z-30' : '';
 
-      card.className = `schedule-event-card absolute rounded-r-lg p-1.5 md:p-2 transition-all overflow-hidden flex flex-col justify-between group cursor-pointer ${bgClass} ${focusRingClass}`;
+      card.className = `schedule-event-card absolute rounded-r-lg p-1.5 md:p-2.5 flex flex-col justify-between transition-all ${bgClass} ${focusRingClass} overflow-hidden text-xs cursor-pointer`;
       if (isFocused) {
-        card.style.minHeight = item.type === 'routine' ? '64px' : '94px';
-        card.style.zIndex = '25';
-      } else {
-        card.onmouseenter = () => {
-          card.style.zIndex = '20';
-          if (item.type !== 'routine' && duration < 72) {
-            card.style.minHeight = '88px';
-          }
-        };
-        card.onmouseleave = () => {
-          if (focusedEventId !== item.id) {
-            card.style.zIndex = '';
-            card.style.minHeight = '';
-          }
-        };
+        card.style.minHeight = `${Math.max(duration, 78)}px`;
       }
 
       card.onclick = (e) => {
         e.stopPropagation();
-        if (e.target.closest('button')) return;
-        focusedEventId = focusedEventId === item.id ? null : item.id;
+        focusedEventId = (focusedEventId === item.id) ? null : item.id;
         renderTimeline();
       };
 
-      const fixedShiftControls = `
-        <div class="flex items-center gap-1 flex-wrap">
-          <button onclick="shiftScheduleBlock('${dateStr}', '${item.id}', -15)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded shadow-2xs" title="15分前へずらす">-15分</button>
-          <button onclick="shiftScheduleBlock('${dateStr}', '${item.id}', 15)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded shadow-2xs" title="15分後ろへずらす">+15分</button>
-          <button onclick="openManualEventModal(null, '${dateStr}', '${item.id}')" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-slate-100 text-slate-700 border border-slate-300 rounded shadow-2xs" title="時刻や予定名を編集"><i class="fa-solid fa-pen"></i> 編集</button>
-          <button onclick="deleteScheduleBlock('${dateStr}', '${item.id}')" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-red-50 text-red-500 hover:text-red-700 border border-red-200 rounded shadow-2xs" title="この日の予定を削除"><i class="fa-solid fa-trash-can"></i> 削除</button>
-        </div>
-      `;
+      const isCompact = duration < 45 && !isFocused;
 
-      const routineDayDeleteControls = `
-        <div class="flex items-center gap-1 flex-wrap">
-          <button onclick="excludeRoutineOnDate('${item.id}', '${dateStr}')" class="px-2 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-red-50 text-red-500 hover:text-red-700 border border-red-200 rounded shadow-2xs" title="${formatShortDate(dateStr)}のこの予定だけ削除">
-            <i class="fa-solid fa-calendar-xmark mr-0.5"></i>この日削除
-          </button>
-        </div>
-      `;
-
-      const taskActionControls = `
-        <div class="flex items-center gap-1 flex-wrap">
-          <button onclick="markTask('${dateStr}', '${item.id}', 'success')" class="px-1.5 py-0.5 text-[10px] font-bold bg-green-500 hover:bg-green-600 text-white rounded shadow-2xs" title="予定通り完了"><i class="fa-solid fa-check"></i> 完了</button>
-          <button onclick="markTask('${dateStr}', '${item.id}', 'early')" class="px-1.5 py-0.5 text-[10px] font-bold bg-sky-500 hover:bg-sky-600 text-white rounded shadow-2xs" title="予定より早く完了"><i class="fa-solid fa-forward-fast"></i> 早期</button>
-          <button onclick="markTask('${dateStr}', '${item.id}', 'overtime')" class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-500 hover:bg-amber-600 text-white rounded shadow-2xs" title="予定時間をオーバーして完了"><i class="fa-solid fa-hourglass-half"></i> 超過</button>
-          <button onclick="markTask('${dateStr}', '${item.id}', 'tomorrow')" class="px-1.5 py-0.5 text-[10px] font-bold bg-purple-600 hover:bg-purple-700 text-white rounded shadow-2xs" title="明日以降へリスケジュール"><i class="fa-solid fa-calendar-day"></i> 明日やる</button>
-          <button onclick="markTask('${dateStr}', '${item.id}', 'today_finish')" class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-600 hover:bg-rose-700 text-white rounded shadow-2xs" title="今日中に必ずやり切るよう再調整"><i class="fa-solid fa-fire"></i> 今日やり切る</button>
-          <button onclick="shiftScheduleBlock('${dateStr}', '${item.id}', -15)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded" title="15分前へ">-15分</button>
-          <button onclick="shiftScheduleBlock('${dateStr}', '${item.id}', 15)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded" title="15分後ろへ">+15分</button>
-          <button onclick="openManualEventModal(null, '${dateStr}', '${item.id}')" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-indigo-50 text-indigo-700 border border-indigo-200 rounded" title="時間を編集"><i class="fa-solid fa-pen"></i></button>
-          <button onclick="deleteScheduleBlock('${dateStr}', '${item.id}')" class="px-1.5 py-0.5 text-[10px] font-bold bg-white/95 hover:bg-red-50 text-red-500 border border-red-200 rounded" title="このブロックを削除"><i class="fa-solid fa-trash-can"></i></button>
-        </div>
-      `;
-
-      let statusBadge = '';
-      if (item.type === 'task') {
-        if (item.status === 'success') statusBadge = '<span class="text-[10px] font-bold text-green-700 bg-green-100 px-1.5 py-0.2 rounded">完了</span>';
-        else if (item.status === 'early') statusBadge = '<span class="text-[10px] font-bold text-sky-700 bg-sky-100 px-1.5 py-0.2 rounded">早期</span>';
-        else if (item.status === 'overtime') statusBadge = '<span class="text-[10px] font-bold text-amber-800 bg-amber-100 px-1.5 py-0.2 rounded">超過</span>';
-        else if (item.status === 'tomorrow') statusBadge = '<span class="text-[10px] font-bold text-purple-800 bg-purple-100 px-1.5 py-0.2 rounded">明日やる</span>';
-        else if (item.status === 'today_finish') statusBadge = '<span class="text-[10px] font-bold text-rose-800 bg-rose-100 px-1.5 py-0.2 rounded">今日やり切る</span>';
+      let quickEditToolbar = '';
+      if (item.type === 'routine') {
+        quickEditToolbar = `
+          <div class="flex items-center gap-1 flex-shrink-0" onclick="event.stopPropagation()">
+            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-gray-200/80 text-gray-600 hidden sm:inline">固定ルーティン</span>
+            <button type="button" onclick="excludeRoutineOnDate('${item.id}', '${dateStr}')" class="px-1.5 py-0.5 rounded bg-white/90 hover:bg-red-50 border border-gray-300 text-[10px] font-bold text-red-500 hover:text-red-700" title="${formatShortDate(dateStr)}のこの予定のみ削除">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
+      } else {
+        quickEditToolbar = `
+          <div class="flex items-center gap-0.5 flex-shrink-0" onclick="event.stopPropagation()">
+            <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${item.id}', -15)" class="px-1 py-0.5 rounded bg-white/85 hover:bg-white border border-gray-200/80 text-[10px] font-bold text-gray-600 hover:text-indigo-700" title="15分前へ移動">
+              -15m
+            </button>
+            <button type="button" onclick="shiftScheduleBlock('${dateStr}', '${item.id}', 15)" class="px-1 py-0.5 rounded bg-white/85 hover:bg-white border border-gray-200/80 text-[10px] font-bold text-gray-600 hover:text-indigo-700" title="15分後ろへ移動">
+              +15m
+            </button>
+            <button type="button" onclick="openManualEventModal(null, '${dateStr}', '${item.id}')" class="px-1.5 py-0.5 rounded bg-white/85 hover:bg-white border border-gray-200/80 text-[10px] font-bold text-gray-600 hover:text-indigo-700" title="時間を直接編集">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button type="button" onclick="deleteScheduleBlock('${dateStr}', '${item.id}')" class="px-1.5 py-0.5 rounded bg-white/85 hover:bg-red-50 border border-gray-200/80 text-[10px] font-bold text-red-500 hover:text-red-700" title="この予定を削除">
+              <i class="fa-solid fa-trash-can"></i>
+            </button>
+          </div>
+        `;
       }
 
-      const categoryBadge = item.type === 'fixed'
-        ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-slate-200 text-slate-800 mr-1"><i class="fa-solid fa-thumbtack text-[8px]"></i> 固定</span>'
-        : (item.isInterrupt
-            ? '<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-orange-200 text-orange-900 mr-1"><i class="fa-solid fa-bolt text-[8px]"></i> 割り込み</span>'
-            : (item.type === 'task'
-                ? (item.taskCategory === 'study'
-                    ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 mr-1"><i class="fa-solid fa-arrows-spin text-[8px]"></i> ${item.loopNumber || 1}/${item.targetLoops || 1}周目</span>`
-                    : `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 mr-1"><i class="fa-solid fa-file-pen text-[8px]"></i> 宿題</span>`)
-                : ''));
+      const loopPill = (item.taskCategory === 'study' && item.loopNumber && item.targetLoops)
+        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-600 text-white mr-1 whitespace-nowrap">${item.loopNumber}/${item.targetLoops}周目</span>`
+        : (item.taskCategory === 'homework'
+            ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-500 text-white mr-1 whitespace-nowrap">宿題</span>`
+            : '');
 
-      const loopNoteHtml = (item.type === 'task' && item.forgettingCurveLabel && duration >= 40)
-        ? `<div class="text-[9px] font-bold text-indigo-600/90 truncate mt-0.5"><i class="fa-solid fa-brain text-[8px] mr-0.5"></i>${escapeHtml(item.forgettingCurveLabel)}</div>`
+      const amountBadge = item.dailyAmount
+        ? `<span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded bg-white/95 border border-indigo-200 text-indigo-800 ml-1 whitespace-nowrap">${escapeHtml(item.dailyAmount)}</span>`
         : '';
 
-      const memoHtml = (item.type === 'task' && item.memo && duration >= 45)
-        ? `<div class="text-[9px] text-slate-600 truncate mt-0.5"><i class="fa-regular fa-note-sticky text-[8px] mr-0.5"></i>${escapeHtml(item.memo)}</div>`
-        : '';
-
-      const controlsVisibilityClass = isFocused ? 'flex' : 'hidden group-hover:flex';
-
-      let actionsHtml = '';
-      if (item.type === 'task') {
-        actionsHtml = `<div class="${controlsVisibilityClass} items-center mt-1">${taskActionControls}</div>`;
-      } else if (item.type === 'fixed') {
-        actionsHtml = `<div class="${controlsVisibilityClass} items-center mt-1">${fixedShiftControls}</div>`;
-      } else if (item.type === 'routine') {
-        actionsHtml = `<div class="${controlsVisibilityClass} items-center mt-1">${routineDayDeleteControls}</div>`;
-      }
-
-      card.innerHTML = `
-        <div class="flex justify-between items-start gap-1">
-          <div class="min-w-0 flex-1">
-            <div class="font-bold text-xs md:text-sm leading-tight truncate">
-              ${categoryBadge}${escapeHtml(item.title)} ${item.dailyAmount ? `<span class="text-[10px] md:text-xs font-semibold opacity-90">[${escapeHtml(item.dailyAmount)}]</span>` : ''}
+      if (item.type === 'routine') {
+        card.innerHTML = `
+          <div class="flex justify-between items-center gap-1 min-w-0">
+            <span class="font-bold truncate"><i class="fa-solid fa-lock text-[10px] mr-1 opacity-60"></i>${escapeHtml(item.title)}</span>
+            <div class="flex items-center gap-1.5 flex-shrink-0">
+              <span class="text-[11px] font-semibold opacity-75 whitespace-nowrap">${item.startTime} - ${item.endTime}</span>
+              ${quickEditToolbar}
             </div>
-            ${loopNoteHtml}
-            ${memoHtml}
           </div>
-          <div class="flex items-center gap-1 flex-shrink-0">
-            ${statusBadge}
-            <span class="text-[10px] md:text-xs font-semibold opacity-75 whitespace-nowrap">${item.startTime} - ${item.endTime}</span>
+        `;
+      } else if (item.type === 'fixed') {
+        const cat = item.fixedCategory || 'standard';
+        const catLabel = cat === 'school' ? '学校・行事' : (cat === 'private' ? '休憩・私用' : '固定予定');
+        card.innerHTML = `
+          <div class="flex justify-between items-start gap-1">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-1 min-w-0">
+                <span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-slate-700 text-white whitespace-nowrap flex-shrink-0"><i class="fa-solid fa-thumbtack text-[8px] mr-0.5"></i>${catLabel}</span>
+                <span class="font-bold truncate text-xs">${escapeHtml(item.title)}</span>
+              </div>
+              <div class="text-[11px] font-semibold opacity-75 whitespace-nowrap mt-0.5">${item.startTime} - ${item.endTime}</div>
+            </div>
+            ${quickEditToolbar}
           </div>
-        </div>
-        ${actionsHtml}
-      `;
+        `;
+      } else {
+        let statusTag = '';
+        if (item.status === 'success') statusTag = '<span class="text-green-700 font-bold ml-1 text-[10px]">✓ 完了</span>';
+        else if (item.status === 'early') statusTag = '<span class="text-sky-700 font-bold ml-1 text-[10px]">⚡ 早期</span>';
+        else if (item.status === 'overtime') statusTag = '<span class="text-amber-700 font-bold ml-1 text-[10px]">⏱ 超過</span>';
+        else if (item.status === 'tomorrow') statusTag = '<span class="text-purple-700 font-bold ml-1 text-[10px]">➡ 明日やる</span>';
+        else if (item.status === 'today_finish') statusTag = '<span class="text-rose-700 font-bold ml-1 text-[10px]">🔥 今日やり切る</span>';
+
+        const interruptTag = item.isInterrupt
+          ? '<span class="text-[9px] font-extrabold px-1 py-0.2 rounded bg-orange-200 text-orange-900 mr-1 whitespace-nowrap">割り込み</span>'
+          : '';
+
+        const actionButtons = `
+          <div class="flex flex-wrap gap-1 mt-1" onclick="event.stopPropagation()">
+            <button onclick="recordTask('${dateStr}', '${item.id}', 'success')" class="px-1.5 py-0.5 rounded bg-white hover:bg-green-100 border border-gray-200 text-[10px] font-bold shadow-2xs transition-colors">完了</button>
+            <button onclick="recordTask('${dateStr}', '${item.id}', 'early')" class="px-1.5 py-0.5 rounded bg-white hover:bg-sky-100 border border-sky-200 text-sky-800 text-[10px] font-bold shadow-2xs transition-colors" title="予定より早く終わった">早期</button>
+            <button onclick="recordTask('${dateStr}', '${item.id}', 'overtime')" class="px-1.5 py-0.5 rounded bg-white hover:bg-amber-100 border border-amber-200 text-amber-800 text-[10px] font-bold shadow-2xs transition-colors" title="予定より時間がかかった">超過</button>
+            <button onclick="recordTask('${dateStr}', '${item.id}', 'tomorrow')" class="px-1.5 py-0.5 rounded bg-white hover:bg-purple-100 border border-purple-200 text-purple-800 text-[10px] font-bold shadow-2xs transition-colors" title="今日は実施せず明日以降へ回す">明日やる</button>
+            <button onclick="recordTask('${dateStr}', '${item.id}', 'today_finish')" class="px-1.5 py-0.5 rounded bg-white hover:bg-rose-100 border border-rose-200 text-rose-800 text-[10px] font-bold shadow-2xs transition-colors" title="今日中の別の空き時間に移動してやり切る">今日やり切る</button>
+          </div>
+        `;
+
+        if (isCompact) {
+          card.innerHTML = `
+            <div class="flex justify-between items-center gap-1 min-w-0">
+              <div class="font-bold truncate text-xs min-w-0">${interruptTag}${loopPill}${escapeHtml(item.title)}${amountBadge}${statusTag}</div>
+              <div class="flex items-center gap-1 flex-shrink-0">
+                <span class="text-[10px] opacity-75 whitespace-nowrap">${item.startTime}</span>
+                ${quickEditToolbar}
+              </div>
+            </div>
+          `;
+        } else {
+          card.innerHTML = `
+            <div class="flex justify-between items-start gap-1">
+              <div class="min-w-0 flex-1">
+                <div class="font-bold truncate text-xs md:text-sm">${interruptTag}${loopPill}${escapeHtml(item.title)}${amountBadge}${statusTag}</div>
+                <div class="text-[11px] font-semibold opacity-75 whitespace-nowrap">${item.startTime} - ${item.endTime}</div>
+              </div>
+              ${quickEditToolbar}
+            </div>
+            ${actionButtons}
+          `;
+        }
+      }
       container.appendChild(card);
     });
   }
 
-  // --- タスク実績の記録 ---
-  function markTask(dateStr, taskId, status) {
-    if (!appState.schedule[dateStr]) return;
-    const task = appState.schedule[dateStr].find(t => t.id === taskId);
-    if (!task || isFixedBlock(task)) return;
+  // --- 実績記録 ---
+  function recordTask(dateStr, taskId, status) {
+    const list = appState.schedule[dateStr];
+    if (!list) return;
+    const taskIndex = list.findIndex(t => t.id === taskId);
+    if (taskIndex === -1) return;
 
     pushHistoryState();
 
-    const plannedDur = Math.max(10, timeToMinutes(task.endTime) - timeToMinutes(task.startTime));
+    const task = list[taskIndex];
+    const plannedMins = Math.max(10, timeToMinutes(task.endTime) - timeToMinutes(task.startTime));
+
     task.status = status;
 
     if (status === 'success') {
-      task.actualMinutes = plannedDur;
+      task.actualMinutes = plannedMins;
     } else if (status === 'early') {
-      task.actualMinutes = Math.max(10, Math.round(plannedDur * 0.8));
+      task.actualMinutes = Math.max(10, Math.round(plannedMins * 0.78));
     } else if (status === 'overtime') {
-      task.actualMinutes = Math.round(plannedDur * 1.3);
+      task.actualMinutes = Math.round(plannedMins * 1.35);
     } else {
-      task.actualMinutes = plannedDur;
+      task.actualMinutes = null;
     }
 
     const completedParentTitles = checkAndCompleteParentTodos();
-
-    saveData(); 
+    saveData();
     updateUI();
 
-    const messages = {
-      success: '「完了」を記録しました！',
-      early: '「早期完了」を記録しました！次回以降のタグ配分時間を自動で最適化します',
-      overtime: '「時間超過」を記録しました！次回以降このタグの所要時間に余裕を持たせます',
-      tomorrow: '「明日やる」を記録しました！「リスケジュール」を押すと翌日以降へ再配分します',
-      today_finish: '「今日やり切る」を設定しました！「リスケジュール」を押すと当日中に完了できるよう再配置します'
-    };
-    showToast(messages[status] || '記録しました', status === 'tomorrow' || status === 'today_finish' ? 'info' : 'success');
-
     if (completedParentTitles.length > 0) {
-      setTimeout(() => {
-        showToast(`目標達成！「${completedParentTitles.join(' / ')}」が完了しました！`, 'success');
-      }, 400);
+      showToast(`「${completedParentTitles.join(' / ')}」の目標範囲・周回をすべて完了しました！`, 'success');
+    } else if (status === 'tomorrow') {
+      showToast(`「${task.title}」を「明日やる」に設定しました。「リスケジュール」で明日以降へ再配置します`, 'info');
+    } else if (status === 'today_finish') {
+      showToast(`「${task.title}」を「今日やり切る」に設定しました。「リスケジュール」で今日の空き時間に再配置します`, 'info');
+    } else if (status === 'early') {
+      showToast(`「${task.title}」を早期完了として記録しました（今後のAI時間見積もりに自動反映されます）`, 'success');
+    } else if (status === 'overtime') {
+      showToast(`「${task.title}」を時間超過として記録しました（今後のAI時間見積もりに余裕を持たせます）`, 'info');
+    } else {
+      showToast('完了を記録しました！', 'success');
     }
   }
 
-  // --- スケジュール生成・リスケジュールエンジン（休日空き時間フル活用・チャンク分割・忘却曲線完全反映） ---
-  async function generateSchedule(isReschedule = false) {
-    const activeTodos = appState.todos.filter(t => !t.completed);
-    if (activeTodos.length === 0) return showToast('進行中のタスクがありません', 'error');
+  // --- 「1日に1つの教科が固まらないようにする」日別バランス分散ヘルパー ---
+  function rebalanceDailyAllocationsAcrossSubjects(taskPlanEntries, dateList, dayFreeCapacityMap) {
+    if (taskPlanEntries.length <= 1) return;
 
-    const now = new Date();
-    const todayStr = toDateString(now);
-    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+    // 日付ごとの全セッション一覧を俯瞰して、特定の日に1教科が偏りすぎていて別日に移せる場合は分散する
+    const maxIterations = 30;
+    for (let iter = 0; iter < maxIterations; iter++) {
+      let movedAny = false;
+
+      // 日付ごとの教科別セッション数・合計時間を集計
+      const dayStats = {};
+      dateList.forEach(dStr => {
+        dayStats[dStr] = {
+          totalMinutes: 0,
+          bySubject: {}
+        };
+      });
+
+      taskPlanEntries.forEach(entry => {
+        Object.entries(entry.sessionsByDate).forEach(([dStr, sessions]) => {
+          if (!dayStats[dStr]) return;
+          sessions.forEach(s => {
+            dayStats[dStr].totalMinutes += s.durationMinutes;
+            if (!dayStats[dStr].bySubject[entry.subjectKey]) {
+              dayStats[dStr].bySubject[entry.subjectKey] = { count: 0, minutes: 0 };
+            }
+            dayStats[dStr].bySubject[entry.subjectKey].count += 1;
+            dayStats[dStr].bySubject[entry.subjectKey].minutes += s.durationMinutes;
+          });
+        });
+      });
+
+      for (const entry of taskPlanEntries) {
+        // 学習モード（復習周回あり）の場合は忘却曲線間隔を守るため、宿題または同一周回内の余剰セッションのみ移動対象とする
+        if (entry.taskCategory === 'study') continue;
+
+        const eligibleDates = entry.eligibleDates;
+        if (eligibleDates.length <= 1) continue;
+
+        // 最もこの教科が集中している日を探す
+        let donorDate = null;
+        let maxDonorCount = 1;
+        for (const dStr of eligibleDates) {
+          const list = entry.sessionsByDate[dStr] || [];
+          if (list.length > maxDonorCount) {
+            maxDonorCount = list.length;
+            donorDate = dStr;
+          }
+        }
+        if (!donorDate) continue;
+
+        // この教科がまだ入っていない（または最小で、かつ空き容量に余裕がある）受取日を探す
+        let bestReceiverDate = null;
+        let bestReceiverScore = -999999;
+
+        for (const dStr of eligibleDates) {
+          if (dStr === donorDate) continue;
+          const recCount = (entry.sessionsByDate[dStr] || []).length;
+          if (recCount >= maxDonorCount - 1) continue;
+
+          const freeCap = dayFreeCapacityMap[dStr] || 0;
+          const usedMins = dayStats[dStr]?.totalMinutes || 0;
+          const candidateSess = entry.sessionsByDate[donorDate][entry.sessionsByDate[donorDate].length - 1];
+          if (!candidateSess) continue;
+
+          if (usedMins + candidateSess.durationMinutes + TASK_GAP_MINUTES <= freeCap) {
+            // その教科が0個の日に最優先で移動し、さらに空き時間比率が高い日を選ぶ
+            const score = (recCount === 0 ? 10000 : 0) + (freeCap - usedMins);
+            if (score > bestReceiverScore) {
+              bestReceiverScore = score;
+              bestReceiverDate = dStr;
+            }
+          }
+        }
+
+        if (bestReceiverDate) {
+          const movedSess = entry.sessionsByDate[donorDate].pop();
+          if (movedSess) {
+            if (!entry.sessionsByDate[bestReceiverDate]) {
+              entry.sessionsByDate[bestReceiverDate] = [];
+            }
+            entry.sessionsByDate[bestReceiverDate].push(movedSess);
+            movedAny = true;
+            break;
+          }
+        }
+      }
+
+      if (!movedAny) break;
+    }
+
+    // 範囲指定タスクの場合、各日の移動後に開始・終了番号が時系列順に整合するよう再整列
+    taskPlanEntries.forEach(entry => {
+      if (entry.amountMode !== 'range') return;
+      const allSessionsInOrder = [];
+      entry.eligibleDates.forEach(dStr => {
+        const list = entry.sessionsByDate[dStr] || [];
+        list.forEach(s => allSessionsInOrder.push({ dStr, sess: s }));
+      });
+      if (allSessionsInOrder.length === 0) return;
+
+      // 元の連続ユニット番号リストを先頭から順に再割り当て
+      const origUnitsQueue = [];
+      allSessionsInOrder.forEach(({ sess }) => {
+        if (typeof sess.rangeStart === 'number' && typeof sess.rangeEnd === 'number') {
+          for (let u = sess.rangeStart; u <= sess.rangeEnd; u++) {
+            origUnitsQueue.push(u);
+          }
+        }
+      });
+      origUnitsQueue.sort((a, b) => a - b);
+
+      if (origUnitsQueue.length > 0) {
+        let ptr = 0;
+        allSessionsInOrder.forEach(({ sess }) => {
+          const cnt = sess.allocatedUnits;
+          if (ptr + cnt <= origUnitsQueue.length) {
+            const sVal = origUnitsQueue[ptr];
+            const eVal = origUnitsQueue[ptr + cnt - 1];
+            ptr += cnt;
+            sess.rangeStart = sVal;
+            sess.rangeEnd = eVal;
+            sess.dailyAmount = formatDailyScopeLabel(
+              entry.amountMode,
+              entry.rangePrefix,
+              entry.unitLabel,
+              sVal,
+              eVal,
+              cnt,
+              entry.customScopeText
+            );
+          }
+        });
+      }
+    });
+  }
+
+  // --- 「1日に1つの教科が固まらないようにする」ラウンドロビン交互配列生成 ---
+  function interleaveSessionsBySubject(sessions) {
+    if (!Array.isArray(sessions) || sessions.length <= 1) return sessions || [];
+
+    // 教科（subjectKey）ごとにバケット化
+    const bucketsMap = new Map();
+    sessions.forEach(sess => {
+      const key = sess.subjectKey || sess.todoId || sess.title;
+      if (!bucketsMap.has(key)) {
+        bucketsMap.set(key, []);
+      }
+      bucketsMap.get(key).push(sess);
+    });
+
+    // セッション数が多い教科から順にラウンドロビンで1つずつ取り出す
+    const buckets = Array.from(bucketsMap.values()).sort((a, b) => b.length - a.length);
+    const interleaved = [];
+    let lastKey = null;
+
+    while (buckets.some(b => b.length > 0)) {
+      // 残数が多い順に並べつつ、直前と違う教科を最優先
+      buckets.sort((a, b) => b.length - a.length);
+      let pickedIdx = buckets.findIndex(b => b.length > 0 && (b[0].subjectKey || b[0].todoId) !== lastKey);
+      if (pickedIdx === -1) {
+        pickedIdx = buckets.findIndex(b => b.length > 0);
+      }
+      if (pickedIdx === -1) break;
+
+      const item = buckets[pickedIdx].shift();
+      interleaved.push(item);
+      lastKey = item.subjectKey || item.todoId;
+    }
+
+    return interleaved;
+  }
+
+  // --- 決定論的フォールバック・合理配分スケジュール構築エンジン（過去の進捗引き継ぎ＋教科分散対応） ---
+  function buildReasonableSchedulePlan(activeTodos, progressMap, tagAnalyticsMap, preservedSchedule, todayStr, nowMinutes, isReschedule, todayFinishTodoIds) {
+    const plan = {};
+    const occupiedByDate = {};
+    const dayFreeCapacityMap = {};
+
+    const ensureDateSlotTracker = (dStr) => {
+      if (!occupiedByDate[dStr]) {
+        occupiedByDate[dStr] = (preservedSchedule[dStr] || []).map(item => ({
+          start: timeToMinutes(item.startTime),
+          end: timeToMinutes(item.endTime),
+          isTask: !isFixedBlock(item),
+          subjectKey: item.tagId || item.todoId || null
+        }));
+      }
+      if (dayFreeCapacityMap[dStr] === undefined) {
+        const minStart = (dStr === todayStr)
+          ? Math.max(8 * 60, Math.ceil((nowMinutes + 5) / 5) * 5)
+          : 8 * 60;
+        dayFreeCapacityMap[dStr] = getTotalAvailableMinutesForDate(dStr, minStart, 23 * 60, occupiedByDate[dStr]);
+      }
+    };
 
     let maxDeadline = todayStr;
-    activeTodos.forEach(t => { if(t.deadline > maxDeadline) maxDeadline = t.deadline; });
-
-    const candidateDates = [];
-    let d = new Date(now);
-    d.setHours(0,0,0,0);
-    const end = parseLocalDate(maxDeadline);
-    end.setHours(0,0,0,0);
-
-    let limit = 0;
-    while (d <= end && limit < 35) {
-      candidateDates.push(toDateString(d));
-      d.setDate(d.getDate() + 1);
-      limit++;
-    }
-    if(candidateDates.length === 0) candidateDates.push(todayStr);
-
-    // リスケジュール指示（「明日やる」「今日やり切る」）の集計
-    const tomorrowPushTodoIds = new Set();
-    const todayFinishTodoIds = new Set();
-    const allDatesToScan = new Set([...Object.keys(appState.schedule), ...candidateDates]);
-
-    allDatesToScan.forEach(dStr => {
-      if (!appState.schedule[dStr]) return;
-      appState.schedule[dStr].forEach(item => {
-        if (isFixedBlock(item)) return;
-        if (item.status === 'tomorrow') {
-          if (item.todoId) tomorrowPushTodoIds.add(item.todoId);
-        } else if (item.status === 'today_finish') {
-          if (item.todoId) todayFinishTodoIds.add(item.todoId);
-        }
-      });
+    activeTodos.forEach(t => {
+      const dl = t.deadline >= todayStr ? t.deadline : todayStr;
+      if (dl > maxDeadline) maxDeadline = dl;
     });
-
-    // 確定済み・固定済みブロックのみ残す（未消化・先送りブロックは一度リセットして最適再構築）
-    const preservedSchedule = {};
-    allDatesToScan.forEach(dStr => {
-      if (!appState.schedule[dStr]) return;
-      const kept = appState.schedule[dStr].filter(item => {
-        if (isFixedBlock(item)) return true;
-        if (isBlockDoneStatus(item.status)) return true;
-        if (item.isInterrupt && !item.status) return true;
-        return false;
-      });
-      if (kept.length > 0) {
-        preservedSchedule[dStr] = kept;
-      }
-    });
-
-    // 過去3週間のタグ別AIパーソナライズ統計
-    const tagAnalyticsMap = computeTagAnalyticsMap();
-    const tempScheduleBackup = appState.schedule;
-    appState.schedule = preservedSchedule;
-    const progressMap = computeTaskProgressMap(activeTodos, todayStr, tagAnalyticsMap);
-    appState.schedule = tempScheduleBackup;
-
-    const remainingActiveTodos = activeTodos.filter(t => {
-      const prog = progressMap[t.id];
-      return prog && prog.totalRemainingUnits > 0;
-    });
-
-    if (remainingActiveTodos.length === 0) {
-      pushHistoryState();
-      appState.schedule = preservedSchedule;
-      checkAndCompleteParentTodos();
-      saveData();
-      updateUI();
-      return showToast('すべてのタスクの予定分量が完了済みです！', 'success');
+    const horizonEnd = addDaysToDateStr(maxDeadline, 2);
+    const horizonDates = [];
+    let curD = todayStr;
+    while (curD <= horizonEnd) {
+      ensureDateSlotTracker(curD);
+      horizonDates.push(curD);
+      curD = addDaysToDateStr(curD, 1);
     }
 
-    // 各日の空き時間枠と実質キャパシティを事前計算（休日＝空き多い / 平日＝空き少ない を正確に把握）
-    const dayCapacityMap = {};
-    const dayFreeIntervalsMap = {};
-    candidateDates.forEach(dStr => {
-      const minStart = (dStr === todayStr) ? Math.max(8 * 60, currentMinutes + 10) : 8 * 60;
-      const existingOccupied = (preservedSchedule[dStr] || []).map(item => ({
-        start: timeToMinutes(item.startTime),
-        end: timeToMinutes(item.endTime),
-        isTask: !isFixedBlock(item)
-      }));
-      const freeIntervals = getDayFreeIntervals(dStr, minStart, 23 * 60, existingOccupied);
-      dayFreeIntervalsMap[dStr] = freeIntervals;
-      // タスク間休憩(10分)を差し引いた実質勉強・作業可能時間
-      const usableMins = freeIntervals.reduce((acc, iv) => {
-        const blocksInInterval = Math.max(1, Math.floor((iv.duration + TASK_GAP_MINUTES) / (IDEAL_SESSION_MINUTES + TASK_GAP_MINUTES)));
-        return acc + Math.max(0, iv.duration - (blocksInInterval - 1) * TASK_GAP_MINUTES);
-      }, 0);
-      dayCapacityMap[dStr] = usableMins;
-    });
-
-    // ローカル確定エンジンで「無茶振りゼロ・休日フル活用・タスク完全反映」の計画を構築
-    const deterministicBlocksByDate = buildReasonableSchedulePlan({
-      remainingActiveTodos,
-      progressMap,
-      tagAnalyticsMap,
-      candidateDates,
-      dayCapacityMap,
-      preservedSchedule,
-      todayStr,
-      currentMinutes,
-      tomorrowPushTodoIds,
-      todayFinishTodoIds
-    });
-
-    document.getElementById('loadingTitle').innerText = isReschedule
-      ? 'リスケジュール・空き時間最適再構築中...'
-      : '平日・休日の空き時間と忘却曲線を分析構築中...';
-    document.getElementById('loadingOverlay').classList.remove('hidden');
-    document.getElementById('loadingOverlay').classList.add('flex');
-
-    try {
-      // 確定したブロック構成をAIに渡し、学習アドバイスや微調整を確認（AI失敗時や欠落時は確定計画を100%使用）
-      let aiAdviceByTodoId = {};
-      try {
-        const summaryForAi = remainingActiveTodos.map(t => {
-          const prog = progressMap[t.id];
-          return {
-            id: t.id,
-            title: t.title,
-            category: prog.taskCategory,
-            targetLoops: prog.targetLoops,
-            remainingLabel: prog.remainingLabel,
-            deadline: prog.endDate
-          };
-        });
-
-        const prompt = `あなたは専属AIパーソナルマネージャーです。
-ユーザーのタスク一覧に対して、簡潔な学習アドバイス（15文字以内）をJSONオブジェクトで返してください。
-形式: {"advice": {"タスクID": "短い一言アドバイス"}}
-タスク一覧: ${JSON.stringify(summaryForAi)}`;
-
-        const controller = new AbortController();
-        const timeoutId = setTimeout(() => controller.abort(), 6000);
-        const response = await fetch('/api/schedule', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          signal: controller.signal,
-          body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: {
-              temperature: 0.2,
-              responseMimeType: "application/json"
-            }
-          })
-        });
-        clearTimeout(timeoutId);
-
-        if (response.ok) {
-          const data = await response.json();
-          let aiText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
-          aiText = aiText.replace(/```json/gi, '').replace(/```/g, '').trim();
-          const parsed = JSON.parse(aiText);
-          if (parsed && parsed.advice && typeof parsed.advice === 'object') {
-            aiAdviceByTodoId = parsed.advice;
-          }
-        }
-      } catch (_aiErr) {
-        // API未接続・タイムアウト時も確定スケジュールをそのまま適用する
-      }
-
-      pushHistoryState();
-
-      const nextSchedule = {};
-      for (const [dStr, items] of Object.entries(preservedSchedule)) {
-        nextSchedule[dStr] = [...items];
-      }
-
-      let generatedBlockCount = 0;
-      for (const [dStr, blocks] of Object.entries(deterministicBlocksByDate)) {
-        if (!nextSchedule[dStr]) nextSchedule[dStr] = [];
-        blocks.forEach(blk => {
-          const advice = aiAdviceByTodoId[blk.todoId];
-          if (advice && !blk.forgettingCurveLabel) {
-            blk.forgettingCurveLabel = advice;
-          }
-          nextSchedule[dStr].push(blk);
-          generatedBlockCount++;
-        });
-        nextSchedule[dStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
-      }
-
-      appState.schedule = nextSchedule;
-      checkAndCompleteParentTodos();
-      saveData();
-      updateUI();
-      scrollToCurrentTime();
-      
-      let doneMsg = isReschedule
-        ? `リスケジュール完了！（全${generatedBlockCount}セッションを休日・空き時間に合わせて再配置）`
-        : `スケジュール構築完了！（全${generatedBlockCount}セッションを平日・休日の空き時間へ最適配分）`;
-      if (tomorrowPushTodoIds.size > 0) doneMsg += `・明日やる(${tomorrowPushTodoIds.size}件)を翌日以降へ反映`;
-      if (todayFinishTodoIds.size > 0) doneMsg += `・今日やり切る(${todayFinishTodoIds.size}件)を当日優先配置`;
-      showToast(doneMsg, 'success');
-    } catch (e) {
-      console.error("Schedule Generation Error:", e);
-      showToast("構築エラー: " + e.message, "error");
-    } finally {
-      document.getElementById('loadingOverlay').classList.add('hidden');
-      document.getElementById('loadingOverlay').classList.remove('flex');
-    }
-  }
-
-  // --- 合理的・無茶振り防止・休日フル活用の確定スケジューリングエンジン ---
-  function buildReasonableSchedulePlan({
-    remainingActiveTodos,
-    progressMap,
-    tagAnalyticsMap,
-    candidateDates,
-    dayCapacityMap,
-    preservedSchedule,
-    todayStr,
-    currentMinutes,
-    tomorrowPushTodoIds,
-    todayFinishTodoIds
-  }) {
-    const resultByDate = {};
-    const occupiedMap = {};
-
-    candidateDates.forEach(dStr => {
-      resultByDate[dStr] = [];
-      occupiedMap[dStr] = (preservedSchedule[dStr] || []).map(item => ({
-        start: timeToMinutes(item.startTime),
-        end: timeToMinutes(item.endTime),
-        isTask: !isFixedBlock(item)
-      }));
-    });
-
-    // 各日に既に割り当てられたタスク合計時間（分）を追跡し、全タスク間でバランスよく空き時間を埋める
-    const assignedMinutesOnDate = {};
-    candidateDates.forEach(dStr => {
-      assignedMinutesOnDate[dStr] = (preservedSchedule[dStr] || [])
-        .filter(item => !isFixedBlock(item))
-        .reduce((acc, it) => acc + Math.max(0, timeToMinutes(it.endTime) - timeToMinutes(it.startTime)), 0);
-    });
-
-    // 優先度・期限日・リスケ指示でソート（「今日やり切る」→「高優先度/期限が近い順」）
-    const priorityScore = { high: 0, normal: 1, low: 2 };
-    const sortedTodos = [...remainingActiveTodos].sort((a, b) => {
-      const aToday = todayFinishTodoIds.has(a.id) ? 0 : 1;
-      const bToday = todayFinishTodoIds.has(b.id) ? 0 : 1;
-      if (aToday !== bToday) return aToday - bToday;
+    const priorityWeight = { high: 0, normal: 1, low: 2 };
+    const sortedTodos = [...activeTodos].sort((a, b) => {
+      const aUrgent = todayFinishTodoIds.has(a.id) ? -1 : 0;
+      const bUrgent = todayFinishTodoIds.has(b.id) ? -1 : 0;
+      if (aUrgent !== bUrgent) return aUrgent - bUrgent;
       if (a.deadline !== b.deadline) return a.deadline.localeCompare(b.deadline);
-      return (priorityScore[a.priority] ?? 1) - (priorityScore[b.priority] ?? 1);
+      return (priorityWeight[a.priority || 'normal'] || 1) - (priorityWeight[b.priority || 'normal'] || 1);
     });
 
-    // 特定の日付・タスクID・周回にブロックを追加するヘルパー
-    const placeSessionsOnDate = (dStr, todo, prog, tagStat, sessions, loopNumber, targetLoops, forgettingCurveLabel) => {
-      if (!resultByDate[dStr]) {
-        resultByDate[dStr] = [];
-        occupiedMap[dStr] = [];
-        assignedMinutesOnDate[dStr] = 0;
-      }
-
-      const minStart = (dStr === todayStr) ? Math.max(8 * 60, currentMinutes + 10) : 8 * 60;
-      const maxEnd = 23 * 60 + 15;
-      const isHolidayOrWideDay = (dayCapacityMap[dStr] || 0) >= 300;
-      // 休日（空きが5時間以上ある日）は朝から夕方までフル活用するため、夕方固定の好みを解除して午前から配置する
-      const prefStart = isHolidayOrWideDay ? null : (tagStat ? tagStat.preferredStartMinutes : null);
-
-      sessions.forEach(sess => {
-        if (!sess || sess.allocatedUnits <= 0) return;
-        const duration = sess.durationMinutes;
-
-        let slot = findOptimalSlotOnDate(dStr, minStart, maxEnd, duration, occupiedMap[dStr], prefStart);
-
-        // 当日に入りきらない場合は、candidateDates内の空きがある別の日（休日など）へ自動フォールバックしてタスク消滅を防ぐ
-        let targetDate = dStr;
-        if (slot.end > maxEnd) {
-          let bestFallbackDate = null;
-          let bestRemainingSlack = -1;
-          for (const altDate of candidateDates) {
-            if (altDate > prog.endDate) continue;
-            if (altDate === todayStr && tomorrowPushTodoIds.has(todo.id) && candidateDates.length > 1) continue;
-            const altMinStart = (altDate === todayStr) ? Math.max(8 * 60, currentMinutes + 10) : 8 * 60;
-            const altSlot = findOptimalSlotOnDate(altDate, altMinStart, maxEnd, duration, occupiedMap[altDate], null);
-            if (altSlot.end <= maxEnd) {
-              const slack = (dayCapacityMap[altDate] || 0) - (assignedMinutesOnDate[altDate] || 0);
-              if (slack > bestRemainingSlack) {
-                bestRemainingSlack = slack;
-                bestFallbackDate = altDate;
-                slot = altSlot;
-              }
-            }
-          }
-          if (bestFallbackDate) {
-            targetDate = bestFallbackDate;
-          } else {
-            // 期限日までにどうしても枠が足りない場合は、期限日以降の直近日に繰り越し配置（タスク消滅を絶対に防ぐ）
-            let overflowDate = addDaysToDateStr(prog.endDate, 1);
-            for (let extra = 1; extra <= 7; extra++) {
-              const cand = addDaysToDateStr(prog.endDate, extra);
-              if (!occupiedMap[cand]) {
-                occupiedMap[cand] = (preservedSchedule[cand] || []).map(it => ({
-                  start: timeToMinutes(it.startTime),
-                  end: timeToMinutes(it.endTime),
-                  isTask: !isFixedBlock(it)
-                }));
-                resultByDate[cand] = resultByDate[cand] || [];
-                assignedMinutesOnDate[cand] = assignedMinutesOnDate[cand] || 0;
-              }
-              const ovSlot = findOptimalSlotOnDate(cand, 8 * 60, maxEnd, duration, occupiedMap[cand], null);
-              if (ovSlot.end <= maxEnd) {
-                targetDate = cand;
-                slot = ovSlot;
-                break;
-              }
-            }
-          }
-        }
-
-        if (slot.end <= maxEnd) {
-          occupiedMap[targetDate].push({ start: slot.start, end: slot.end, isTask: true });
-          assignedMinutesOnDate[targetDate] = (assignedMinutesOnDate[targetDate] || 0) + (slot.end - slot.start);
-
-          resultByDate[targetDate].push({
-            id: generateId(),
-            todoId: todo.id,
-            tagId: todo.tagId || null,
-            tagName: prog.tagName,
-            title: todo.title,
-            memo: todo.memo || '',
-            taskCategory: prog.taskCategory,
-            loopNumber,
-            targetLoops,
-            forgettingCurveLabel: forgettingCurveLabel || '',
-            startTime: minutesToTime(slot.start),
-            endTime: minutesToTime(slot.end),
-            type: 'task',
-            dailyAmount: sess.dailyScopeStr,
-            allocatedUnits: sess.allocatedUnits,
-            rangeStart: sess.rangeStart,
-            rangeEnd: sess.rangeEnd,
-            status: null
-          });
-        }
-      });
-    };
+    const taskPlanEntries = [];
 
     sortedTodos.forEach(todo => {
       const prog = progressMap[todo.id];
       if (!prog || prog.totalRemainingUnits <= 0) return;
 
       const tagStat = todo.tagId ? tagAnalyticsMap[todo.tagId] : null;
-      const isTomorrowPushed = tomorrowPushTodoIds.has(todo.id);
-      const isTodayFinish = todayFinishTodoIds.has(todo.id);
+      const preferredStartMin = tagStat ? tagStat.preferredStartMinutes : null;
+      const subjectKey = todo.tagId || todo.id;
 
-      // 有効な配置候補日リスト
-      let eligibleDates = candidateDates.filter(dStr => dStr <= prog.endDate);
-      if (isTomorrowPushed && eligibleDates.length > 1) {
-        eligibleDates = eligibleDates.filter(dStr => dStr !== todayStr);
-      }
-      if (isTodayFinish) {
-        eligibleDates = [todayStr];
-      }
-      if (eligibleDates.length === 0) {
-        eligibleDates = [todayStr];
+      const effectiveDeadline = todo.deadline >= todayStr ? todo.deadline : todayStr;
+      const totalDays = Math.max(1, Math.round((parseLocalDate(effectiveDeadline) - parseLocalDate(todayStr)) / (1000 * 60 * 60 * 24)) + 1);
+
+      const dateList = [];
+      for (let i = 0; i < totalDays; i++) {
+        const dStr = addDaysToDateStr(todayStr, i);
+        ensureDateSlotTracker(dStr);
+        dateList.push(dStr);
       }
 
-      // 各候補日の「残り空き容量（休日＝大きい値 / 平日＝小さい値）」を取得
-      const buildCapacityWeights = (datesList) => {
-        return datesList.map(dStr => {
-          const baseCap = dayCapacityMap[dStr] || 0;
-          const alreadyUsed = assignedMinutesOnDate[dStr] || 0;
-          // 空きがたっぷりある休日ほど大きな重みになる
-          return Math.max(20, baseCap - Math.round(alreadyUsed * 0.5));
-        });
-      };
+      const dayCapacities = dateList.map((dStr, idx) => {
+        let cap = dayFreeCapacityMap[dStr] || 0;
+        if (idx === 0 && todayFinishTodoIds.has(todo.id)) {
+          cap = Math.max(cap * 2, 180);
+        }
+        return cap;
+      });
 
-      if (prog.taskCategory === 'homework' || prog.targetLoops <= 1) {
+      const sessionsByDate = {};
+      dateList.forEach(dStr => { sessionsByDate[dStr] = []; });
+
+      if (prog.taskCategory === 'study') {
         // ============================================================
-        // 【宿題モード / 1周完遂モード】
-        // 休日の空き時間に多く、平日に少なく「空き容量比例」で確実配分
+        // 学習モード：過去の周回・ユニット進捗を引き継いだ上で、
+        // 未完了ユニットのみをエビングハウスの忘却曲線に沿って復習配置
         // ============================================================
-        const totalUnits = prog.remUnitsInCurrentLoop;
-        const capWeights = buildCapacityWeights(eligibleDates);
-        const dailyUnitsArray = distributeUnitsByCapacity(totalUnits, capWeights);
+        // まず「初回未完了周回（多くは1周目）」の未完了ユニットを、全日程の空き容量に応じて単元チャンク分割
+        const firstIncLoop = prog.currentLoopNumber;
+        const firstLoopInfo = prog.remainingByLoop[firstIncLoop] || { remUnitsCount: 0, ranges: [] };
 
-        let cursorUnit = prog.remainingStartInCurrentLoop;
-        eligibleDates.forEach((dStr, idx) => {
-          const unitsToday = dailyUnitsArray[idx] || 0;
-          if (unitsToday <= 0) return;
+        if (firstLoopInfo.remUnitsCount > 0) {
+          // 既に1周目が完了していて2周目以降から再開する場合
+          if (firstIncLoop > 1) {
+            for (let l = firstIncLoop; l <= prog.targetLoops; l++) {
+              const lInfo = prog.remainingByLoop[l];
+              if (!lInfo || lInfo.remUnitsCount <= 0) continue;
 
-          const sessions = splitDayAllocationIntoSessions(
-            prog.amountMode,
-            prog.rangePrefix,
-            prog.unitLabel,
-            cursorUnit,
-            unitsToday,
-            prog.minutesPerUnit,
-            1.0,
-            prog.customScopeText,
-            idx,
-            eligibleDates.length
-          );
-          cursorUnit += unitsToday;
+              const stepInfo = getForgettingCurveStepInfo(l);
+              const targetOffset = Math.min(totalDays - 1, Math.round(((l - firstIncLoop) / Math.max(1, prog.targetLoops - firstIncLoop)) * (totalDays - 1)));
+              const targetDate = dateList[targetOffset] || dateList[0];
 
-          placeSessionsOnDate(dStr, todo, prog, tagStat, sessions, 1, 1, '');
-        });
+              lInfo.ranges.forEach(rg => {
+                const subSessions = splitDayAllocationIntoSessions(
+                  prog.amountMode,
+                  prog.rangePrefix,
+                  prog.unitLabel,
+                  rg.start,
+                  rg.count,
+                  prog.minutesPerUnit,
+                  stepInfo.timeMultiplier,
+                  prog.customScopeText,
+                  targetOffset,
+                  totalDays
+                );
+                subSessions.forEach(sess => {
+                  sessionsByDate[targetDate].push({
+                    todoId: todo.id,
+                    tagId: todo.tagId || null,
+                    tagName: prog.tagName,
+                    subjectKey,
+                    title: todo.title,
+                    taskCategory: 'study',
+                    loopNumber: l,
+                    targetLoops: prog.targetLoops,
+                    durationMinutes: sess.durationMinutes,
+                    dailyAmount: sess.dailyScopeStr,
+                    allocatedUnits: sess.allocatedUnits,
+                    rangeStart: sess.rangeStart,
+                    rangeEnd: sess.rangeEnd,
+                    preferredStartMin
+                  });
+                });
+              });
+            }
+          } else {
+            // 1周目に未完了範囲がある場合：未完了の連続区間ごとにチャンク分割して、各チャンクを1周目〜targetLoops周目まで忘却曲線で配置
+            const rawChunkTargets = distributeUnitsByCapacity(firstLoopInfo.remUnitsCount, dayCapacities);
+
+            // 未完了範囲（飛び石の場合も含む）から1ユニットずつのキューを作成
+            const remainingUnitQueue = [];
+            if (prog.amountMode === 'range') {
+              firstLoopInfo.ranges.forEach(rg => {
+                for (let u = rg.start; u <= rg.end; u++) remainingUnitQueue.push(u);
+              });
+            } else {
+              for (let u = firstLoopInfo.ranges[0].start; u <= firstLoopInfo.ranges[0].end; u++) {
+                remainingUnitQueue.push(u);
+              }
+            }
+
+            let queuePtr = 0;
+            rawChunkTargets.forEach((chunkUnits, dayIdx) => {
+              if (chunkUnits <= 0 || queuePtr >= remainingUnitQueue.length) return;
+              const sliceUnits = remainingUnitQueue.slice(queuePtr, queuePtr + chunkUnits);
+              queuePtr += sliceUnits.length;
+
+              const subRanges = prog.amountMode === 'range'
+                ? groupConsecutiveUnitsIntoRanges(sliceUnits)
+                : [{ start: sliceUnits[0], end: sliceUnits[sliceUnits.length - 1], count: sliceUnits.length }];
+
+              const reviewScheduleSteps = computeChunkReviewOffsetsFromFirstDay(
+                totalDays,
+                dayIdx,
+                1,
+                prog.targetLoops
+              );
+
+              subRanges.forEach(subRg => {
+                reviewScheduleSteps.forEach(step => {
+                  const targetDate = dateList[step.dayIdx] || dateList[dateList.length - 1];
+                  const subSessions = splitDayAllocationIntoSessions(
+                    prog.amountMode,
+                    prog.rangePrefix,
+                    prog.unitLabel,
+                    subRg.start,
+                    subRg.count,
+                    prog.minutesPerUnit,
+                    step.timeMultiplier,
+                    prog.customScopeText,
+                    step.dayIdx,
+                    totalDays
+                  );
+
+                  subSessions.forEach(sess => {
+                    sessionsByDate[targetDate].push({
+                      todoId: todo.id,
+                      tagId: todo.tagId || null,
+                      tagName: prog.tagName,
+                      subjectKey,
+                      title: todo.title,
+                      taskCategory: 'study',
+                      loopNumber: step.loop,
+                      targetLoops: prog.targetLoops,
+                      durationMinutes: sess.durationMinutes,
+                      dailyAmount: sess.dailyScopeStr,
+                      allocatedUnits: sess.allocatedUnits,
+                      rangeStart: sess.rangeStart,
+                      rangeEnd: sess.rangeEnd,
+                      preferredStartMin
+                    });
+                  });
+                });
+              });
+            });
+
+            // さらに「1周目はすでに完了済みの範囲」について、2周目以降が未完了であればそれも忘却曲線に沿って追加配置
+            for (let l = 2; l <= prog.targetLoops; l++) {
+              const lInfo = prog.remainingByLoop[l];
+              if (!lInfo || lInfo.remUnitsCount <= 0) continue;
+
+              // 1周目の未完了範囲を除いた「既に1周目完了済みの範囲」のみを対象とする
+              const loop1RemSet = new Set(remainingUnitQueue);
+              const alreadyDoneInLoop1Units = [];
+              if (prog.amountMode === 'range') {
+                lInfo.ranges.forEach(rg => {
+                  for (let u = rg.start; u <= rg.end; u++) {
+                    if (!loop1RemSet.has(u)) alreadyDoneInLoop1Units.push(u);
+                  }
+                });
+              }
+
+              if (alreadyDoneInLoop1Units.length > 0) {
+                const extraRanges = groupConsecutiveUnitsIntoRanges(alreadyDoneInLoop1Units);
+                const stepInfo = getForgettingCurveStepInfo(l);
+                const reviewDayIdx = Math.min(totalDays - 1, Math.max(0, Math.round(((l - 1) / Math.max(1, prog.targetLoops)) * (totalDays - 1))));
+                const targetDate = dateList[reviewDayIdx] || dateList[0];
+
+                extraRanges.forEach(eRg => {
+                  const subSessions = splitDayAllocationIntoSessions(
+                    prog.amountMode,
+                    prog.rangePrefix,
+                    prog.unitLabel,
+                    eRg.start,
+                    eRg.count,
+                    prog.minutesPerUnit,
+                    stepInfo.timeMultiplier,
+                    prog.customScopeText,
+                    reviewDayIdx,
+                    totalDays
+                  );
+                  subSessions.forEach(sess => {
+                    sessionsByDate[targetDate].push({
+                      todoId: todo.id,
+                      tagId: todo.tagId || null,
+                      tagName: prog.tagName,
+                      subjectKey,
+                      title: todo.title,
+                      taskCategory: 'study',
+                      loopNumber: l,
+                      targetLoops: prog.targetLoops,
+                      durationMinutes: sess.durationMinutes,
+                      dailyAmount: sess.dailyScopeStr,
+                      allocatedUnits: sess.allocatedUnits,
+                      rangeStart: sess.rangeStart,
+                      rangeEnd: sess.rangeEnd,
+                      preferredStartMin
+                    });
+                  });
+                });
+              }
+            }
+          }
+        }
       } else {
         // ============================================================
-        // 【学習モード（複数周回＋エビングハウスの忘却曲線）】
-        // ★無茶振り完全防止アルゴリズム：
-        //   「1日で1周全部終わらせる」のではなく、
-        //   1) まず現在進行中の周回（例: 1周目）を、期間の前半〜中盤の日数を使って
-        //      各日の空き時間キャパシティ（休日多め・平日少なめ）に応じて単元分割配分する！
-        //   2) 各単元チャンクの「初回実施日」を起点に、エビングハウスの忘却曲線
-        //      （1日後・4日後・8日後・15日後…期限内に比率スケーリング）に従って
-        //      2周目・3周目…の復習セッションをそれぞれの日の空き時間に配置する！
+        // 宿題モード：過去の完了済み範囲を引き継ぎ、残り未完了範囲のみを
+        // 期限日まで空き時間比例で配分
         // ============================================================
-        const targetLoops = prog.targetLoops;
-        const currentLoop = prog.currentLoopNumber;
-        const totalDays = eligibleDates.length;
+        const loop1Info = prog.remainingByLoop[1] || { remUnitsCount: 0, ranges: [] };
+        if (loop1Info.remUnitsCount > 0) {
+          const dailyUnitTargets = distributeUnitsByCapacity(loop1Info.remUnitsCount, dayCapacities);
 
-        // 残りの全周回数（例: 1周目〜3周目なら3周分）
-        const remainingLoopsCount = targetLoops - currentLoop + 1;
-
-        // 1周目（現在周回）を何日間かけて進めるか（無茶振り防止の核心）：
-        // 例えば期限まで10日で3周する場合、最初の5〜6日間で1周目を無理なく消化し、並行して忘却曲線で2・3周目を回す！
-        const firstPassSpanDays = totalDays <= 1
-          ? 1
-          : Math.max(1, Math.min(totalDays, Math.ceil(totalDays * (remainingLoopsCount >= 3 ? 0.55 : 0.65))));
-
-        const firstPassDates = eligibleDates.slice(0, firstPassSpanDays);
-        const firstPassWeights = buildCapacityWeights(firstPassDates);
-        const firstPassUnitsPerDay = distributeUnitsByCapacity(prog.remUnitsInCurrentLoop, firstPassWeights);
-
-        // チャンク（単元グループ）のリストを作成し、1周目と2周目以降の復習スケジュールを生成
-        const chunks = [];
-        let cursorUnit = prog.remainingStartInCurrentLoop;
-        firstPassDates.forEach((dStr, dayIdx) => {
-          const u = firstPassUnitsPerDay[dayIdx] || 0;
-          if (u <= 0) return;
-          chunks.push({
-            firstDayIdx: dayIdx,
-            startUnit: cursorUnit,
-            units: u
-          });
-          cursorUnit += u;
-        });
-
-        // もし現在周回の残りが0で、次周回以降のみ残っている場合
-        if (chunks.length === 0 && prog.remainingLoopsAfterCurrent > 0) {
-          const nextLoopDates = eligibleDates.slice(0, Math.max(1, Math.ceil(totalDays * 0.6)));
-          const nextWeights = buildCapacityWeights(nextLoopDates);
-          const nextUnitsPerDay = distributeUnitsByCapacity(prog.singlePassUnits, nextWeights);
-          let cUnit = prog.startUnit;
-          nextLoopDates.forEach((dStr, dayIdx) => {
-            const u = nextUnitsPerDay[dayIdx] || 0;
-            if (u <= 0) return;
-            chunks.push({
-              firstDayIdx: dayIdx,
-              startUnit: cUnit,
-              units: u,
-              overrideStartLoop: currentLoop + 1
+          const remainingUnitQueue = [];
+          if (prog.amountMode === 'range') {
+            loop1Info.ranges.forEach(rg => {
+              for (let u = rg.start; u <= rg.end; u++) remainingUnitQueue.push(u);
             });
-            cUnit += u;
+          } else {
+            for (let u = loop1Info.ranges[0].start; u <= loop1Info.ranges[0].end; u++) {
+              remainingUnitQueue.push(u);
+            }
+          }
+
+          let queuePtr = 0;
+          dailyUnitTargets.forEach((unitsToday, i) => {
+            if (unitsToday <= 0 || queuePtr >= remainingUnitQueue.length) return;
+            const dStr = dateList[i];
+            const sliceUnits = remainingUnitQueue.slice(queuePtr, queuePtr + unitsToday);
+            queuePtr += sliceUnits.length;
+
+            const subRanges = prog.amountMode === 'range'
+              ? groupConsecutiveUnitsIntoRanges(sliceUnits)
+              : [{ start: sliceUnits[0], end: sliceUnits[sliceUnits.length - 1], count: sliceUnits.length }];
+
+            subRanges.forEach(subRg => {
+              const sessions = splitDayAllocationIntoSessions(
+                prog.amountMode,
+                prog.rangePrefix,
+                prog.unitLabel,
+                subRg.start,
+                subRg.count,
+                prog.minutesPerUnit,
+                1.0,
+                prog.customScopeText,
+                i,
+                totalDays
+              );
+
+              sessions.forEach(sess => {
+                sessionsByDate[dStr].push({
+                  todoId: todo.id,
+                  tagId: todo.tagId || null,
+                  tagName: prog.tagName,
+                  subjectKey,
+                  title: todo.title,
+                  taskCategory: 'homework',
+                  loopNumber: 1,
+                  targetLoops: 1,
+                  durationMinutes: sess.durationMinutes,
+                  dailyAmount: sess.dailyScopeStr,
+                  allocatedUnits: sess.allocatedUnits,
+                  rangeStart: sess.rangeStart,
+                  rangeEnd: sess.rangeEnd,
+                  preferredStartMin
+                });
+              });
+            });
           });
         }
+      }
 
-        // 各チャンクについて、1周目＋忘却曲線に基づく2周目〜targetLoops周目を配置
-        chunks.forEach(chunk => {
-          const startL = chunk.overrideStartLoop || currentLoop;
-          const reviewSteps = computeChunkReviewOffsetsFromFirstDay(
-            totalDays,
-            chunk.firstDayIdx,
-            startL,
-            targetLoops
+      taskPlanEntries.push({
+        todoId: todo.id,
+        subjectKey,
+        taskCategory: prog.taskCategory,
+        amountMode: prog.amountMode,
+        rangePrefix: prog.rangePrefix,
+        unitLabel: prog.unitLabel,
+        customScopeText: prog.customScopeText,
+        eligibleDates: dateList,
+        sessionsByDate
+      });
+    });
+
+    // 1. 日ごとの教科の偏りをなくすため、複数日にわたるセッションを均等分散
+    rebalanceDailyAllocationsAcrossSubjects(taskPlanEntries, horizonDates, dayFreeCapacityMap);
+
+    // 2. 各日ごとに全タスクのセッションを集め、教科が連続して固まらないラウンドロビン順でタイムラインへ配置
+    horizonDates.forEach(dStr => {
+      const rawSessionsForDay = [];
+      taskPlanEntries.forEach(entry => {
+        const list = entry.sessionsByDate[dStr] || [];
+        list.forEach(s => rawSessionsForDay.push(s));
+      });
+
+      if (rawSessionsForDay.length === 0) return;
+
+      const interleavedSessions = interleaveSessionsBySubject(rawSessionsForDay);
+      let lastPlacedSubjectKey = null;
+
+      interleavedSessions.forEach(sess => {
+        let placeDate = dStr;
+        let minStart = (placeDate === todayStr)
+          ? Math.max(8 * 60, Math.ceil((nowMinutes + 5) / 5) * 5)
+          : 8 * 60;
+
+        ensureDateSlotTracker(placeDate);
+        let slot = findOptimalSlotOnDate(
+          placeDate,
+          minStart,
+          23 * 60,
+          sess.durationMinutes,
+          occupiedByDate[placeDate],
+          sess.preferredStartMin,
+          lastPlacedSubjectKey
+        );
+
+        let guard = 0;
+        while (slot.end > 23 * 60 + 30 && guard < 14) {
+          placeDate = addDaysToDateStr(placeDate, 1);
+          ensureDateSlotTracker(placeDate);
+          minStart = 8 * 60;
+          slot = findOptimalSlotOnDate(
+            placeDate,
+            minStart,
+            23 * 60,
+            sess.durationMinutes,
+            occupiedByDate[placeDate],
+            sess.preferredStartMin,
+            null
           );
+          guard++;
+        }
 
-          reviewSteps.forEach(step => {
-            const targetDateStr = eligibleDates[Math.min(totalDays - 1, step.dayIdx)];
-            const sessions = splitDayAllocationIntoSessions(
-              prog.amountMode,
-              prog.rangePrefix,
-              prog.unitLabel,
-              chunk.startUnit,
-              chunk.units,
-              prog.minutesPerUnit,
-              step.timeMultiplier,
-              prog.customScopeText,
-              0,
-              1
-            );
-
-            placeSessionsOnDate(
-              targetDateStr,
-              todo,
-              prog,
-              tagStat,
-              sessions,
-              step.loop,
-              targetLoops,
-              step.label
-            );
+        if (slot.end <= 24 * 60) {
+          if (!plan[placeDate]) plan[placeDate] = [];
+          plan[placeDate].push({
+            todoId: sess.todoId,
+            tagId: sess.tagId,
+            tagName: sess.tagName,
+            title: sess.title,
+            taskCategory: sess.taskCategory,
+            loopNumber: sess.loopNumber,
+            targetLoops: sess.targetLoops,
+            startTime: minutesToTime(slot.start),
+            endTime: minutesToTime(slot.end),
+            dailyAmount: sess.dailyAmount,
+            allocatedUnits: sess.allocatedUnits,
+            rangeStart: sess.rangeStart,
+            rangeEnd: sess.rangeEnd
           });
+          occupiedByDate[placeDate].push({
+            start: slot.start,
+            end: slot.end,
+            isTask: true,
+            subjectKey: sess.subjectKey
+          });
+          if (placeDate === dStr) {
+            lastPlacedSubjectKey = sess.subjectKey;
+          }
+        }
+      });
+    });
+
+    return plan;
+  }
+
+  // --- スケジュール構築＆リスケジュール（過去の進捗状況を完全引き継ぎ） ---
+  async function generateSchedule(isReschedule = false) {
+    const activeTodos = appState.todos.filter(t => !t.completed);
+    if (activeTodos.length === 0) return showToast('スケジュールに組み込む未完了のタスクがありません', 'error');
+
+    const overlay = document.getElementById('loadingOverlay');
+    const loadingTitle = document.getElementById('loadingTitle');
+    const loadingSub = document.getElementById('loadingSub');
+
+    if (isReschedule) {
+      loadingTitle.innerText = '最新の実行結果・進捗を引き継ぎリスケジュール中...';
+      loadingSub.innerText = '完了済み範囲を引き継ぎ、1日に同じ教科が固まらないよう再配分します';
+    } else {
+      loadingTitle.innerText = '過去の進捗状況・空き時間・教科バランスを分析構築中...';
+      loadingSub.innerText = 'すでに完了した進捗を引き継ぎ、1日に1つの教科が固まらないよう最適配置します';
+    }
+
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+
+    const now = new Date();
+    const todayStr = toDateString(now);
+    const currentTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+    const nowMinutes = now.getHours() * 60 + now.getMinutes();
+
+    const todayFinishTodoIds = new Set();
+    let tomorrowTaskCount = 0;
+
+    Object.entries(appState.schedule || {}).forEach(([, list]) => {
+      if (!Array.isArray(list)) return;
+      list.forEach(item => {
+        if (isFixedBlock(item)) return;
+        if (item.status === 'today_finish' && item.todoId) {
+          todayFinishTodoIds.add(item.todoId);
+        } else if (item.status === 'tomorrow') {
+          tomorrowTaskCount++;
+        }
+      });
+    });
+
+    const freeSlotsInfo = {};
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(now);
+      d.setDate(d.getDate() + i);
+      const dStr = toDateString(d);
+      const minStart = i === 0 ? Math.max(8 * 60, Math.ceil((nowMinutes + 5) / 5) * 5) : 8 * 60;
+      const freeWindows = getFreeSlotsForDate(dStr, minStart, 23 * 60);
+      const totalAvailMins = getTotalAvailableMinutesForDate(dStr, minStart, 23 * 60);
+      freeSlotsInfo[dStr] = {
+        dayType: (d.getDay() === 0 || d.getDay() === 6) ? '休日' : '平日',
+        totalAvailableMinutes: totalAvailMins,
+        freeWindows
+      };
+    }
+
+    const preservedSchedule = {};
+    let preservedCompletedCount = 0;
+    for (const dStr of Object.keys(appState.schedule)) {
+      if (Array.isArray(appState.schedule[dStr])) {
+        const kept = appState.schedule[dStr].filter(item => {
+          if (isFixedBlock(item)) return true;
+          if (isBlockDoneStatus(item.status)) {
+            preservedCompletedCount++;
+            return true;
+          }
+          if (item.isInterrupt && !item.status) return true;
+          return false;
         });
+        if (kept.length > 0) {
+          preservedSchedule[dStr] = kept;
+        }
+      }
+    }
+
+    const snapshotBeforeGen = createSnapshot();
+
+    const tagAnalyticsMap = computeTagAnalyticsMap();
+    const taskProgressMap = computeTaskProgressMap(activeTodos, todayStr, tagAnalyticsMap);
+
+    // 引き継がれた過去の進捗サマリーを作成
+    const inheritedProgressSummaries = [];
+    Object.values(taskProgressMap).forEach(prog => {
+      if (prog.hasPastProgress) {
+        inheritedProgressSummaries.push(
+          `${prog.title}: ${prog.completedTotalUnits}${prog.unitLabel}完了済（残り ${prog.remainingLabel}）`
+        );
       }
     });
 
-    return resultByDate;
+    const activeTasksSummary = activeTodos.map(t => {
+      const prog = taskProgressMap[t.id];
+      const tagStat = t.tagId ? tagAnalyticsMap[t.tagId] : null;
+      return {
+        id: t.id,
+        tagId: t.tagId || null,
+        tagName: prog ? prog.tagName : t.title,
+        title: t.title,
+        taskCategory: prog ? prog.taskCategory : (t.taskCategory || 'homework'),
+        targetLoops: prog ? prog.targetLoops : 1,
+        currentLoopNumber: prog ? prog.currentLoopNumber : 1,
+        memo: t.memo || '',
+        deadline: t.deadline,
+        daysRemaining: prog ? prog.daysRemaining : 1,
+        amountMode: prog ? prog.amountMode : 'count',
+        unitLabel: prog ? prog.unitLabel : 'ページ',
+        completedTotalUnits: prog ? prog.completedTotalUnits : 0,
+        remainingScope: prog ? prog.remainingLabel : (t.scopeLabel || ''),
+        remainingTotalUnits: prog ? prog.totalRemainingUnits : 1,
+        personalizedMinutesPerUnit: prog ? prog.minutesPerUnit : 5,
+        preferredTimeSlot: tagStat ? tagStat.bestTimeSlotLabel : '空き時間優先',
+        mustFinishMoreToday: todayFinishTodoIds.has(t.id),
+        priority: t.priority || 'normal'
+      };
+    });
+
+    let generatedPlan = null;
+
+    try {
+      const prompt = `あなたは専属AIパーソナルスケジューラーです。
+現在時刻は ${todayStr} (${DAY_NAMES[now.getDay()]}曜日) ${currentTimeStr} です。
+モード: ${isReschedule ? '【リスケジュール】' : '【新規・進捗引き継ぎスケジュール構築】'}
+
+【最優先ルール（厳守）】
+1. **過去の進捗状況の完全引き継ぎ**:
+   - 各タスクの「completedTotalUnits（すでに完了済みの分量）」はすでに達成済みであり、カレンダー上に完了ブロックとして残っています。
+   - **絶対にすでに完了済みの範囲を再生成しないでください**。「remainingScope / remainingTotalUnits（未完了の残り分量）」のみを今日以降に配分してください。
+2. **1日に1つの教科が固まらない分散配置（最重要）**:
+   - 複数のタスク・教科（tagId / tagName）がある場合は、特定の1日に1つの教科ばかりが集中しないよう複数日に均等分散させてください。
+   - 同じ日のタイムライン上でも、同じ教科が連続して固まらないよう、異なる教科を交互（例: 英語 → 数学 → 国語 → 英語）に配置してください。
+3. **無茶振り防止と空き時間比例配分**:
+   - 平日と休日の空き時間（freeSlotsInfo）に比例して、休日に多く・平日に少なく合理的に配分してください。
+   - 1ブロックの連続時間は最大60分までとし、必ずタスク間に10分以上の休憩インターバルを確保してください。
+4. **出力形式**:
+   - JSON形式のみ出力。
+
+[各日の空き時間キャパシティ]
+${JSON.stringify(freeSlotsInfo)}
+
+[未完了タスク一覧（進捗引き継ぎ後の残り分量）]
+${JSON.stringify(activeTasksSummary)}
+
+[JSON出力スキーマ]
+{
+  "schedule": {
+    "YYYY-MM-DD": [
+      {
+        "todoId": "タスクID",
+        "tagId": "タグID",
+        "tagName": "タグ名",
+        "title": "タスク名",
+        "taskCategory": "homework または study",
+        "loopNumber": 1,
+        "targetLoops": 1,
+        "startTime": "HH:MM",
+        "endTime": "HH:MM",
+        "dailyAmount": "今日の範囲・分量",
+        "allocatedUnits": 5,
+        "rangeStart": 11,
+        "rangeEnd": 15
+      }
+    ]
+  }
+}`;
+
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 8500);
+
+      const response = await fetch("/api/schedule", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            temperature: 0.25
+          }
+        })
+      });
+      clearTimeout(timeoutId);
+
+      const data = await response.json();
+      if (response.ok && data.candidates && data.candidates[0]?.content?.parts?.[0]?.text) {
+        let rawText = data.candidates[0].content.parts[0].text;
+        rawText = rawText.replace(/```json/g, '').replace(/```/g, '').trim();
+        const result = JSON.parse(rawText);
+        if (result && result.schedule && typeof result.schedule === 'object') {
+          generatedPlan = result.schedule;
+        }
+      }
+    } catch (e) {
+      console.warn("AIスケジュールAPIフォールバック実行:", e);
+    }
+
+    if (!generatedPlan || Object.keys(generatedPlan).length === 0) {
+      generatedPlan = buildReasonableSchedulePlan(
+        activeTodos,
+        taskProgressMap,
+        tagAnalyticsMap,
+        preservedSchedule,
+        todayStr,
+        nowMinutes,
+        isReschedule,
+        todayFinishTodoIds
+      );
+    }
+
+    try {
+      undoStack.push(snapshotBeforeGen);
+      if (undoStack.length > MAX_HISTORY_STEPS) undoStack.shift();
+      redoStack = [];
+
+      const newSchedule = {};
+      for (const [dStr, items] of Object.entries(preservedSchedule)) {
+        newSchedule[dStr] = [...items];
+      }
+
+      const validTodoMap = new Map(activeTodos.map(t => [t.id, t]));
+
+      for (const [dateStr, tasks] of Object.entries(generatedPlan)) {
+        if (!Array.isArray(tasks)) continue;
+        if (!newSchedule[dateStr]) newSchedule[dateStr] = [];
+
+        const dayMinStart = (dateStr === todayStr)
+          ? Math.max(8 * 60, Math.ceil((nowMinutes + 5) / 5) * 5)
+          : 8 * 60;
+
+        // 念のためAI返却結果も教科が連続しないようラウンドロビン整列してから配置
+        const normalizedDayTasks = tasks.map(t => {
+          const parentTodo = t.todoId ? validTodoMap.get(t.todoId) : null;
+          return {
+            ...t,
+            subjectKey: (parentTodo && parentTodo.tagId) || t.tagId || t.todoId || t.title
+          };
+        });
+        const orderedDayTasks = interleaveSessionsBySubject(normalizedDayTasks);
+
+        const occupied = newSchedule[dateStr].map(existing => ({
+          start: timeToMinutes(existing.startTime),
+          end: timeToMinutes(existing.endTime),
+          isTask: !isFixedBlock(existing),
+          subjectKey: existing.tagId || existing.todoId || null
+        }));
+
+        let lastSubjectKey = null;
+
+        orderedDayTasks.forEach(t => {
+          const parentTodo = t.todoId ? validTodoMap.get(t.todoId) : null;
+          const prog = parentTodo ? taskProgressMap[parentTodo.id] : null;
+          if (prog && prog.totalRemainingUnits <= 0) return;
+
+          const rawStart = timeToMinutes(t.startTime || '09:00');
+          const rawEnd = timeToMinutes(t.endTime || '09:45');
+          const duration = Math.min(MAX_SESSION_MINUTES, Math.max(15, rawEnd - rawStart));
+
+          const desiredStart = Math.max(dayMinStart, rawStart);
+          const slot = findOptimalSlotOnDate(
+            dateStr,
+            dayMinStart,
+            23 * 60 + 30,
+            duration,
+            occupied,
+            desiredStart,
+            lastSubjectKey
+          );
+
+          if (slot.end <= 24 * 60) {
+            const subjectKey = (parentTodo && parentTodo.tagId) || t.tagId || t.todoId || t.title;
+            newSchedule[dateStr].push({
+              id: generateId(),
+              todoId: parentTodo ? parentTodo.id : (t.todoId || null),
+              tagId: parentTodo ? parentTodo.tagId : (t.tagId || null),
+              tagName: parentTodo ? (parentTodo.tagName || parentTodo.title) : (t.tagName || t.title),
+              title: parentTodo ? parentTodo.title : t.title,
+              taskCategory: t.taskCategory || (parentTodo ? parentTodo.taskCategory : 'homework'),
+              loopNumber: t.loopNumber || (prog ? prog.currentLoopNumber : 1),
+              targetLoops: t.targetLoops || (parentTodo ? parentTodo.targetLoops : 1),
+              startTime: minutesToTime(slot.start),
+              endTime: minutesToTime(slot.end),
+              type: 'task',
+              status: null,
+              dailyAmount: t.dailyAmount || (prog ? prog.remainingLabel : null),
+              allocatedUnits: t.allocatedUnits || null,
+              rangeStart: t.rangeStart ?? null,
+              rangeEnd: t.rangeEnd ?? null
+            });
+            occupied.push({
+              start: slot.start,
+              end: slot.end,
+              isTask: true,
+              subjectKey
+            });
+            lastSubjectKey = subjectKey;
+          }
+        });
+
+        newSchedule[dateStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+      }
+
+      appState.schedule = newSchedule;
+      focusedEventId = null;
+      saveData();
+      updateUI();
+      scrollToCurrentTime();
+
+      if (isReschedule) {
+        let msg = '進捗状況を引き継ぎ、教科が固まらないよう再スケジュールしました！';
+        if (inheritedProgressSummaries.length > 0) {
+          msg = `過去の進捗（${inheritedProgressSummaries[0]}${inheritedProgressSummaries.length > 1 ? ` 他${inheritedProgressSummaries.length - 1}件` : ''}）を引き継ぎ再構築しました！`;
+        } else if (todayFinishTodoIds.size > 0 || tomorrowTaskCount > 0) {
+          msg = '「今日やり切る / 明日やる」と過去の進捗を反映して再構築しました！';
+        }
+        showToast(msg, 'success');
+      } else {
+        if (inheritedProgressSummaries.length > 0 || preservedCompletedCount > 0) {
+          const detail = inheritedProgressSummaries.length > 0
+            ? `${inheritedProgressSummaries[0]}${inheritedProgressSummaries.length > 1 ? ` 他${inheritedProgressSummaries.length - 1}件` : ''}`
+            : `完了済み ${preservedCompletedCount}件`;
+          showToast(`過去の進捗（${detail}）を引き継ぎ、残り分量でスケジュールを生成しました！`, 'success');
+        } else {
+          showToast('1日に教科が固まらない最適スケジュールを構築しました！', 'success');
+        }
+      }
+    } catch (e) {
+      console.error(e);
+      showToast('構築エラー: ' + e.message, 'error');
+    } finally {
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
   }
 
-  // --- 通知 ---
-  function showToast(msg, type='info') {
+  // --- トースト通知 ---
+  function showToast(msg, type = 'info') {
     const container = document.getElementById('toastContainer');
     const toast = document.createElement('div');
-    let colors = 'bg-slate-800 text-white border-slate-700';
-    let icon = 'fa-circle-info';
-    if (type === 'success') { colors = 'bg-emerald-600 text-white border-emerald-500'; icon = 'fa-circle-check'; }
-    if (type === 'error') { colors = 'bg-red-600 text-white border-red-500'; icon = 'fa-triangle-exclamation'; }
+    const colors = {
+      success: 'bg-emerald-600 text-white',
+      error: 'bg-red-600 text-white',
+      info: 'bg-slate-800 text-white'
+    };
+    const icons = {
+      success: 'fa-check-circle',
+      error: 'fa-circle-exclamation',
+      info: 'fa-circle-info'
+    };
+    toast.className = `${colors[type]} px-4 py-3 rounded-lg shadow-lg flex items-center gap-2 text-xs md:text-sm font-medium toast-enter`;
+    toast.innerHTML = `<i class="fa-solid ${icons[type]}"></i><span>${escapeHtml(msg)}</span>`;
     
-    toast.className = `toast-enter flex items-center gap-3 px-4 py-3 rounded-xl shadow-lg border text-sm font-medium ${colors}`;
-    toast.innerHTML = `<i class="fa-solid ${icon} text-lg flex-shrink-0"></i><span class="leading-snug">${escapeHtml(msg)}</span>`;
     container.appendChild(toast);
+    requestAnimationFrame(() => {
+      toast.classList.remove('toast-enter');
+      toast.classList.add('toast-enter-active');
+    });
 
-    requestAnimationFrame(() => toast.classList.add('toast-enter-active'));
     setTimeout(() => {
-      toast.classList.remove('toast-enter-active'); toast.classList.add('toast-leave-active');
+      toast.classList.remove('toast-enter-active');
+      toast.classList.add('toast-leave-active');
       setTimeout(() => toast.remove(), 300);
-    }, 3800);
+    }, 4500);
   }
   </script>
 </body>
