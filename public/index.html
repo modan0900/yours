@@ -172,7 +172,7 @@
         <!-- 下段：機能グループ -->
         <div class="flex flex-wrap items-center justify-between sm:justify-start xl:justify-end gap-2">
           
-          <!-- グループ1：履歴操作 -->
+          <!-- グループ1：履歴操作 ＆ 通知ステータス -->
           <div class="flex items-center gap-1.5 flex-shrink-0">
             <div class="inline-flex items-center h-9 rounded-lg border border-gray-200 bg-gray-50 p-0.5" role="group" aria-label="履歴操作">
               <button type="button" id="undoBtn" onclick="undoSchedule()" disabled class="h-full px-2.5 rounded-md text-xs font-bold text-gray-400 disabled:cursor-not-allowed enabled:text-gray-700 enabled:hover:bg-white enabled:hover:text-indigo-700 transition-all inline-flex items-center gap-1 whitespace-nowrap" title="前の状態に戻す (Ctrl+Z)">
@@ -185,6 +185,11 @@
                 <i class="fa-solid fa-arrow-right"></i>
               </button>
             </div>
+
+            <button type="button" id="headerNotifyBtn" onclick="handleHeaderNotifyClick()" class="h-9 px-2.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-indigo-50 text-gray-600 text-xs font-bold transition-all inline-flex items-center gap-1.5 whitespace-nowrap" title="タスク開始5分前・開始時刻の通知設定">
+              <i id="headerNotifyIcon" class="fa-solid fa-bell-slash text-gray-400"></i>
+              <span id="headerNotifyLabel" class="hidden sm:inline">通知OFF</span>
+            </button>
           </div>
 
           <div class="hidden sm:block w-[1px] h-5 bg-gray-200"></div>
@@ -674,6 +679,71 @@
           </div>
         </div>
 
+        <!-- タスク開始リマインダー通知設定 -->
+        <div id="notificationSettingsSection" class="space-y-2 pt-3 border-t border-gray-100">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-extrabold text-gray-700 flex items-center gap-1.5">
+              <i class="fa-solid fa-bell text-indigo-500"></i> タスク開始リマインダー通知
+            </h4>
+            <span id="notifyPermissionBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">確認中</span>
+          </div>
+
+          <div class="bg-indigo-50/50 p-3 rounded-lg border border-indigo-200/80 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-xs font-extrabold text-indigo-950">リマインダー通知を有効にする</div>
+                <div class="text-[10px] text-indigo-700">開始5分前・開始時刻にお知らせします</div>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer flex-shrink-0">
+                <input type="checkbox" id="notifyEnabledToggle" onchange="toggleNotificationEnabled(this.checked)" class="sr-only peer">
+                <div class="w-10 h-5 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-indigo-600"></div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-1 gap-1.5 pt-1 border-t border-indigo-200/60 text-xs">
+              <label class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-md border border-indigo-100 cursor-pointer">
+                <span class="font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa-regular fa-clock text-indigo-500"></i> タスク開始 5分前 に通知
+                </span>
+                <input type="checkbox" id="notifyFiveMinToggle" onchange="updateNotificationOption('fiveMinBefore', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+              </label>
+
+              <label class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-md border border-indigo-100 cursor-pointer">
+                <span class="font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-play text-indigo-500 text-[10px]"></i> タスク開始時刻 に通知
+                </span>
+                <input type="checkbox" id="notifyStartTimeToggle" onchange="updateNotificationOption('atStartTime', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+              </label>
+
+              <label class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-md border border-indigo-100 cursor-pointer">
+                <span class="font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-volume-high text-indigo-500"></i> 通知サウンド（チャイム音）
+                </span>
+                <input type="checkbox" id="notifySoundToggle" onchange="updateNotificationOption('soundEnabled', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+              </label>
+
+              <label class="flex items-center justify-between bg-white px-2.5 py-1.5 rounded-md border border-indigo-100 cursor-pointer">
+                <span class="font-bold text-gray-800 flex items-center gap-1.5">
+                  <i class="fa-solid fa-thumbtack text-slate-500"></i> 固定予定・ルーティンも通知する
+                </span>
+                <input type="checkbox" id="notifyFixedToggle" onchange="updateNotificationOption('includeFixed', this.checked)" class="w-4 h-4 accent-indigo-600 rounded">
+              </label>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button type="button" id="requestNotifyPermissionBtn" onclick="requestOSNotificationPermission(true)" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 px-2.5 rounded-md text-xs font-extrabold transition-colors flex items-center justify-center gap-1">
+                <i class="fa-solid fa-bell"></i> 端末の通知を許可
+              </button>
+              <button type="button" onclick="sendTestNotification()" class="bg-white hover:bg-indigo-100 text-indigo-800 border border-indigo-300 py-1.5 px-3 rounded-md text-xs font-extrabold transition-colors flex items-center justify-center gap-1 whitespace-nowrap">
+                <i class="fa-solid fa-paper-plane"></i> テスト通知
+              </button>
+            </div>
+            <p id="notifyHelpNote" class="text-[10px] text-gray-500 leading-relaxed">
+              ※ iPhoneの場合は「ホーム画面に追加」したアプリアイコンから起動するとOS通知が利用できます。
+            </p>
+          </div>
+        </div>
+
         <!-- ワンタップ割り込みボタン設定（最大4つ） -->
         <div id="quickButtonsSettingsSection" class="space-y-2 pt-3 border-t border-gray-100">
           <div class="flex items-center justify-between">
@@ -871,6 +941,7 @@
       await setDoc(doc(db, "users", window.currentUser.uid), {
         tags: state.tags || [],
         quickButtons: state.quickButtons || [],
+        notificationSettings: state.notificationSettings || null,
         routines: state.routines,
         todos: state.todos,
         schedule: state.schedule,
@@ -891,6 +962,13 @@
         }
         if (Array.isArray(data.quickButtons)) {
           appState.quickButtons = data.quickButtons.slice(0, 4);
+        }
+        if (data.notificationSettings && typeof data.notificationSettings === 'object') {
+          appState.notificationSettings = {
+            ...DEFAULT_NOTIFICATION_SETTINGS,
+            ...data.notificationSettings
+          };
+          localStorage.setItem('ai_arch_notification_settings', JSON.stringify(appState.notificationSettings));
         }
         appState.routines = data.routines || [];
         appState.todos = data.todos || [];
@@ -944,10 +1022,20 @@
     return TAG_COLOR_STYLES[colorKey] || TAG_COLOR_STYLES.indigo;
   }
 
+  // --- デフォルトの通知設定 ---
+  const DEFAULT_NOTIFICATION_SETTINGS = {
+    enabled: true,
+    fiveMinBefore: true,
+    atStartTime: true,
+    includeFixed: false,
+    soundEnabled: true
+  };
+
   // --- 状態管理 ---
   let appState = {
     tags: [],
     quickButtons: [],
+    notificationSettings: { ...DEFAULT_NOTIFICATION_SETTINGS },
     routines: [],
     todos: [],
     schedule: {},
@@ -2900,6 +2988,18 @@
       appState.quickButtons = JSON.parse(savedQuickButtonsRaw) || [];
     }
 
+    const savedNotifySettingsRaw = localStorage.getItem('ai_arch_notification_settings');
+    if (savedNotifySettingsRaw) {
+      try {
+        appState.notificationSettings = {
+          ...DEFAULT_NOTIFICATION_SETTINGS,
+          ...JSON.parse(savedNotifySettingsRaw)
+        };
+      } catch (e) {
+        appState.notificationSettings = { ...DEFAULT_NOTIFICATION_SETTINGS };
+      }
+    }
+
     appState.tags = JSON.parse(localStorage.getItem('ai_arch_tags')) || [];
     appState.routines = JSON.parse(localStorage.getItem('ai_arch_routines')) || [];
     appState.todos = JSON.parse(localStorage.getItem('ai_arch_todos')) || [];
@@ -2917,6 +3017,7 @@
     labelsContainer.innerHTML = labelsHtml;
 
     updateUI();
+    initNotificationScheduler();
     
     setTimeout(scrollToCurrentTime, 100);
     setInterval(renderTimeline, 60000);
@@ -3421,6 +3522,7 @@
     archiveTasksToHistory();
     localStorage.setItem('ai_arch_tags', JSON.stringify(appState.tags));
     localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
+    localStorage.setItem('ai_arch_notification_settings', JSON.stringify(appState.notificationSettings));
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
     localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
@@ -3434,6 +3536,7 @@
   function updateUI() {
     renderTagsSidebar();
     renderQuickButtonsUI();
+    renderNotificationSettingsUI();
     renderRoutines();
     renderTodos();
     renderFixedSchedulesSidebar();
@@ -3441,6 +3544,7 @@
     renderTimeline();
     updateRescheduleButtonState();
     updateHistoryButtons();
+    scheduleNextNotificationTimer();
   }
 
   function generateId() { return Math.random().toString(36).substr(2, 9); }
@@ -4731,6 +4835,485 @@
       overlay.classList.add('hidden');
       overlay.classList.remove('flex');
     }
+  }
+
+
+  // =========================================================================
+  // タスク開始リマインダー通知エンジン（開始5分前 ＆ 開始時刻）
+  // =========================================================================
+  let nextNotificationTimeoutId = null;
+  let notificationPollingIntervalId = null;
+
+  function getNotificationSettings() {
+    return {
+      ...DEFAULT_NOTIFICATION_SETTINGS,
+      ...(appState.notificationSettings || {})
+    };
+  }
+
+  function getOSNotificationPermission() {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    return Notification.permission; // 'granted' | 'denied' | 'default'
+  }
+
+  async function requestOSNotificationPermission(showFeedback = true) {
+    const perm = getOSNotificationPermission();
+    if (perm === 'unsupported') {
+      if (showFeedback) {
+        showToast('このブラウザはOS通知に未対応です（画面内バナー・通知音でお知らせします）', 'info');
+      }
+      renderNotificationSettingsUI();
+      return 'unsupported';
+    }
+
+    if (perm === 'granted') {
+      appState.notificationSettings.enabled = true;
+      saveData();
+      renderNotificationSettingsUI();
+      if (showFeedback) {
+        showToast('OS通知はすでに許可されています！', 'success');
+      }
+      return 'granted';
+    }
+
+    if (perm === 'denied') {
+      renderNotificationSettingsUI();
+      if (showFeedback) {
+        showToast('端末の設定で通知がブロックされています。ブラウザ/端末の設定から通知を許可してください', 'error');
+      }
+      return 'denied';
+    }
+
+    try {
+      const result = await Notification.requestPermission();
+      if (result === 'granted') {
+        appState.notificationSettings.enabled = true;
+        saveData();
+        renderNotificationSettingsUI();
+        scheduleNextNotificationTimer();
+        if (showFeedback) {
+          showToast('通知を許可しました！タスク開始5分前と開始時刻にお知らせします', 'success');
+        }
+      } else {
+        renderNotificationSettingsUI();
+        if (showFeedback) {
+          showToast('OS通知は許可されませんでした（画面内通知・通知音は引き続き動作します）', 'info');
+        }
+      }
+      return result;
+    } catch (err) {
+      console.error('Notification permission error:', err);
+      renderNotificationSettingsUI();
+      return 'default';
+    }
+  }
+
+  async function handleHeaderNotifyClick() {
+    const settings = getNotificationSettings();
+    const perm = getOSNotificationPermission();
+
+    if (!settings.enabled) {
+      appState.notificationSettings.enabled = true;
+      saveData();
+      if (perm === 'default') {
+        await requestOSNotificationPermission(true);
+      } else {
+        showToast('タスク開始リマインダー通知をONにしました（開始5分前・開始時刻）', 'success');
+      }
+      renderNotificationSettingsUI();
+      scheduleNextNotificationTimer();
+      return;
+    }
+
+    if (perm === 'default') {
+      await requestOSNotificationPermission(true);
+      return;
+    }
+
+    // すでにONの場合は設定モーダルの通知設定セクションを開く
+    const modal = document.getElementById('settingsModal');
+    if (modal && modal.classList.contains('hidden')) {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    setTimeout(() => {
+      const section = document.getElementById('notificationSettingsSection');
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 50);
+  }
+
+  async function toggleNotificationEnabled(isEnabled) {
+    appState.notificationSettings.enabled = Boolean(isEnabled);
+    saveData();
+    if (isEnabled && getOSNotificationPermission() === 'default') {
+      await requestOSNotificationPermission(true);
+    } else {
+      showToast(isEnabled ? 'タスク通知をONにしました' : 'タスク通知をOFFにしました', 'info');
+    }
+    renderNotificationSettingsUI();
+    scheduleNextNotificationTimer();
+  }
+
+  function updateNotificationOption(key, value) {
+    appState.notificationSettings[key] = Boolean(value);
+    saveData();
+    renderNotificationSettingsUI();
+    scheduleNextNotificationTimer();
+    if (key === 'soundEnabled' && value) {
+      playNotificationChime();
+    }
+  }
+
+  function renderNotificationSettingsUI() {
+    const settings = getNotificationSettings();
+    const perm = getOSNotificationPermission();
+
+    // ヘッダーボタン更新
+    const headerBtn = document.getElementById('headerNotifyBtn');
+    const headerIcon = document.getElementById('headerNotifyIcon');
+    const headerLabel = document.getElementById('headerNotifyLabel');
+
+    if (headerBtn && headerIcon && headerLabel) {
+      if (settings.enabled) {
+        if (perm === 'granted') {
+          headerBtn.className = 'h-9 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50/80 hover:bg-indigo-100 text-indigo-700 text-xs font-extrabold transition-all inline-flex items-center gap-1.5 whitespace-nowrap';
+          headerIcon.className = 'fa-solid fa-bell text-indigo-600';
+          headerLabel.innerText = '通知ON';
+        } else if (perm === 'default') {
+          headerBtn.className = 'h-9 px-2.5 rounded-lg border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-extrabold transition-all inline-flex items-center gap-1.5 whitespace-nowrap';
+          headerIcon.className = 'fa-solid fa-bell text-amber-500';
+          headerLabel.innerText = '通知許可';
+        } else {
+          headerBtn.className = 'h-9 px-2.5 rounded-lg border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-indigo-700 text-xs font-bold transition-all inline-flex items-center gap-1.5 whitespace-nowrap';
+          headerIcon.className = 'fa-solid fa-bell text-indigo-500';
+          headerLabel.innerText = '画面通知';
+        }
+      } else {
+        headerBtn.className = 'h-9 px-2.5 rounded-lg border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-500 text-xs font-bold transition-all inline-flex items-center gap-1.5 whitespace-nowrap';
+        headerIcon.className = 'fa-solid fa-bell-slash text-gray-400';
+        headerLabel.innerText = '通知OFF';
+      }
+    }
+
+    // 設定モーダル内UI更新
+    const enabledToggle = document.getElementById('notifyEnabledToggle');
+    const fiveMinToggle = document.getElementById('notifyFiveMinToggle');
+    const startTimeToggle = document.getElementById('notifyStartTimeToggle');
+    const soundToggle = document.getElementById('notifySoundToggle');
+    const fixedToggle = document.getElementById('notifyFixedToggle');
+    const permBadge = document.getElementById('notifyPermissionBadge');
+    const reqBtn = document.getElementById('requestNotifyPermissionBtn');
+
+    if (enabledToggle) enabledToggle.checked = settings.enabled;
+    if (fiveMinToggle) fiveMinToggle.checked = settings.fiveMinBefore;
+    if (startTimeToggle) startTimeToggle.checked = settings.atStartTime;
+    if (soundToggle) soundToggle.checked = settings.soundEnabled;
+    if (fixedToggle) fixedToggle.checked = settings.includeFixed;
+
+    if (permBadge) {
+      if (perm === 'granted') {
+        permBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        permBadge.innerText = 'OS通知: 許可済み';
+      } else if (perm === 'denied') {
+        permBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-red-100 text-red-700';
+        permBadge.innerText = 'OS通知: ブロック中';
+      } else if (perm === 'default') {
+        permBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+        permBadge.innerText = 'OS通知: 未許可';
+      } else {
+        permBadge.className = 'text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-gray-100 text-gray-600';
+        permBadge.innerText = 'アプリ内通知モード';
+      }
+    }
+
+    if (reqBtn) {
+      if (perm === 'granted') {
+        reqBtn.className = 'flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-1.5 px-2.5 rounded-md text-xs font-extrabold transition-colors flex items-center justify-center gap-1';
+        reqBtn.innerHTML = '<i class="fa-solid fa-circle-check"></i> OS通知は有効です';
+      } else if (perm === 'denied') {
+        reqBtn.className = 'flex-1 bg-gray-400 text-white py-1.5 px-2.5 rounded-md text-xs font-bold flex items-center justify-center gap-1';
+        reqBtn.innerHTML = '<i class="fa-solid fa-ban"></i> 端末設定でブロック中';
+      } else {
+        reqBtn.className = 'flex-1 bg-indigo-600 hover:bg-indigo-700 text-white py-1.5 px-2.5 rounded-md text-xs font-extrabold transition-colors flex items-center justify-center gap-1';
+        reqBtn.innerHTML = '<i class="fa-solid fa-bell"></i> 端末の通知を許可';
+      }
+    }
+  }
+
+  function playNotificationChime() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+
+      const playTone = (freq, startOffset, duration) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(0.18, now + startOffset + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+      };
+
+      // 優しい2音チャイム（E5 -> C5）
+      playTone(659.25, 0.0, 0.35);
+      playTone(523.25, 0.22, 0.55);
+    } catch (e) {
+      // 自動再生制限などで鳴らせない場合は無視
+    }
+  }
+
+  function getNotifiedKeysMap() {
+    try {
+      const raw = localStorage.getItem('ai_arch_notified_keys');
+      const parsed = raw ? JSON.parse(raw) : {};
+      const todayStr = toDateString(new Date());
+      const cleaned = {};
+      Object.keys(parsed).forEach(k => {
+        if (k.startsWith(`${todayStr}_`)) {
+          cleaned[k] = parsed[k];
+        }
+      });
+      return cleaned;
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function markNotificationKeySent(key) {
+    const map = getNotifiedKeysMap();
+    map[key] = Date.now();
+    try {
+      localStorage.setItem('ai_arch_notified_keys', JSON.stringify(map));
+    } catch (e) {}
+  }
+
+  async function dispatchTaskNotification(title, body, uniqueTag) {
+    const settings = getNotificationSettings();
+    if (settings.soundEnabled) {
+      playNotificationChime();
+    }
+
+    // アプリ内トーストでも通知表示
+    showToast(`${title}｜${body}`, 'info');
+
+    // OS / PWA 通知送信
+    if (getOSNotificationPermission() !== 'granted') return;
+
+    const options = {
+      body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: uniqueTag,
+      renotify: true,
+      vibrate: [200, 100, 200],
+      data: { url: '/' }
+    };
+
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        if (reg && typeof reg.showNotification === 'function') {
+          await reg.showNotification(title, options);
+          return;
+        }
+      }
+      const n = new Notification(title, options);
+      n.onclick = () => {
+        window.focus();
+        n.close();
+      };
+    } catch (err) {
+      console.error('OS Notification dispatch error:', err);
+    }
+  }
+
+  function getTodayNotifiableItems(todayStr) {
+    const settings = getNotificationSettings();
+    const list = [];
+
+    (appState.schedule[todayStr] || []).forEach(item => {
+      if (isFixedBlock(item)) {
+        if (settings.includeFixed) {
+          list.push({ ...item, _kind: 'fixed' });
+        }
+        return;
+      }
+      if (isBlockDoneStatus(item.status) || item.status === 'tomorrow') {
+        return;
+      }
+      list.push({ ...item, _kind: 'task' });
+    });
+
+    if (settings.includeFixed) {
+      (appState.routines || []).forEach(r => {
+        if (isRoutineActiveOnDate(r, todayStr)) {
+          list.push({
+            id: `routine_${r.id}`,
+            title: r.name,
+            startTime: r.start,
+            endTime: r.end,
+            _kind: 'routine'
+          });
+        }
+      });
+    }
+
+    return list;
+  }
+
+  function buildDateAtTimeMinutes(dateStr, timeMinutes) {
+    const dt = parseLocalDate(dateStr);
+    const h = Math.floor(timeMinutes / 60);
+    const m = timeMinutes % 60;
+    dt.setHours(h, m, 0, 0);
+    return dt.getTime();
+  }
+
+  function checkTaskNotifications() {
+    const settings = getNotificationSettings();
+    if (!settings.enabled) return;
+    if (!settings.fiveMinBefore && !settings.atStartTime) return;
+
+    const now = new Date();
+    const nowMs = now.getTime();
+    const todayStr = toDateString(now);
+    const items = getTodayNotifiableItems(todayStr);
+    if (items.length === 0) return;
+
+    const sentMap = getNotifiedKeysMap();
+    const WINDOW_MS = 90 * 1000; // 90秒の許容ウィンドウ
+
+    items.forEach(item => {
+      if (!item.startTime) return;
+      const startMin = timeToMinutes(item.startTime);
+      const startMs = buildDateAtTimeMinutes(todayStr, startMin);
+      const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
+
+      const scopeText = item._kind === 'task' ? formatReadableTaskScope(item) : '';
+      const scopeSuffix = scopeText ? `（範囲: ${scopeText}）` : '';
+
+      // 1. 開始5分前通知
+      if (settings.fiveMinBefore) {
+        const key5 = `${todayStr}_${item.id}_${item.startTime}_5min`;
+        if (!sentMap[key5] && nowMs >= fiveMinBeforeMs && nowMs < fiveMinBeforeMs + WINDOW_MS) {
+          markNotificationKeySent(key5);
+          const title = `⏰ まもなく開始（5分前）: ${item.title}`;
+          const body = `あと5分（${item.startTime}〜${item.endTime || ''}）で始まります${scopeSuffix}`;
+          dispatchTaskNotification(title, body, key5);
+        }
+      }
+
+      // 2. 開始時刻通知
+      if (settings.atStartTime) {
+        const keyStart = `${todayStr}_${item.id}_${item.startTime}_start`;
+        if (!sentMap[keyStart] && nowMs >= startMs && nowMs < startMs + WINDOW_MS) {
+          markNotificationKeySent(keyStart);
+          const title = `🚀 タスク開始時刻です: ${item.title}`;
+          const body = `${item.startTime}〜${item.endTime || ''} の予定を始めましょう！${scopeSuffix}`;
+          dispatchTaskNotification(title, body, keyStart);
+        }
+      }
+    });
+  }
+
+  function scheduleNextNotificationTimer() {
+    if (nextNotificationTimeoutId) {
+      clearTimeout(nextNotificationTimeoutId);
+      nextNotificationTimeoutId = null;
+    }
+
+    const settings = getNotificationSettings();
+    if (!settings.enabled) return;
+    if (!settings.fiveMinBefore && !settings.atStartTime) return;
+
+    const now = new Date();
+    const nowMs = now.getTime();
+    const todayStr = toDateString(now);
+    const items = getTodayNotifiableItems(todayStr);
+    const sentMap = getNotifiedKeysMap();
+
+    let earliestTriggerMs = null;
+
+    items.forEach(item => {
+      if (!item.startTime) return;
+      const startMin = timeToMinutes(item.startTime);
+      const startMs = buildDateAtTimeMinutes(todayStr, startMin);
+      const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
+
+      if (settings.fiveMinBefore) {
+        const key5 = `${todayStr}_${item.id}_${item.startTime}_5min`;
+        if (!sentMap[key5] && fiveMinBeforeMs > nowMs) {
+          if (earliestTriggerMs === null || fiveMinBeforeMs < earliestTriggerMs) {
+            earliestTriggerMs = fiveMinBeforeMs;
+          }
+        }
+      }
+
+      if (settings.atStartTime) {
+        const keyStart = `${todayStr}_${item.id}_${item.startTime}_start`;
+        if (!sentMap[keyStart] && startMs > nowMs) {
+          if (earliestTriggerMs === null || startMs < earliestTriggerMs) {
+            earliestTriggerMs = startMs;
+          }
+        }
+      }
+    });
+
+    if (earliestTriggerMs !== null) {
+      const delay = Math.max(500, Math.min(earliestTriggerMs - nowMs + 200, 2147483647));
+      nextNotificationTimeoutId = setTimeout(() => {
+        checkTaskNotifications();
+        scheduleNextNotificationTimer();
+      }, delay);
+    }
+  }
+
+  function initNotificationScheduler() {
+    renderNotificationSettingsUI();
+    checkTaskNotifications();
+    scheduleNextNotificationTimer();
+
+    if (notificationPollingIntervalId) {
+      clearInterval(notificationPollingIntervalId);
+    }
+    notificationPollingIntervalId = setInterval(() => {
+      checkTaskNotifications();
+      scheduleNextNotificationTimer();
+    }, 10000);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        renderNotificationSettingsUI();
+        checkTaskNotifications();
+        scheduleNextNotificationTimer();
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      renderNotificationSettingsUI();
+      checkTaskNotifications();
+      scheduleNextNotificationTimer();
+    });
+  }
+
+  async function sendTestNotification() {
+    if (getOSNotificationPermission() === 'default') {
+      await requestOSNotificationPermission(false);
+    }
+    await dispatchTaskNotification(
+      '🔔 テスト通知（yours）',
+      'タスク開始5分前と開始時刻にこのようなリマインダーが届きます！',
+      `test_notify_${Date.now()}`
+    );
   }
 
   // --- トースト通知システム ---
