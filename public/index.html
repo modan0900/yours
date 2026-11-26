@@ -2,8 +2,15 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>yours - 専属AIパーソナルマネージャー</title>
+  <!-- PWA / スマホアプリ化設定 -->
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#4338ca">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="yours">
+  <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ffffff'/%3E%3Cg transform='translate(64 64) scale(0.75)'%3E%3Cpath fill='%234338ca' d='M184 0c30.9 0 56 25.1 56 56V456c0 30.9-25.1 56-56 56c-28.9 0-52.7-21.9-55.7-50.1c-5.2 1.4-10.7 2.1-16.3 2.1c-35.3 0-64-28.7-64-64c-7.4 1.3-14.6 3.6-21.2 21.2C21.4 367.4 0 338.2 0 304c0-31.9 18.7-59.5 45.8-72.3C37.1 220.8 32 207 32 192c0-30.7 21.6-56.3 50.4-62.6C80.8 123.9 80 118 80 112c0-29.9 20.6-55.1 48.3-62.1C131.3 21.9 155.1 0 184 0zM328 0c28.9 0 52.6 21.9 55.7 49.9c27.8 7 48.3 32.1 48.3 62.1c0 6-.8 11.9-2.4 17.4c28.8 6.2 50.4 31.9 50.4 62.6c0 15-5.1 28.8-13.8 39.7C493.3 244.5 512 272.1 512 304c0 34.2-21.4 63.4-51.6 74.8c2.3 6.6 3.6 13.8 3.6 21.2c0 35.3-28.7 64-64 64c-5.6 0-11.1-.7-16.3-2.1c-3 28.2-26.8 50.1-55.7 50.1c-30.9 0-56-25.1-56-56V56c0-30.9 25.1-56 56-56z'/%3E%3C/g%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -346,228 +353,181 @@
     </div>
   </div>
 
-  <!-- タスク追加・編集モーダル -->
+  <!-- タスク追加・編集モーダル（コンパクト構成） -->
   <div id="todoModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div class="bg-white rounded-xl shadow-2xl w-full max-w-lg max-h-[92vh] flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/80">
-        <div>
-          <h3 class="text-base md:text-lg font-bold text-indigo-950 flex items-center gap-2">
-            <i class="fa-solid fa-list-check text-indigo-600"></i>
-            <span id="todoModalHeading">タグからタスクを追加</span>
-          </h3>
-          <p class="text-[11px] text-indigo-700 mt-0.5 flex items-center gap-1">
-            <i class="fa-solid fa-sparkles text-[10px]"></i>
-            <span>宿題（完遂重視）または学習（周回数＋エビングハウスの忘却曲線）を選択できます</span>
-          </p>
-        </div>
-        <button type="button" onclick="closeTodoModal()" class="text-gray-400 hover:text-gray-600 p-1 text-xl transition-colors">
+    <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50/70">
+        <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
+          <i class="fa-solid fa-list-check text-indigo-600"></i>
+          <span id="todoModalHeading">タスクを追加</span>
+        </h3>
+        <button type="button" onclick="closeTodoModal()" class="text-gray-400 hover:text-gray-600 p-1 text-lg transition-colors">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <div class="p-5 overflow-y-auto space-y-4">
+      <div class="p-4 overflow-y-auto space-y-3">
         <input type="hidden" id="todoEditId" value="">
         <input type="hidden" id="todoSelectedTagId" value="">
 
-        <!-- ステップ1：タスク種別 -->
+        <!-- タスク種別 -->
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1.5">1. タスクの種類を選択 <span class="text-red-500">*</span></label>
-          <div class="grid grid-cols-2 gap-2.5">
+          <label class="block text-xs font-extrabold text-gray-700 mb-1.5">タスク種別</label>
+          <div class="grid grid-cols-2 gap-2">
             <label class="cursor-pointer">
               <input type="radio" name="todoTaskCategory" value="homework" class="hidden peer" onchange="handleTaskCategoryChange()" checked>
-              <div class="p-3 rounded-xl border-2 border-gray-200 bg-white peer-checked:border-amber-500 peer-checked:bg-amber-50/80 transition-all h-full">
-                <div class="flex items-center gap-1.5 font-extrabold text-xs md:text-sm text-gray-800">
-                  <i class="fa-solid fa-file-pen text-amber-600"></i>
-                  <span>宿題</span>
-                </div>
-                <p class="text-[10px] text-gray-600 mt-1 leading-snug">期限までにタスクが<strong>終わることのみを重視</strong>してスケジュールを作成します</p>
+              <div class="py-2 px-3 rounded-lg border border-gray-200 bg-white peer-checked:border-amber-500 peer-checked:bg-amber-50 text-center transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs text-gray-800">
+                <i class="fa-solid fa-file-pen text-amber-600"></i>
+                <span>宿題</span>
               </div>
             </label>
             <label class="cursor-pointer">
               <input type="radio" name="todoTaskCategory" value="study" class="hidden peer" onchange="handleTaskCategoryChange()">
-              <div class="p-3 rounded-xl border-2 border-gray-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-50/80 transition-all h-full">
-                <div class="flex items-center gap-1.5 font-extrabold text-xs md:text-sm text-gray-800">
-                  <i class="fa-solid fa-brain text-indigo-600"></i>
-                  <span>学習</span>
-                </div>
-                <p class="text-[10px] text-gray-600 mt-1 leading-snug">周回数を設定し、<strong>エビングハウスの忘却曲線</strong>に基づいて復習配置します</p>
+              <div class="py-2 px-3 rounded-lg border border-gray-200 bg-white peer-checked:border-indigo-600 peer-checked:bg-indigo-50 text-center transition-all flex items-center justify-center gap-1.5 font-extrabold text-xs text-gray-800">
+                <i class="fa-solid fa-brain text-indigo-600"></i>
+                <span>学習（周回）</span>
               </div>
             </label>
           </div>
         </div>
 
-        <!-- 学習選択時のみ表示：周回数＆エビングハウスの忘却曲線設定 -->
-        <div id="studyLoopConfigBox" class="hidden bg-indigo-50/80 border border-indigo-200 rounded-xl p-3.5 space-y-2.5">
+        <!-- 学習選択時のみ表示：周回数設定 -->
+        <div id="studyLoopConfigBox" class="hidden bg-indigo-50/70 border border-indigo-200 rounded-lg p-2.5 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <label class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
-              <i class="fa-solid fa-arrows-spin text-indigo-600"></i>
-              <span>目標周回数（エビングハウスの忘却曲線）</span>
-            </label>
-            <div class="flex items-center gap-1.5">
-              <input type="number" id="todoTargetLoopsInput" min="1" max="15" value="3" oninput="updateTodoCalculationPreview()" class="w-16 px-2 py-1 border border-indigo-300 rounded-lg text-sm font-black text-center text-indigo-900 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
-              <span class="text-xs font-extrabold text-indigo-900">周</span>
+            <span class="text-xs font-extrabold text-indigo-950 flex items-center gap-1.5">
+              <i class="fa-solid fa-arrows-spin text-indigo-600"></i> 目標周回数
+            </span>
+            <div class="flex items-center gap-1">
+              <input type="number" id="todoTargetLoopsInput" min="1" max="15" value="3" oninput="updateTodoCalculationPreview()" class="w-14 px-1.5 py-1 border border-indigo-300 rounded-md text-xs font-black text-center text-indigo-900 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-xs font-bold text-indigo-900">周</span>
             </div>
           </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span class="text-[11px] text-indigo-700 font-bold">おすすめ周回:</span>
-            <button type="button" onclick="setStudyLoopsPreset(2)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">2周（基本定着）</button>
-            <button type="button" onclick="setStudyLoopsPreset(3)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">3周（標準反復）</button>
-            <button type="button" onclick="setStudyLoopsPreset(4)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">4周（試験対策）</button>
-            <button type="button" onclick="setStudyLoopsPreset(5)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">5周（完全記憶）</button>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="setStudyLoopsPreset(2)" class="flex-1 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">2周</button>
+            <button type="button" onclick="setStudyLoopsPreset(3)" class="flex-1 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">3周</button>
+            <button type="button" onclick="setStudyLoopsPreset(4)" class="flex-1 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">4周</button>
+            <button type="button" onclick="setStudyLoopsPreset(5)" class="flex-1 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-indigo-200 rounded text-indigo-900">5周</button>
           </div>
-          <div id="forgettingCurvePreviewText" class="text-[11px] text-indigo-900 bg-white/90 border border-indigo-100 rounded-lg p-2.5 leading-relaxed"></div>
         </div>
 
-        <!-- ステップ2：タグ選択 -->
+        <!-- タグ選択 -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-bold text-gray-700">2. タグを選択 <span class="text-red-500">*</span></label>
-            <button type="button" onclick="openTagModalFromTodoModal()" class="text-[11px] font-extrabold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
-              <i class="fa-solid fa-plus-circle"></i> 新しいタグを作成
+            <label class="text-xs font-extrabold text-gray-700">タグ</label>
+            <button type="button" onclick="openTagModalFromTodoModal()" class="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 flex items-center gap-1">
+              <i class="fa-solid fa-plus"></i> 新規タグ
             </button>
           </div>
-          <div id="todoTagSelectorGrid" class="grid grid-cols-2 gap-2 max-h-36 overflow-y-auto p-0.5"></div>
+          <div id="todoTagSelectorGrid" class="grid grid-cols-2 gap-1.5 max-h-28 overflow-y-auto p-0.5"></div>
         </div>
 
-        <!-- ステップ3：自由な範囲設定 -->
-        <div class="bg-gray-50 border border-gray-200 rounded-xl p-3.5 space-y-3">
-          <div class="flex items-center justify-between flex-wrap gap-1.5">
-            <label class="text-xs font-bold text-gray-800">3. 範囲・分量を自由に設定 <span class="text-red-500">*</span></label>
-            <div class="inline-flex rounded-lg border border-gray-200 bg-white p-0.5 text-[11px] font-bold">
-              <button type="button" id="amountModeRangeBtn" onclick="setTodoAmountInputMode('range')" class="px-2 py-1 rounded-md bg-indigo-600 text-white transition-all">範囲指定</button>
-              <button type="button" id="amountModeCountBtn" onclick="setTodoAmountInputMode('count')" class="px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 transition-all">数量指定</button>
-              <button type="button" id="amountModeCustomBtn" onclick="setTodoAmountInputMode('custom')" class="px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 transition-all">自由記述</button>
+        <!-- 範囲・分量 -->
+        <div class="bg-gray-50 border border-gray-200 rounded-lg p-2.5 space-y-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <label class="text-xs font-extrabold text-gray-700">範囲・分量</label>
+            <div class="inline-flex rounded-md border border-gray-200 bg-white p-0.5 text-[11px] font-bold">
+              <button type="button" id="amountModeRangeBtn" onclick="setTodoAmountInputMode('range')" class="px-2 py-0.5 rounded bg-indigo-600 text-white transition-all">範囲</button>
+              <button type="button" id="amountModeCountBtn" onclick="setTodoAmountInputMode('count')" class="px-2 py-0.5 rounded text-gray-600 hover:text-gray-900 transition-all">数量</button>
+              <button type="button" id="amountModeCustomBtn" onclick="setTodoAmountInputMode('custom')" class="px-2 py-0.5 rounded text-gray-600 hover:text-gray-900 transition-all">自由</button>
             </div>
           </div>
 
           <!-- モードA：範囲指定 -->
-          <div id="todoAmountRangeBox" class="space-y-2">
-            <div class="grid grid-cols-12 gap-2 items-end">
-              <div class="col-span-3">
-                <span class="block text-[10px] font-bold text-gray-500 mb-0.5">接頭辞(任意)</span>
-                <input type="text" id="todoRangePrefixInput" value="" placeholder="例: p. / No." oninput="updateTodoCalculationPreview()" class="w-full px-2 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-bold text-gray-700 outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
-              <div class="col-span-3">
-                <span class="block text-[10px] font-bold text-gray-500 mb-0.5">開始</span>
-                <input type="number" id="todoStartUnitInput" min="1" max="99999" value="1" oninput="updateTodoCalculationPreview()" class="w-full px-2 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-black text-gray-800 text-center outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
-              <div class="col-span-1 text-center pb-2 text-gray-400 font-bold">〜</div>
-              <div class="col-span-3">
-                <span class="block text-[10px] font-bold text-gray-500 mb-0.5">終了</span>
-                <input type="number" id="todoEndUnitInput" min="1" max="99999" value="30" oninput="updateTodoCalculationPreview()" class="w-full px-2 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-black text-gray-800 text-center outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
-              <div class="col-span-2">
-                <span class="block text-[10px] font-bold text-gray-500 mb-0.5">単位</span>
-                <input type="text" id="todoRangeUnitLabelInput" value="ページ" oninput="updateTodoCalculationPreview()" class="w-full px-1.5 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-bold text-indigo-800 text-center outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
+          <div id="todoAmountRangeBox" class="space-y-1.5">
+            <div class="grid grid-cols-12 gap-1.5 items-center">
+              <input type="text" id="todoRangePrefixInput" value="" placeholder="接頭辞" oninput="updateTodoCalculationPreview()" class="col-span-3 px-2 py-1.5 bg-white border border-gray-300 rounded-md text-xs font-bold text-gray-700 outline-none focus:ring-2 focus:ring-indigo-500">
+              <input type="number" id="todoStartUnitInput" min="1" max="99999" value="1" oninput="updateTodoCalculationPreview()" class="col-span-3 px-1.5 py-1.5 bg-white border border-gray-300 rounded-md text-xs font-black text-gray-800 text-center outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="col-span-1 text-center text-gray-400 font-bold text-xs">〜</span>
+              <input type="number" id="todoEndUnitInput" min="1" max="99999" value="30" oninput="updateTodoCalculationPreview()" class="col-span-3 px-1.5 py-1.5 bg-white border border-gray-300 rounded-md text-xs font-black text-gray-800 text-center outline-none focus:ring-2 focus:ring-indigo-500">
+              <input type="text" id="todoRangeUnitLabelInput" value="ページ" oninput="updateTodoCalculationPreview()" class="col-span-2 px-1 py-1.5 bg-white border border-gray-300 rounded-md text-xs font-bold text-indigo-800 text-center outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] text-gray-500 font-bold">終了に足す:</span>
-              <button type="button" onclick="setRangeUnitsFromStart(10)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+10</button>
-              <button type="button" onclick="setRangeUnitsFromStart(20)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+20</button>
-              <button type="button" onclick="setRangeUnitsFromStart(30)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+30</button>
-              <button type="button" onclick="setRangeUnitsFromStart(50)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+50</button>
-              <button type="button" onclick="setRangeUnitsFromStart(100)" class="px-2 py-0.5 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+100</button>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="setRangeUnitsFromStart(10)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+10</button>
+              <button type="button" onclick="setRangeUnitsFromStart(20)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+20</button>
+              <button type="button" onclick="setRangeUnitsFromStart(30)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+30</button>
+              <button type="button" onclick="setRangeUnitsFromStart(50)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+50</button>
+              <button type="button" onclick="setRangeUnitsFromStart(100)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">+100</button>
             </div>
           </div>
 
           <!-- モードB：数量指定 -->
-          <div id="todoAmountCountBox" class="hidden space-y-2">
-            <div class="flex items-center gap-2">
-              <input type="number" id="todoUnitCountInput" min="1" max="99999" value="30" oninput="updateTodoCalculationPreview()" class="w-28 px-3 py-2 border border-gray-300 rounded-lg text-base font-black text-center text-indigo-900 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
-              <input type="text" id="todoCountUnitLabelInput" value="ページ" oninput="updateTodoCalculationPreview()" placeholder="単位 (例: 問 / 単語)" class="w-28 px-2.5 py-2 border border-gray-300 rounded-lg text-sm font-bold text-indigo-900 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
-              <span class="text-xs font-bold text-gray-600">分を完了</span>
+          <div id="todoAmountCountBox" class="hidden space-y-1.5">
+            <div class="flex items-center gap-1.5">
+              <input type="number" id="todoUnitCountInput" min="1" max="99999" value="30" oninput="updateTodoCalculationPreview()" class="w-24 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs font-black text-center text-indigo-900 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
+              <input type="text" id="todoCountUnitLabelInput" value="ページ" oninput="updateTodoCalculationPreview()" placeholder="単位" class="flex-1 px-2.5 py-1.5 border border-gray-300 rounded-md text-xs font-bold text-indigo-900 bg-white outline-none focus:ring-2 focus:ring-indigo-500">
             </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span class="text-[11px] text-gray-500 font-bold">クイック量:</span>
-              <button type="button" onclick="setTodoUnitCountPreset(5)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">5</button>
-              <button type="button" onclick="setTodoUnitCountPreset(10)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">10</button>
-              <button type="button" onclick="setTodoUnitCountPreset(20)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">20</button>
-              <button type="button" onclick="setTodoUnitCountPreset(30)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">30</button>
-              <button type="button" onclick="setTodoUnitCountPreset(50)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">50</button>
-              <button type="button" onclick="setTodoUnitCountPreset(100)" class="px-2 py-1 text-[11px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">100</button>
+            <div class="flex items-center gap-1">
+              <button type="button" onclick="setTodoUnitCountPreset(5)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">5</button>
+              <button type="button" onclick="setTodoUnitCountPreset(10)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">10</button>
+              <button type="button" onclick="setTodoUnitCountPreset(20)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">20</button>
+              <button type="button" onclick="setTodoUnitCountPreset(30)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">30</button>
+              <button type="button" onclick="setTodoUnitCountPreset(50)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">50</button>
+              <button type="button" onclick="setTodoUnitCountPreset(100)" class="flex-1 py-0.5 text-[10px] font-bold bg-white hover:bg-indigo-100 border border-gray-200 rounded text-gray-700">100</button>
             </div>
           </div>
 
           <!-- モードC：自由記述 -->
-          <div id="todoAmountCustomBox" class="hidden space-y-2">
-            <div>
-              <span class="block text-[10px] font-bold text-gray-500 mb-0.5">範囲・課題内容（完全自由記述）</span>
-              <input type="text" id="todoCustomScopeTextInput" placeholder="例: 第1章 関数と極限〜第2章 微分法 / プリントNo.1〜5" oninput="updateTodoCalculationPreview()" class="w-full px-3 py-2 bg-white border border-gray-300 rounded-lg text-xs md:text-sm font-bold text-gray-800 outline-none focus:ring-2 focus:ring-indigo-500">
-            </div>
+          <div id="todoAmountCustomBox" class="hidden space-y-1.5">
+            <input type="text" id="todoCustomScopeTextInput" placeholder="例: 第1章〜第2章 / プリントNo.1〜5" oninput="updateTodoCalculationPreview()" class="w-full px-2.5 py-1.5 bg-white border border-gray-300 rounded-md text-xs font-bold text-gray-800 outline-none focus:ring-2 focus:ring-indigo-500">
             <div class="flex items-center gap-2">
-              <div class="flex-1">
-                <span class="block text-[10px] font-bold text-gray-500 mb-0.5">何基準分あるか（分割単位数）</span>
-                <input type="number" id="todoCustomBasisCountInput" min="1" max="999" value="3" oninput="updateTodoCalculationPreview()" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-sm font-black text-center text-indigo-900 outline-none focus:ring-2 focus:ring-indigo-500">
-              </div>
-              <span class="text-xs font-bold text-gray-600 pt-4">× タグの基準時間で自動計算</span>
+              <span class="text-[11px] font-bold text-gray-600 flex-shrink-0">基準数</span>
+              <input type="number" id="todoCustomBasisCountInput" min="1" max="999" value="3" oninput="updateTodoCalculationPreview()" class="w-20 px-2 py-1 bg-white border border-gray-300 rounded-md text-xs font-black text-center text-indigo-900 outline-none focus:ring-2 focus:ring-indigo-500">
+              <span class="text-[11px] text-gray-500">× 基準時間</span>
             </div>
           </div>
 
-          <!-- リアルタイム想定時間プレビュー -->
-          <div id="todoCalcPreviewCard" class="bg-indigo-50/90 border border-indigo-200 rounded-lg p-3 text-xs space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-indigo-900">合計分量・AI想定時間</span>
-              <span id="todoPreviewTotalBadge" class="font-black text-indigo-700 text-sm">-</span>
-            </div>
-            <div id="todoPreviewDetailText" class="text-[11px] text-indigo-800/90 leading-relaxed">
-              タグと範囲を選択すると自動計算されます
-            </div>
+          <!-- 想定時間プレビュー -->
+          <div id="todoCalcPreviewCard" class="flex items-center justify-between bg-indigo-50/80 border border-indigo-200/80 rounded-md px-2.5 py-1.5 text-xs">
+            <span class="font-bold text-indigo-900">想定時間</span>
+            <span id="todoPreviewTotalBadge" class="font-black text-indigo-700">-</span>
           </div>
         </div>
 
-        <!-- ステップ4：期限日 -->
+        <!-- 期限日 -->
         <div>
-          <label class="block text-xs font-bold text-gray-700 mb-1">4. 期限日（いつまでに終わらせる？） <span class="text-red-500">*</span></label>
-          <input type="date" id="todoModalDeadline" onchange="updateTodoCalculationPreview()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-500">
-          <div class="flex items-center gap-1.5 flex-wrap mt-2">
-            <span class="text-[11px] text-gray-500 font-bold">クイック設定:</span>
-            <button type="button" onclick="setTodoDeadlineOffset(0)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">今日</button>
-            <button type="button" onclick="setTodoDeadlineOffset(1)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">明日</button>
-            <button type="button" onclick="setTodoDeadlineOffset(3)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">3日後</button>
-            <button type="button" onclick="setTodoDeadlineOffset(7)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">1週間後</button>
-            <button type="button" onclick="setTodoDeadlineOffset(14)" class="px-2 py-1 text-[11px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">2週間後</button>
+          <label class="block text-xs font-extrabold text-gray-700 mb-1">期限日</label>
+          <input type="date" id="todoModalDeadline" onchange="updateTodoCalculationPreview()" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-lg text-xs font-bold text-indigo-950 outline-none focus:ring-2 focus:ring-indigo-500">
+          <div class="flex items-center gap-1 mt-1.5">
+            <button type="button" onclick="setTodoDeadlineOffset(0)" class="flex-1 py-1 text-[10px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">今日</button>
+            <button type="button" onclick="setTodoDeadlineOffset(1)" class="flex-1 py-1 text-[10px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">明日</button>
+            <button type="button" onclick="setTodoDeadlineOffset(3)" class="flex-1 py-1 text-[10px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">3日後</button>
+            <button type="button" onclick="setTodoDeadlineOffset(7)" class="flex-1 py-1 text-[10px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">1週間後</button>
+            <button type="button" onclick="setTodoDeadlineOffset(14)" class="flex-1 py-1 text-[10px] font-bold bg-gray-100 hover:bg-indigo-100 hover:text-indigo-800 rounded text-gray-700">2週間後</button>
           </div>
         </div>
 
-        <!-- 優先度＆補足メモ -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- 優先度＆メモ -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1.5">優先度</label>
-            <div class="grid grid-cols-3 gap-1.5">
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">優先度</label>
+            <div class="grid grid-cols-3 gap-1">
               <label class="cursor-pointer">
                 <input type="radio" name="todoModalPriority" value="high" class="hidden peer">
-                <div class="py-2 px-1 rounded-lg border border-gray-200 bg-red-50/50 text-red-900 peer-checked:border-red-500 peer-checked:bg-red-100 text-center text-xs font-bold transition-all">
-                  高
-                </div>
+                <div class="py-1.5 rounded-md border border-gray-200 bg-red-50/50 text-red-900 peer-checked:border-red-500 peer-checked:bg-red-100 text-center text-xs font-bold transition-all">高</div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="todoModalPriority" value="normal" class="hidden peer" checked>
-                <div class="py-2 px-1 rounded-lg border border-gray-200 bg-indigo-50/50 text-indigo-900 peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-center text-xs font-bold transition-all">
-                  標準
-                </div>
+                <div class="py-1.5 rounded-md border border-gray-200 bg-indigo-50/50 text-indigo-900 peer-checked:border-indigo-600 peer-checked:bg-indigo-100 text-center text-xs font-bold transition-all">標準</div>
               </label>
               <label class="cursor-pointer">
                 <input type="radio" name="todoModalPriority" value="low" class="hidden peer">
-                <div class="py-2 px-1 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 peer-checked:border-gray-600 peer-checked:bg-gray-200 text-center text-xs font-bold transition-all">
-                  低め
-                </div>
+                <div class="py-1.5 rounded-md border border-gray-200 bg-gray-50 text-gray-700 peer-checked:border-gray-600 peer-checked:bg-gray-200 text-center text-xs font-bold transition-all">低</div>
               </label>
             </div>
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-gray-700 mb-1.5">補足メモ（任意）</label>
-            <input type="text" id="todoModalMemo" placeholder="例: 提出用ノートに記入・演習問題" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs outline-none focus:ring-2 focus:ring-indigo-500">
+            <label class="block text-xs font-extrabold text-gray-700 mb-1">メモ（任意）</label>
+            <input type="text" id="todoModalMemo" placeholder="メモを入力" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-md text-xs outline-none focus:ring-2 focus:ring-indigo-500">
           </div>
         </div>
       </div>
 
-      <div class="px-6 py-3.5 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
-        <button type="button" onclick="closeTodoModal()" class="px-4 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold">
+      <div class="px-4 py-3 border-t border-gray-200 bg-gray-50 flex justify-end gap-2">
+        <button type="button" onclick="closeTodoModal()" class="px-3.5 py-1.5 rounded-lg border border-gray-300 bg-white hover:bg-gray-100 text-gray-700 text-xs font-bold">
           キャンセル
         </button>
-        <button type="button" onclick="saveTodoFromModal()" id="todoModalSubmitBtn" class="px-5 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-extrabold shadow-sm flex items-center gap-1.5">
+        <button type="button" onclick="saveTodoFromModal()" id="todoModalSubmitBtn" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm flex items-center gap-1.5">
           <i class="fa-solid fa-check"></i> <span id="todoModalSubmitText">タスクを追加</span>
         </button>
       </div>
@@ -2361,8 +2321,8 @@
     const countBox = document.getElementById('todoAmountCountBox');
     const customBox = document.getElementById('todoAmountCustomBox');
 
-    const activeCls = 'px-2 py-1 rounded-md bg-indigo-600 text-white transition-all';
-    const inactiveCls = 'px-2 py-1 rounded-md text-gray-600 hover:text-gray-900 transition-all';
+    const activeCls = 'px-2 py-0.5 rounded bg-indigo-600 text-white transition-all';
+    const inactiveCls = 'px-2 py-0.5 rounded text-gray-600 hover:text-gray-900 transition-all';
 
     rangeBtn.className = mode === 'range' ? activeCls : inactiveCls;
     countBtn.className = mode === 'count' ? activeCls : inactiveCls;
@@ -2450,8 +2410,6 @@
     const rawTag = (appState.tags || []).find(tg => tg.id === selectedTagId);
     const tag = rawTag ? normalizeTag(rawTag) : null;
     const badgeEl = document.getElementById('todoPreviewTotalBadge');
-    const detailEl = document.getElementById('todoPreviewDetailText');
-    const curvePreviewEl = document.getElementById('forgettingCurvePreviewText');
 
     const taskCategory = document.querySelector('input[name="todoTaskCategory"]:checked')?.value || 'homework';
     const targetLoops = taskCategory === 'study'
@@ -2459,31 +2417,20 @@
       : 1;
 
     if (!tag) {
-      badgeEl.innerText = 'タグ未選択';
-      detailEl.innerText = '上のリストからタグを選択してください。';
+      if (badgeEl) badgeEl.innerText = 'タグ未選択';
       return;
     }
 
     let units = 1;
-    let scopeStr = '';
-    let unitLabel = tag.unitLabel;
-
     if (todoAmountInputMode === 'range') {
-      const pref = document.getElementById('todoRangePrefixInput').value.trim();
       const s = Math.max(1, parseInt(document.getElementById('todoStartUnitInput').value, 10) || 1);
       const e = Math.max(s, parseInt(document.getElementById('todoEndUnitInput').value, 10) || s);
-      unitLabel = document.getElementById('todoRangeUnitLabelInput').value.trim() || tag.unitLabel;
       units = e - s + 1;
-      scopeStr = formatDailyScopeLabel('range', pref, unitLabel, s, e, units, '');
     } else if (todoAmountInputMode === 'count') {
       units = Math.max(1, parseInt(document.getElementById('todoUnitCountInput').value, 10) || 1);
-      unitLabel = document.getElementById('todoCountUnitLabelInput').value.trim() || tag.unitLabel;
-      scopeStr = formatDailyScopeLabel('count', '', unitLabel, 1, units, units, '');
     } else {
-      const customText = document.getElementById('todoCustomScopeTextInput').value.trim() || '自由記述範囲';
       const basisCount = Math.max(1, parseInt(document.getElementById('todoCustomBasisCountInput').value, 10) || 1);
       units = basisCount * tag.unitsPerBasis;
-      scopeStr = `${customText}（${basisCount} × ${tag.unitBasisText}）`;
     }
 
     const analyticsMap = computeTagAnalyticsMap();
@@ -2503,33 +2450,10 @@
       curveSteps.forEach(st => {
         totalStudyMins += Math.round(units * effectiveMinsPerUnit * st.timeMultiplier);
       });
-
-      badgeEl.innerText = `${targetLoops}周 / 合計約${formatMinutesHuman(totalStudyMins)}`;
-      detailEl.innerHTML = `
-        <div>範囲: <strong>${escapeHtml(scopeStr)}</strong> × <strong>${targetLoops}周</strong>（${daysCount}日間・休日空き時間比例配分）</div>
-        <div class="text-indigo-700 font-bold mt-0.5">単元分割＋エビングハウスの忘却曲線に基づき、1日に1教科が固まらないよう分散配置します</div>
-      `;
-
-      if (curvePreviewEl) {
-        const stepsHtml = curveSteps.map(st => {
-          const loopMins = Math.round(units * effectiveMinsPerUnit * st.timeMultiplier);
-          return `<div class="flex items-center justify-between py-0.5 border-b border-indigo-50 last:border-none">
-            <span class="font-extrabold text-indigo-950">${st.loop}周目（${st.offsetDays === 0 ? '初回学習' : `初回+${st.offsetDays}日後目安`}）</span>
-            <span class="text-indigo-700">${escapeHtml(st.label)} / 約${formatMinutesHuman(loopMins)}</span>
-          </div>`;
-        }).join('');
-        curvePreviewEl.innerHTML = `<div class="font-bold text-indigo-800 mb-1"><i class="fa-solid fa-chart-area mr-1"></i>忘却曲線復習タイミング設計（全${targetLoops}周）:</div>${stepsHtml}`;
-      }
+      if (badgeEl) badgeEl.innerText = `${targetLoops}周 / 約${formatMinutesHuman(totalStudyMins)}`;
     } else {
       const totalMins = Math.round(units * effectiveMinsPerUnit);
-      const dailyUnits = Math.max(1, Math.round((units / daysCount) * 10) / 10);
-      const dailyMins = Math.max(15, Math.round((totalMins / daysCount) / 5) * 5);
-
-      badgeEl.innerText = `宿題 / 約${formatMinutesHuman(totalMins)}`;
-      detailEl.innerHTML = `
-        <div>範囲: <strong>${escapeHtml(scopeStr)}</strong> ｜ ${daysCount}日間で<strong>必ず終わるよう</strong>空き時間比例配分（平均 約${dailyUnits}${escapeHtml(unitLabel)}・約${dailyMins}分/日）</div>
-        <div class="text-amber-800 font-bold mt-0.5">※宿題モード：復習周回は行わず、期限日(${effDeadline})までに100%終わることのみを重視します</div>
-      `;
+      if (badgeEl) badgeEl.innerText = `約${formatMinutesHuman(totalMins)}`;
     }
   }
 
@@ -2581,7 +2505,7 @@
         if (prioRadio) prioRadio.checked = true;
       }
     } else {
-      headingEl.innerText = 'タグからタスクを追加';
+      headingEl.innerText = 'タスクを追加';
       submitText.innerText = 'タスクを追加';
       editIdInput.value = '';
       const defaultTagId = preselectTagId || (appState.tags[0]?.id || '');
@@ -4293,9 +4217,10 @@
         horizonDates.push(addDaysToDateStr(todayStr, i));
       }
 
+      archiveTasksToHistory();
       pushHistoryState();
 
-      // 1. 既存の固定スケジュールと「完了・早期・超過」済みブロックを保護し、未完了ブロックは差し引き後の残り範囲で再構築するためクリア
+      // 1. 既存の固定スケジュールのみを保護し、完了・早期・超過のステータスのタスクや未完了ブロックはスケジュール上から削除して残り範囲を再構築
       const preservedByDate = {};
       const todayFinishCarryovers = [];
 
@@ -4308,7 +4233,7 @@
             return;
           }
           if (isBlockDoneStatus(item.status)) {
-            preservedByDate[dStr].push({ ...item });
+            // 完了・早期・超過のステータスのタスクはスケジュール上から削除する
             return;
           }
           if (dStr === todayStr && item.status === 'today_finish') {
@@ -4747,10 +4672,19 @@
         });
       });
 
-      // 5. スケジュール状態へ反映
+      // 5. スケジュール状態へ反映（全日程において完了・早期・超過のステータスのタスクをスケジュール上から削除）
       for (const dStr of Object.keys(appState.schedule)) {
         if (dStr >= todayStr && !preservedByDate[dStr]) {
           delete appState.schedule[dStr];
+        } else if (Array.isArray(appState.schedule[dStr])) {
+          const remainingPastItems = appState.schedule[dStr].filter(
+            item => isFixedBlock(item) || !isBlockDoneStatus(item.status)
+          );
+          if (remainingPastItems.length > 0) {
+            appState.schedule[dStr] = remainingPastItems;
+          } else {
+            delete appState.schedule[dStr];
+          }
         }
       }
 
@@ -4774,7 +4708,7 @@
       if (deductedDoneBlocksCount > 0 || hasProgressOrExisting) {
         const parts = [];
         if (deductedDoneBlocksCount > 0) {
-          parts.push(`完了・早期・超過の進捗（${deductedDoneBlocksCount}件分）を差し引き、残り範囲を前詰めでリスケジュールしました！`);
+          parts.push(`完了・早期・超過のタスク（${deductedDoneBlocksCount}件）をスケジュール上から削除し、残り範囲を前詰めで再構築しました！`);
         } else {
           parts.push(`合計 ${totalScheduledBlocks}件 のスケジュールを前詰めで再構築しました！`);
         }
@@ -4826,6 +4760,15 @@
       setTimeout(() => toast.remove(), 300);
     }, 3500);
   }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('/sw.js').catch((err) => {
+          console.error('ServiceWorker registration failed:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
