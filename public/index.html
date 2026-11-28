@@ -6,7 +6,7 @@
   <title>yours - 専属AIパーソナルマネージャー</title>
   <!-- PWA / スマホアプリ化設定 -->
   <link rel="manifest" href="/manifest.json">
-  <meta name="theme-color" content="#4338ca">
+  <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="yours">
@@ -15,6 +15,51 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
+  html, body {
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .safe-header {
+    padding-top: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+  }
+  @media (min-width: 768px) {
+    .safe-header {
+      padding-left: calc(1.5rem + env(safe-area-inset-left, 0px));
+      padding-right: calc(1.5rem + env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .safe-sidebar {
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+  }
+  @media (min-width: 768px) {
+    .safe-sidebar {
+      padding-top: calc(1.25rem + env(safe-area-inset-top, 0px));
+      padding-left: calc(1.25rem + env(safe-area-inset-left, 0px));
+    }
+  }
+
+  .safe-modal-wrap {
+    padding-top: calc(1rem + env(safe-area-inset-top, 0px));
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    padding-left: calc(1rem + env(safe-area-inset-left, 0px));
+    padding-right: calc(1rem + env(safe-area-inset-right, 0px));
+  }
+
+  .safe-toast {
+    bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
   ::-webkit-scrollbar { width: 5px; height: 5px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
@@ -49,13 +94,13 @@
   .qb-icon-rb:checked + div { background-color: #fff7ed; border-color: #f97316; color: #c2410c; }
   </style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex bg-gray-50 text-slate-800 font-sans">
+<body class="h-[100dvh] w-screen overflow-hidden flex bg-white text-slate-800 font-sans">
 
   <!-- モバイル用 サイドバー背景 -->
   <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-gray-900/50 z-30 hidden md:hidden transition-opacity"></div>
 
   <!-- 左サイドバー -->
-  <aside id="sidebar" class="fixed md:relative z-40 w-[88%] max-w-[360px] md:w-80 flex-shrink-0 h-full overflow-y-auto bg-white border-r border-gray-200 flex flex-col p-4 md:p-5 space-y-4 shadow-2xl md:shadow-sm transition-transform duration-300 transform -translate-x-full md:translate-x-0">
+  <aside id="sidebar" class="safe-sidebar fixed top-0 bottom-0 left-0 md:relative z-40 w-[88%] max-w-[360px] md:w-80 flex-shrink-0 h-[100dvh] overflow-y-auto bg-white border-r border-gray-200 flex flex-col pr-4 md:pr-5 space-y-4 shadow-2xl md:shadow-sm transition-transform duration-300 transform -translate-x-full md:translate-x-0">
     <div class="border-b border-gray-100 pb-3 flex justify-between items-start">
       <div>
         <div class="flex items-center gap-1.5 flex-wrap">
@@ -103,9 +148,9 @@
         <span id="todoCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0件</span>
       </div>
 
-      <div id="todosList" class="space-y-2 max-h-52 overflow-y-auto pr-1"></div>
+      <div id="todosList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
 
-      <button type="button" onclick="openTodoModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2.5 px-3 rounded-lg font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
+      <button type="button" onclick="openTodoModal()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white py-2 px-3 rounded-lg font-bold text-xs md:text-sm transition-all flex items-center justify-center gap-2 shadow-sm">
         <i class="fa-solid fa-plus"></i> タグからタスクを追加
       </button>
     </div>
@@ -144,7 +189,7 @@
 
   <!-- 右側メインエリア -->
   <main id="mainArea" class="flex-1 h-full flex flex-col bg-gray-50 relative overflow-hidden w-full">
-    <header class="border-b border-gray-200 bg-white px-4 md:px-6 py-3 flex-shrink-0 z-10 shadow-sm">
+    <header class="safe-header border-b border-gray-200 bg-white pb-3 flex-shrink-0 z-20 shadow-sm relative">
       <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-2.5">
         
         <!-- 上段：日付表示 ＋ 狭い画面用AIスケジュール構築ボタン -->
@@ -229,7 +274,7 @@
     </div>
 
     <!-- 24時間 縦型タイムライン -->
-    <div class="flex-1 overflow-y-auto relative scroll-smooth" id="timelineScroll">
+    <div class="flex-1 overflow-y-auto relative scroll-smooth pb-[env(safe-area-inset-bottom,0px)]" id="timelineScroll">
       <div class="timeline-grid w-full relative cursor-cell" id="timelineContainer" onclick="handleTimelineBlankClick(event)" title="空き時間をクリックするとその時刻から固定スケジュールを作成できます">
         <div id="timeLabels" class="absolute left-0 top-0 bottom-0 w-12 md:w-16 border-r border-gray-200 bg-white/50 z-0 pointer-events-none"></div>
         <div id="currentTimeLine" class="absolute left-12 md:left-16 right-0 h-[2px] bg-red-500 z-30 hidden pointer-events-none flex items-center">
@@ -241,7 +286,7 @@
   </main>
 
   <!-- タグ作成・編集モーダル -->
-  <div id="tagModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-[55] hidden items-center justify-center p-4">
+  <div id="tagModal" class="safe-modal-wrap fixed inset-0 bg-gray-900/50 z-[55] hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[92vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-indigo-50/90">
         <div>
@@ -359,7 +404,7 @@
   </div>
 
   <!-- タスク追加・編集モーダル（コンパクト構成） -->
-  <div id="todoModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="todoModal" class="safe-modal-wrap fixed inset-0 bg-gray-900/50 z-50 hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50/70">
         <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
@@ -540,7 +585,7 @@
   </div>
 
   <!-- 手動固定スケジュール作成・編集モーダル -->
-  <div id="manualEventModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="manualEventModal" class="safe-modal-wrap fixed inset-0 bg-gray-900/50 z-50 hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-slate-100/90">
         <div>
@@ -627,7 +672,7 @@
   </div>
 
   <!-- 設定モーダル（コンパクト構成） -->
-  <div id="settingsModal" class="fixed inset-0 bg-gray-900/50 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+  <div id="settingsModal" class="safe-modal-wrap fixed inset-0 bg-gray-900/50 z-50 hidden items-center justify-center">
     <div class="bg-white rounded-xl shadow-2xl w-full max-w-md max-h-[88vh] flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-gray-100 flex justify-between items-center bg-gray-50/70">
         <h3 class="text-base font-bold text-gray-800 flex items-center gap-2">
@@ -852,7 +897,7 @@
   </div>
 
   <!-- トースト通知コンテナ -->
-  <div id="toastContainer" class="fixed bottom-6 left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-6 flex flex-col gap-2 z-[60] pointer-events-none w-[90%] md:w-auto max-w-sm"></div>
+  <div id="toastContainer" class="safe-toast fixed left-1/2 -translate-x-1/2 md:translate-x-0 md:left-auto md:right-6 flex flex-col gap-2 z-[60] pointer-events-none w-[90%] md:w-auto max-w-sm"></div>
 
   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -3817,8 +3862,10 @@
       const target = parseLocalDate(t.deadline);
       target.setHours(0,0,0,0);
       const daysLeft = Math.ceil((target - now) / (1000 * 60 * 60 * 24));
-      const daysText = daysLeft >= 0 ? `残り${daysLeft}日` : '期限切れ';
-      const color = daysLeft < 2 ? 'text-red-600 font-bold' : 'text-indigo-600';
+      const daysText = daysLeft > 0 ? `あと${daysLeft}日` : (daysLeft === 0 ? '今日まで' : '期限切れ');
+      const deadlineBadgeClass = daysLeft < 0
+        ? 'bg-red-100 text-red-700 border-red-200'
+        : (daysLeft <= 1 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-600 border-slate-200');
 
       const tag = (appState.tags || []).find(tg => tg.id === t.tagId);
       const tagStyle = getTagColorStyle(tag ? tag.color : 'indigo');
@@ -3827,40 +3874,45 @@
       const targetLoops = taskCategory === 'study' ? Math.max(1, parseInt(t.targetLoops, 10) || 3) : 1;
 
       const catBadge = taskCategory === 'study'
-        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 border border-indigo-200 whitespace-nowrap"><i class="fa-solid fa-arrows-spin mr-0.5"></i>学習・${targetLoops}周</span>`
-        : `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 border border-amber-200 whitespace-nowrap"><i class="fa-solid fa-file-pen mr-0.5"></i>宿題</span>`;
+        ? `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-indigo-100 text-indigo-800 whitespace-nowrap flex-shrink-0">学習${targetLoops}周</span>`
+        : `<span class="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 whitespace-nowrap flex-shrink-0">宿題</span>`;
 
       const prog = progressMap[t.id];
       const totalUnitsAcross = prog ? prog.totalUnitsAcrossLoops : (t.totalUnits || t.totalPages || 1);
       const doneUnits = prog ? prog.completedTotalUnits : 0;
       const pct = totalUnitsAcross > 0 ? Math.min(100, Math.round((doneUnits / totalUnitsAcross) * 100)) : 0;
       const remLabel = prog ? prog.remainingLabel : (t.scopeLabel || '');
+      const barFillClass = taskCategory === 'study'
+        ? 'bg-gradient-to-r from-indigo-500 to-indigo-600'
+        : 'bg-gradient-to-r from-amber-500 to-orange-500';
+      const pctTextClass = taskCategory === 'study' ? 'text-indigo-700' : 'text-amber-700';
 
       return `
-      <div class="bg-white p-2.5 rounded-lg border border-indigo-100 shadow-2xs text-xs space-y-1.5">
-        <div class="flex justify-between items-start gap-1">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1 flex-wrap mb-0.5">
-              ${catBadge}
-              <span class="w-2 h-2 rounded-full ${tagStyle.dot} flex-shrink-0"></span>
-              <span class="font-extrabold text-gray-800 truncate text-xs">${escapeHtml(t.title)}</span>
-            </div>
-            <div class="text-[11px] font-bold text-indigo-800 truncate">${escapeHtml(t.scopeLabel || remLabel)}</div>
+      <div class="bg-white px-2.5 py-2 rounded-lg border border-gray-200/90 hover:border-indigo-300 shadow-2xs transition-colors space-y-1.5">
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 min-w-0 flex-1">
+            <span class="w-2.5 h-2.5 rounded-full ${tagStyle.dot} flex-shrink-0"></span>
+            <span class="font-extrabold text-gray-800 truncate text-xs" title="${escapeHtml(t.title)}">${escapeHtml(t.title)}</span>
+            ${catBadge}
           </div>
-          <div class="flex items-center gap-0.5 flex-shrink-0">
-            <button onclick="openTodoModal('${t.id}')" class="text-gray-400 hover:text-indigo-600 p-1 text-xs" title="タスクを編集"><i class="fa-solid fa-pen"></i></button>
-            <button onclick="deleteTodo('${t.id}')" class="text-red-400 hover:text-red-600 p-1 text-xs" title="削除"><i class="fa-solid fa-trash-can"></i></button>
+          <div class="flex items-center gap-1 flex-shrink-0">
+            <span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded border ${deadlineBadgeClass} whitespace-nowrap">${daysText}</span>
+            <button onclick="openTodoModal('${t.id}')" class="text-gray-400 hover:text-indigo-600 p-0.5 text-[11px] transition-colors" title="タスクを編集"><i class="fa-solid fa-pen"></i></button>
+            <button onclick="deleteTodo('${t.id}')" class="text-gray-300 hover:text-red-500 p-0.5 text-[11px] transition-colors" title="削除"><i class="fa-solid fa-trash-can"></i></button>
           </div>
         </div>
-        ${t.memo ? `<div class="text-[10px] text-gray-500 truncate"><i class="fa-regular fa-note-sticky mr-1"></i>${escapeHtml(t.memo)}</div>` : ''}
-        <div class="space-y-1">
-          <div class="flex items-center justify-between text-[10px] text-gray-500 font-bold">
-            <span>残り: <strong class="text-indigo-900">${escapeHtml(remLabel)}</strong> (${pct}%)</span>
-            <span class="${color}">${daysText}</span>
+        <div class="flex items-center justify-between gap-2 text-[11px]">
+          <div class="truncate text-gray-600 font-medium">
+            <span class="text-gray-400 font-bold">残り</span>
+            <strong class="text-indigo-950 font-extrabold ml-0.5">${escapeHtml(remLabel)}</strong>
           </div>
-          <div class="w-full h-1.5 bg-gray-100 rounded-full overflow-hidden">
-            <div class="h-full ${taskCategory === 'study' ? 'bg-indigo-500' : 'bg-amber-500'} transition-all" style="width: ${pct}%;"></div>
+          ${t.memo ? `<span class="text-[10px] text-gray-400 truncate max-w-[90px]" title="${escapeHtml(t.memo)}"><i class="fa-regular fa-note-sticky mr-0.5"></i>${escapeHtml(t.memo)}</span>` : ''}
+        </div>
+        <div class="flex items-center gap-2">
+          <div class="flex-1 h-3.5 bg-gray-100 rounded-full overflow-hidden border border-gray-200/80 p-0.5 shadow-inner">
+            <div class="h-full rounded-full ${barFillClass} transition-all duration-300" style="width: ${pct}%;"></div>
           </div>
+          <span class="text-[11px] font-black ${pctTextClass} w-8 text-right tabular-nums flex-shrink-0">${pct}%</span>
         </div>
       </div>
     `}).join('');
@@ -4368,7 +4420,7 @@
       const tomorrowStr = addDaysToDateStr(todayStr, 1);
 
       todayFinishCarryovers.forEach(tfItem => {
-        const minStart = Math.max(8 * 60, currentMinutes + 5);
+        const minStart = Math.max(8 * 60, Math.ceil((currentMinutes + 10) / 5) * 5);
         const slot = findOptimalSlotOnDate(todayStr, minStart, 23 * 60 + 30, tfItem._duration, occupiedByDate[todayStr]);
         if (slot.end <= 23 * 60 + 45) {
           const { _duration, ...cleanItem } = tfItem;
@@ -4452,7 +4504,7 @@
         }
 
         const dayCapacities = candidateDates.map(dStr => {
-          const minS = dStr === todayStr ? Math.max(8 * 60, currentMinutes + 5) : 8 * 60;
+          const minS = dStr === todayStr ? Math.max(8 * 60, Math.ceil((currentMinutes + 10) / 5) * 5) : 8 * 60;
           return getTotalAvailableMinutesForDate(dStr, minS, 23 * 60, occupiedByDate[dStr] || []);
         });
 
@@ -4700,7 +4752,7 @@
         }
 
         interleavedItems.forEach(planItem => {
-          const minStart = dStr === todayStr ? Math.max(8 * 60, currentMinutes + 5) : 8 * 60;
+          const minStart = dStr === todayStr ? Math.max(8 * 60, Math.ceil((currentMinutes + 10) / 5) * 5) : 8 * 60;
           const slot = findOptimalSlotOnDate(
             dStr,
             minStart,
@@ -4805,6 +4857,10 @@
       const completedParentTitles = checkAndCompleteParentTodos();
       focusedEventId = null;
 
+      // スケジュール生成直後に通知が誤爆しないよう基準時刻を記録し、生成時点ですでに経過/直前のトリガーをスキップ登録
+      lastScheduleGeneratedAt = Date.now();
+      acknowledgeTriggersAtGeneration(lastScheduleGeneratedAt);
+
       saveData();
       updateUI();
       scrollToCurrentTime();
@@ -4839,10 +4895,29 @@
 
 
   // =========================================================================
-  // タスク開始リマインダー通知エンジン（開始5分前 ＆ 開始時刻）
+  // タスク開始リマインダー通知エンジン（開始5分前 ＆ 開始時刻・タスク別確実配信）
   // =========================================================================
   let nextNotificationTimeoutId = null;
   let notificationPollingIntervalId = null;
+  let lastScheduleGeneratedAt = 0;
+  let sharedAudioContext = null;
+
+  function unlockNotificationAudio() {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+      if (!sharedAudioContext) {
+        sharedAudioContext = new AudioCtx();
+      }
+      if (sharedAudioContext.state === 'suspended') {
+        sharedAudioContext.resume().catch(() => {});
+      }
+    } catch (e) {}
+  }
+
+  ['pointerdown', 'touchstart', 'keydown'].forEach(evtName => {
+    document.addEventListener(evtName, unlockNotificationAudio, { passive: true });
+  });
 
   function getNotificationSettings() {
     return {
@@ -4859,6 +4934,7 @@
   }
 
   async function requestOSNotificationPermission(showFeedback = true) {
+    unlockNotificationAudio();
     const perm = getOSNotificationPermission();
     if (perm === 'unsupported') {
       if (showFeedback) {
@@ -4911,6 +4987,7 @@
   }
 
   async function handleHeaderNotifyClick() {
+    unlockNotificationAudio();
     const settings = getNotificationSettings();
     const perm = getOSNotificationPermission();
 
@@ -4932,7 +5009,6 @@
       return;
     }
 
-    // すでにONの場合は設定モーダルの通知設定セクションを開く
     const modal = document.getElementById('settingsModal');
     if (modal && modal.classList.contains('hidden')) {
       modal.classList.remove('hidden');
@@ -4945,6 +5021,7 @@
   }
 
   async function toggleNotificationEnabled(isEnabled) {
+    unlockNotificationAudio();
     appState.notificationSettings.enabled = Boolean(isEnabled);
     saveData();
     if (isEnabled && getOSNotificationPermission() === 'default') {
@@ -4957,6 +5034,7 @@
   }
 
   function updateNotificationOption(key, value) {
+    unlockNotificationAudio();
     appState.notificationSettings[key] = Boolean(value);
     saveData();
     renderNotificationSettingsUI();
@@ -4970,7 +5048,6 @@
     const settings = getNotificationSettings();
     const perm = getOSNotificationPermission();
 
-    // ヘッダーボタン更新
     const headerBtn = document.getElementById('headerNotifyBtn');
     const headerIcon = document.getElementById('headerNotifyIcon');
     const headerLabel = document.getElementById('headerNotifyLabel');
@@ -4997,7 +5074,6 @@
       }
     }
 
-    // 設定モーダル内UI更新
     const enabledToggle = document.getElementById('notifyEnabledToggle');
     const fiveMinToggle = document.getElementById('notifyFiveMinToggle');
     const startTimeToggle = document.getElementById('notifyStartTimeToggle');
@@ -5042,11 +5118,17 @@
     }
   }
 
-  function playNotificationChime() {
+  async function playNotificationChime() {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return;
-      const ctx = new AudioCtx();
+      if (!sharedAudioContext) {
+        sharedAudioContext = new AudioCtx();
+      }
+      const ctx = sharedAudioContext;
+      if (ctx.state === 'suspended') {
+        await ctx.resume();
+      }
       const now = ctx.currentTime;
 
       const playTone = (freq, startOffset, duration) => {
@@ -5055,7 +5137,7 @@
         osc.type = 'sine';
         osc.frequency.setValueAtTime(freq, now + startOffset);
         gain.gain.setValueAtTime(0.001, now + startOffset);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + startOffset + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.2, now + startOffset + 0.03);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + startOffset + duration);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -5088,12 +5170,16 @@
     }
   }
 
-  function markNotificationKeySent(key) {
-    const map = getNotifiedKeysMap();
-    map[key] = Date.now();
+  function saveNotifiedKeysMap(map) {
     try {
       localStorage.setItem('ai_arch_notified_keys', JSON.stringify(map));
     } catch (e) {}
+  }
+
+  function markNotificationKeySent(key) {
+    const map = getNotifiedKeysMap();
+    map[key] = Date.now();
+    saveNotifiedKeysMap(map);
   }
 
   async function dispatchTaskNotification(title, body, uniqueTag) {
@@ -5126,6 +5212,11 @@
           return;
         }
       }
+    } catch (swErr) {
+      console.warn('ServiceWorker showNotification fallback:', swErr);
+    }
+
+    try {
       const n = new Notification(title, options);
       n.onclick = () => {
         window.focus();
@@ -5140,24 +5231,28 @@
     const settings = getNotificationSettings();
     const list = [];
 
-    (appState.schedule[todayStr] || []).forEach(item => {
+    (appState.schedule[todayStr] || []).forEach((item, idx) => {
+      if (!item || !item.startTime) return;
+      const uniqueId = item.id || `sched_${idx}_${item.todoId || 'notodo'}_${item.startTime}_${item.title}`;
       if (isFixedBlock(item)) {
         if (settings.includeFixed) {
-          list.push({ ...item, _kind: 'fixed' });
+          list.push({ ...item, _uniqueNotifyId: uniqueId, _kind: 'fixed' });
         }
         return;
       }
       if (isBlockDoneStatus(item.status) || item.status === 'tomorrow') {
         return;
       }
-      list.push({ ...item, _kind: 'task' });
+      list.push({ ...item, _uniqueNotifyId: uniqueId, _kind: 'task' });
     });
 
     if (settings.includeFixed) {
-      (appState.routines || []).forEach(r => {
-        if (isRoutineActiveOnDate(r, todayStr)) {
+      (appState.routines || []).forEach((r, idx) => {
+        if (r && r.start && isRoutineActiveOnDate(r, todayStr)) {
+          const uniqueId = `routine_${r.id || idx}_${r.start}`;
           list.push({
-            id: `routine_${r.id}`,
+            id: uniqueId,
+            _uniqueNotifyId: uniqueId,
             title: r.name,
             startTime: r.start,
             endTime: r.end,
@@ -5178,6 +5273,32 @@
     return dt.getTime();
   }
 
+  // スケジュール生成直後に「すでに経過している / 生成直前〜15秒以内の通知トリガー」を事前スキップ登録し、生成直後の誤爆を防ぐ
+  function acknowledgeTriggersAtGeneration(generatedAtMs) {
+    const todayStr = toDateString(new Date(generatedAtMs));
+    const items = getTodayNotifiableItems(todayStr);
+    if (items.length === 0) return;
+
+    const sentMap = getNotifiedKeysMap();
+    const graceCutoffMs = generatedAtMs + 15 * 1000;
+
+    items.forEach(item => {
+      const startMin = timeToMinutes(item.startTime);
+      const startMs = buildDateAtTimeMinutes(todayStr, startMin);
+      const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
+      const uid = item._uniqueNotifyId;
+
+      if (fiveMinBeforeMs <= graceCutoffMs) {
+        sentMap[`${todayStr}_${uid}_${item.startTime}_5min`] = generatedAtMs;
+      }
+      if (startMs <= graceCutoffMs) {
+        sentMap[`${todayStr}_${uid}_${item.startTime}_start`] = generatedAtMs;
+      }
+    });
+
+    saveNotifiedKeysMap(sentMap);
+  }
+
   function checkTaskNotifications() {
     const settings = getNotificationSettings();
     if (!settings.enabled) return;
@@ -5185,43 +5306,73 @@
 
     const now = new Date();
     const nowMs = now.getTime();
+
+    // スケジュール生成直後15秒間は通知を送らない
+    if (lastScheduleGeneratedAt > 0 && nowMs - lastScheduleGeneratedAt < 15 * 1000) {
+      return;
+    }
+
     const todayStr = toDateString(now);
     const items = getTodayNotifiableItems(todayStr);
     if (items.length === 0) return;
 
     const sentMap = getNotifiedKeysMap();
-    const WINDOW_MS = 90 * 1000; // 90秒の許容ウィンドウ
+    let updatedSentMap = false;
+    const pendingDispatches = [];
 
     items.forEach(item => {
       if (!item.startTime) return;
       const startMin = timeToMinutes(item.startTime);
+      const endMin = item.endTime ? timeToMinutes(item.endTime) : (startMin + 30);
       const startMs = buildDateAtTimeMinutes(todayStr, startMin);
+      const endMs = Math.max(buildDateAtTimeMinutes(todayStr, endMin), startMs + 10 * 60 * 1000);
       const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
+      const uid = item._uniqueNotifyId;
 
       const scopeText = item._kind === 'task' ? formatReadableTaskScope(item) : '';
       const scopeSuffix = scopeText ? `（範囲: ${scopeText}）` : '';
 
-      // 1. 開始5分前通知
-      if (settings.fiveMinBefore) {
-        const key5 = `${todayStr}_${item.id}_${item.startTime}_5min`;
-        if (!sentMap[key5] && nowMs >= fiveMinBeforeMs && nowMs < fiveMinBeforeMs + WINDOW_MS) {
-          markNotificationKeySent(key5);
-          const title = `⏰ まもなく開始（5分前）: ${item.title}`;
-          const body = `あと5分（${item.startTime}〜${item.endTime || ''}）で始まります${scopeSuffix}`;
-          dispatchTaskNotification(title, body, key5);
+      const key5 = `${todayStr}_${uid}_${item.startTime}_5min`;
+      const keyStart = `${todayStr}_${uid}_${item.startTime}_start`;
+
+      // 1. 開始5分前通知（開始5分前〜開始時刻のあいだに確実に1回送信）
+      if (settings.fiveMinBefore && !sentMap[key5]) {
+        const fiveMinWindowEnd = settings.atStartTime ? startMs : (startMs + 2 * 60 * 1000);
+        if (nowMs >= fiveMinBeforeMs && nowMs < fiveMinWindowEnd) {
+          sentMap[key5] = nowMs;
+          updatedSentMap = true;
+          const minsUntil = Math.max(1, Math.ceil((startMs - nowMs) / 60000));
+          const title = `⏰ まもなく開始（あと${minsUntil}分）: ${item.title}`;
+          const body = `${item.startTime}〜${item.endTime || ''} の予定が始まります${scopeSuffix}`;
+          pendingDispatches.push({ title, body, tag: key5 });
+        } else if (nowMs >= fiveMinWindowEnd) {
+          // すでに開始時刻を過ぎた古い5分前通知はスキップ記録
+          sentMap[key5] = nowMs;
+          updatedSentMap = true;
         }
       }
 
-      // 2. 開始時刻通知
-      if (settings.atStartTime) {
-        const keyStart = `${todayStr}_${item.id}_${item.startTime}_start`;
-        if (!sentMap[keyStart] && nowMs >= startMs && nowMs < startMs + WINDOW_MS) {
-          markNotificationKeySent(keyStart);
+      // 2. 開始時刻通知（開始時刻〜終了時刻のあいだにタスクごとに確実に1回送信）
+      if (settings.atStartTime && !sentMap[keyStart]) {
+        if (nowMs >= startMs && nowMs < endMs) {
+          sentMap[keyStart] = nowMs;
+          updatedSentMap = true;
           const title = `🚀 タスク開始時刻です: ${item.title}`;
           const body = `${item.startTime}〜${item.endTime || ''} の予定を始めましょう！${scopeSuffix}`;
-          dispatchTaskNotification(title, body, keyStart);
+          pendingDispatches.push({ title, body, tag: keyStart });
         }
       }
+    });
+
+    if (updatedSentMap) {
+      saveNotifiedKeysMap(sentMap);
+    }
+
+    // 複数タスクが同時刻にある場合も、タスクごとに確実に個別配信されるよう少しずつずらして送信
+    pendingDispatches.forEach((nItem, idx) => {
+      setTimeout(() => {
+        dispatchTaskNotification(nItem.title, nItem.body, nItem.tag);
+      }, idx * 250);
     });
   }
 
@@ -5248,9 +5399,10 @@
       const startMin = timeToMinutes(item.startTime);
       const startMs = buildDateAtTimeMinutes(todayStr, startMin);
       const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
+      const uid = item._uniqueNotifyId;
 
       if (settings.fiveMinBefore) {
-        const key5 = `${todayStr}_${item.id}_${item.startTime}_5min`;
+        const key5 = `${todayStr}_${uid}_${item.startTime}_5min`;
         if (!sentMap[key5] && fiveMinBeforeMs > nowMs) {
           if (earliestTriggerMs === null || fiveMinBeforeMs < earliestTriggerMs) {
             earliestTriggerMs = fiveMinBeforeMs;
@@ -5259,7 +5411,7 @@
       }
 
       if (settings.atStartTime) {
-        const keyStart = `${todayStr}_${item.id}_${item.startTime}_start`;
+        const keyStart = `${todayStr}_${uid}_${item.startTime}_start`;
         if (!sentMap[keyStart] && startMs > nowMs) {
           if (earliestTriggerMs === null || startMs < earliestTriggerMs) {
             earliestTriggerMs = startMs;
@@ -5269,7 +5421,14 @@
     });
 
     if (earliestTriggerMs !== null) {
-      const delay = Math.max(500, Math.min(earliestTriggerMs - nowMs + 200, 2147483647));
+      let delay = Math.max(300, Math.min(earliestTriggerMs - nowMs + 150, 2147483647));
+      // スケジュール生成直後15秒の保護期間内にタイマーが発火する場合は保護期間明けまで待機
+      if (lastScheduleGeneratedAt > 0) {
+        const remainingCooldown = (lastScheduleGeneratedAt + 15 * 1000) - nowMs;
+        if (remainingCooldown > delay) {
+          delay = remainingCooldown + 200;
+        }
+      }
       nextNotificationTimeoutId = setTimeout(() => {
         checkTaskNotifications();
         scheduleNextNotificationTimer();
@@ -5288,7 +5447,7 @@
     notificationPollingIntervalId = setInterval(() => {
       checkTaskNotifications();
       scheduleNextNotificationTimer();
-    }, 10000);
+    }, 5000);
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -5306,6 +5465,7 @@
   }
 
   async function sendTestNotification() {
+    unlockNotificationAudio();
     if (getOSNotificationPermission() === 'default') {
       await requestOSNotificationPermission(false);
     }
