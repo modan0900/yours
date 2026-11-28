@@ -1027,6 +1027,9 @@
         localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
         localStorage.setItem('ai_arch_history', JSON.stringify(appState.history));
         
+        if(typeof rolloverUnfinishedPastTasks === 'function') {
+          rolloverUnfinishedPastTasks({ notify: true, save: true });
+        }
         if(typeof updateUI === 'function') updateUI();
       } else {
         await window.saveToFirestore(appState);
@@ -1225,6 +1228,7 @@
         overtimeCount: 0,
         tomorrowCount: 0,
         todayFinishCount: 0,
+        missedCount: 0,
         totalPlannedMinutes: 0,
         totalActualMinutes: 0,
         totalCompletedUnits: 0,
@@ -1299,6 +1303,9 @@
           bStat.negative += 0.8;
         } else if (rec.status === 'today_finish') {
           stat.todayFinishCount += 1;
+        } else if (rec.status === 'missed') {
+          stat.missedCount += 1;
+          bStat.negative += 0.8;
         }
       });
     }
@@ -2079,8 +2086,8 @@
     const todayStr = toDateString(now);
     const nowMin = now.getHours() * 60 + now.getMinutes();
 
-    if (nowMin >= 23 * 60 + 50) {
-      return showToast('日付が変わる直前のためタスクを移動できません', 'error');
+    if (nowMin >= 24 * 60) {
+      return showToast('日付が変わる瞬間のためタスクを移動できません', 'error');
     }
 
     const todaysItems = [...(appState.schedule[todayStr] || [])].sort(
@@ -2138,7 +2145,7 @@
           end: timeToMinutes(t.endTime),
           isTask: !isFixedBlock(t)
         }));
-        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 8 * 60, duration, occupiedTomorrow, true);
+        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 0, duration, occupiedTomorrow, true);
         if (tomorrowSlot.end <= 24 * 60) {
           appState.schedule[tomorrowStr].push({
             ...task,
@@ -3052,6 +3059,7 @@
     appState.history = JSON.parse(localStorage.getItem('ai_arch_history')) || {};
     
     archiveTasksToHistory();
+    rolloverUnfinishedPastTasks({ notify: true, save: true });
     initTouchSwipeNavigation();
 
     const labelsContainer = document.getElementById('timeLabels');
@@ -3065,7 +3073,18 @@
     initNotificationScheduler();
     
     setTimeout(scrollToCurrentTime, 100);
-    setInterval(renderTimeline, 60000);
+    let lastKnownDateStr = toDateString(new Date());
+    setInterval(() => {
+      const currentDayStr = toDateString(new Date());
+      if (currentDayStr !== lastKnownDateStr) {
+        lastKnownDateStr = currentDayStr;
+        const rolled = rolloverUnfinishedPastTasks({ notify: true, save: true });
+        if (rolled.removedCount > 0) {
+          updateUI();
+        }
+      }
+      renderTimeline();
+    }, 60000);
   });
 
   function scrollToCurrentTime() {
@@ -3221,7 +3240,7 @@
     return intervals;
   }
 
-  function getDayFreeIntervals(dateStr, minStartMinutes = 8 * 60, maxEndMinutes = 23 * 60, extraOccupied = []) {
+  function getDayFreeIntervals(dateStr, minStartMinutes = 0, maxEndMinutes = 24 * 60, extraOccupied = []) {
     const fixed = getFixedBlockedIntervalsForDate(dateStr);
     const expandedExtra = extraOccupied.map(iv => {
       const gap = iv.isTask ? TASK_GAP_MINUTES : 0;
@@ -3270,12 +3289,12 @@
     return freeIntervals;
   }
 
-  function getFreeSlotsForDate(dateStr, minStartMinutes = 8 * 60, maxEndMinutes = 23 * 60, extraOccupied = []) {
+  function getFreeSlotsForDate(dateStr, minStartMinutes = 0, maxEndMinutes = 24 * 60, extraOccupied = []) {
     return getDayFreeIntervals(dateStr, minStartMinutes, maxEndMinutes, extraOccupied)
       .map(iv => `${minutesToTime(iv.start)}-${minutesToTime(iv.end)}`);
   }
 
-  function getTotalAvailableMinutesForDate(dateStr, minStartMinutes = 8 * 60, maxEndMinutes = 23 * 60, extraOccupied = []) {
+  function getTotalAvailableMinutesForDate(dateStr, minStartMinutes = 0, maxEndMinutes = 24 * 60, extraOccupied = []) {
     const intervals = getDayFreeIntervals(dateStr, minStartMinutes, maxEndMinutes, extraOccupied);
     let total = 0;
     intervals.forEach(iv => {
@@ -3335,14 +3354,14 @@
     const todayStr = toDateString(now);
     const nowMin = now.getHours() * 60 + now.getMinutes();
 
-    if (nowMin >= 23 * 60 + 50) {
-      return showToast('日付が変わる直前のため割り込みできません', 'error');
+    if (nowMin >= 24 * 60) {
+      return showToast('日付が変わる瞬間のため割り込みできません', 'error');
     }
 
     pushHistoryState();
 
     const intStartMin = nowMin;
-    const intEndMin = Math.min(23 * 60 + 59, intStartMin + durationMinutes);
+    const intEndMin = Math.min(24 * 60, intStartMin + durationMinutes);
     const actualDuration = intEndMin - intStartMin;
 
     if (!appState.schedule[todayStr]) {
@@ -3432,7 +3451,7 @@
           end: timeToMinutes(t.endTime),
           isTask: !isFixedBlock(t)
         }));
-        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 8 * 60, duration, occupiedTomorrow, true);
+        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 0, duration, occupiedTomorrow, true);
         if (tomorrowSlot.end <= 24 * 60) {
           appState.schedule[tomorrowStr].push({
             ...task,
@@ -3473,7 +3492,7 @@
       if (!Array.isArray(tasks)) continue;
       tasks.forEach(t => {
         if (isFixedBlock(t)) return;
-        if (['success', 'early', 'overtime', 'tomorrow', 'today_finish'].includes(t.status)) {
+        if (['success', 'early', 'overtime', 'tomorrow', 'today_finish', 'missed'].includes(t.status)) {
           if (!appState.history[dateStr]) appState.history[dateStr] = [];
           const existingIdx = appState.history[dateStr].findIndex(h => h.id === t.id);
           const plannedMins = Math.max(10, timeToMinutes(t.endTime) - timeToMinutes(t.startTime));
@@ -3504,6 +3523,198 @@
         }
       });
     }
+  }
+
+
+  // --- ステータスの設定されていない前日以前のタスクを「できなかったタスク」として削除し、後日へ回す ---
+  function rolloverUnfinishedPastTasks(options = {}) {
+    const {
+      notify = false,
+      save = false,
+      skipImmediatePlacement = false
+    } = options;
+
+    const now = new Date();
+    const todayStr = toDateString(now);
+    const currentMinutes = now.getHours() * 60 + now.getMinutes();
+
+    if (!appState.history || typeof appState.history !== 'object') {
+      appState.history = {};
+    }
+
+    const pastDates = Object.keys(appState.schedule || {})
+      .filter(dStr => dStr < todayStr)
+      .sort();
+
+    const missedBlocks = [];
+
+    pastDates.forEach(dStr => {
+      const items = appState.schedule[dStr];
+      if (!Array.isArray(items) || items.length === 0) return;
+
+      const keptItems = [];
+      items.forEach(item => {
+        if (isFixedBlock(item)) {
+          keptItems.push(item);
+          return;
+        }
+
+        // ステータスが設定されていないタスクは「できなかったタスク」としてスケジュールから削除
+        if (!item.status) {
+          const plannedMins = Math.max(15, timeToMinutes(item.endTime) - timeToMinutes(item.startTime));
+          if (!appState.history[dStr]) appState.history[dStr] = [];
+          const missedRecord = {
+            id: item.id,
+            tagId: item.tagId || null,
+            tagName: item.tagName || item.title,
+            todoId: item.todoId || null,
+            title: item.title,
+            taskCategory: item.taskCategory || 'homework',
+            loopNumber: item.loopNumber || null,
+            targetLoops: item.targetLoops || null,
+            startTime: item.startTime,
+            endTime: item.endTime,
+            plannedMinutes: plannedMins,
+            actualMinutes: 0,
+            status: 'missed',
+            dailyAmount: item.dailyAmount || null,
+            allocatedUnits: item.allocatedUnits || null,
+            rangeStart: item.rangeStart || null,
+            rangeEnd: item.rangeEnd || null
+          };
+          const hIdx = appState.history[dStr].findIndex(h => h.id === item.id);
+          if (hIdx !== -1) {
+            appState.history[dStr][hIdx] = missedRecord;
+          } else {
+            appState.history[dStr].push(missedRecord);
+          }
+
+          missedBlocks.push({
+            ...item,
+            _origDateStr: dStr,
+            _duration: plannedMins
+          });
+        } else {
+          keptItems.push(item);
+        }
+      });
+
+      if (keptItems.length > 0) {
+        appState.schedule[dStr] = keptItems;
+      } else {
+        delete appState.schedule[dStr];
+      }
+    });
+
+    if (missedBlocks.length === 0) {
+      return { removedCount: 0, carriedOverCount: 0, missedBlocks: [] };
+    }
+
+    // 親タスク（todoId）が未完了のまま期限切れになっていた場合、後日に回せるよう期限を本日へ調整
+    const affectedTodoIds = new Set(missedBlocks.map(b => b.todoId).filter(Boolean));
+    (appState.todos || []).forEach(td => {
+      if (!td.completed && affectedTodoIds.has(td.id) && td.deadline && td.deadline < todayStr) {
+        td.deadline = todayStr;
+      }
+    });
+
+    let carriedOverCount = 0;
+
+    if (!skipImmediatePlacement) {
+      // 今日以降（todayStr〜）に既に同じタスクブロックが存在するか判定するシグネチャ集合
+      const existingFutureSignatures = new Set();
+      Object.entries(appState.schedule || {}).forEach(([dStr, items]) => {
+        if (dStr < todayStr || !Array.isArray(items)) return;
+        items.forEach(it => {
+          if (isFixedBlock(it) || isBlockDoneStatus(it.status)) return;
+          if (it.id) existingFutureSignatures.add(`id:${it.id}`);
+          if (it.todoId) {
+            existingFutureSignatures.add(`todo:${it.todoId}:L${it.loopNumber || 1}:R${it.rangeStart ?? ''}-${it.rangeEnd ?? ''}:U${it.allocatedUnits ?? ''}`);
+          }
+        });
+      });
+
+      const futureDates = [];
+      for (let i = 0; i < 30; i++) {
+        futureDates.push(addDaysToDateStr(todayStr, i));
+      }
+
+      const occupiedByDate = {};
+      futureDates.forEach(dStr => {
+        occupiedByDate[dStr] = (appState.schedule[dStr] || []).map(it => ({
+          start: timeToMinutes(it.startTime),
+          end: timeToMinutes(it.endTime),
+          isTask: !isFixedBlock(it),
+          subjectKey: it.tagId || it.todoId || it.title
+        }));
+      });
+
+      missedBlocks.forEach(mItem => {
+        // 親タスクが既に完了済みの場合は再配置不要
+        if (mItem.todoId) {
+          const parentTodo = (appState.todos || []).find(td => td.id === mItem.todoId);
+          if (parentTodo && parentTodo.completed) return;
+          const sig = `todo:${mItem.todoId}:L${mItem.loopNumber || 1}:R${mItem.rangeStart ?? ''}-${mItem.rangeEnd ?? ''}:U${mItem.allocatedUnits ?? ''}`;
+          if (existingFutureSignatures.has(sig)) return;
+          existingFutureSignatures.add(sig);
+        } else if (mItem.id && existingFutureSignatures.has(`id:${mItem.id}`)) {
+          return;
+        }
+
+        const { _origDateStr, _duration, ...cleanItem } = mItem;
+        for (let i = 0; i < futureDates.length; i++) {
+          const targetDateStr = futureDates[i];
+          const minStart = targetDateStr === todayStr
+            ? Math.min(23 * 60 + 55, Math.ceil((currentMinutes + 5) / 5) * 5)
+            : 0;
+          const slot = findOptimalSlotOnDate(
+            targetDateStr,
+            minStart,
+            24 * 60,
+            _duration,
+            occupiedByDate[targetDateStr] || []
+          );
+          if (slot.end <= 24 * 60) {
+            if (!appState.schedule[targetDateStr]) appState.schedule[targetDateStr] = [];
+            const carriedBlock = {
+              ...cleanItem,
+              id: generateId(),
+              startTime: minutesToTime(slot.start),
+              endTime: minutesToTime(slot.end),
+              status: null,
+              carriedOverFrom: _origDateStr
+            };
+            appState.schedule[targetDateStr].push(carriedBlock);
+            appState.schedule[targetDateStr].sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
+            occupiedByDate[targetDateStr].push({
+              start: slot.start,
+              end: slot.end,
+              isTask: true,
+              subjectKey: carriedBlock.tagId || carriedBlock.todoId || carriedBlock.title
+            });
+            carriedOverCount++;
+            break;
+          }
+        }
+      });
+    }
+
+    if (save) {
+      saveData();
+    }
+
+    if (notify && missedBlocks.length > 0) {
+      const msg = carriedOverCount > 0
+        ? `前日のステータス未設定タスク（${missedBlocks.length}件）をできなかったタスクとして削除し、本日以降へ繰り越しました`
+        : `前日のステータス未設定タスク（${missedBlocks.length}件）をできなかったタスクとしてスケジュールから削除しました`;
+      setTimeout(() => showToast(msg, 'info'), 400);
+    }
+
+    return {
+      removedCount: missedBlocks.length,
+      carriedOverCount,
+      missedBlocks
+    };
   }
 
   function getMergedPerformanceData(includeToday = true) {
@@ -4004,7 +4215,7 @@
       });
     }
 
-    const totalAvailMins = getTotalAvailableMinutesForDate(dateStr, 8 * 60, 23 * 60);
+    const totalAvailMins = getTotalAvailableMinutesForDate(dateStr, 0, 24 * 60);
     const taskCount = items.filter(it => it.type === 'task').length;
     const subDisplayEl = document.getElementById('mainDateSubDisplay');
     if (subDisplayEl) {
@@ -4159,9 +4370,13 @@
           cardColor = 'bg-orange-50/95 border-orange-300 border-l-[6px] border-l-orange-500 text-orange-950';
         }
 
-        const interruptTag = item.isInterrupt
-          ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-200/90 text-orange-950 mr-1.5 whitespace-nowrap"><i class="fa-solid fa-bolt mr-0.5"></i>割り込み</span>'
+        const carriedOverTag = item.carriedOverFrom
+          ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 mr-1.5 whitespace-nowrap" title="前日のステータス未設定タスクを繰り越し"><i class="fa-solid fa-rotate-right mr-0.5"></i>前日繰越</span>'
           : '';
+
+        const interruptTag = (item.isInterrupt
+          ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-200/90 text-orange-950 mr-1.5 whitespace-nowrap"><i class="fa-solid fa-bolt mr-0.5"></i>割り込み</span>'
+          : '') + carriedOverTag;
 
         const loopPill = (item.taskCategory === 'study' && item.loopNumber && item.targetLoops > 1)
           ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white mr-1.5 whitespace-nowrap">${item.loopNumber}/${item.targetLoops}周目</span>`
@@ -4314,11 +4529,20 @@
 
   // --- ワンボタン統合：AIスケジュール作成 ＆ 進捗差し引きリスケジュール ---
   async function generateSchedule() {
-    const activeTodos = appState.todos.filter(t => !t.completed);
     const todayStr = toDateString(new Date());
 
-    // 完了・早期・超過・明日やる・今日やり切る等の進捗や既存予定があるか自動判定
-    let hasProgressOrExisting = false;
+    // ステータスの設定されていない前日以前のタスクを「できなかったタスク」として削除し、後日に回す準備をする
+    const pastRolloverResult = rolloverUnfinishedPastTasks({
+      notify: false,
+      save: false,
+      skipImmediatePlacement: true
+    });
+    const standaloneMissedCarryovers = (pastRolloverResult.missedBlocks || []).filter(b => !b.todoId);
+
+    const activeTodos = appState.todos.filter(t => !t.completed);
+
+    // 完了・早期・超過・明日やる・今日やり切る・前日未設定等の進捗や既存予定があるか自動判定
+    let hasProgressOrExisting = pastRolloverResult.removedCount > 0;
     let deductedDoneBlocksCount = 0;
 
     for (const [dStr, items] of Object.entries(appState.schedule || {})) {
@@ -4378,7 +4602,15 @@
 
       // 1. 既存の固定スケジュールのみを保護し、完了・早期・超過のステータスのタスクや未完了ブロックはスケジュール上から削除して残り範囲を再構築
       const preservedByDate = {};
-      const todayFinishCarryovers = [];
+      const todayFinishCarryovers = standaloneMissedCarryovers.map(mItem => {
+        const { _origDateStr, _duration, ...cleanItem } = mItem;
+        return {
+          ...cleanItem,
+          status: null,
+          carriedOverFrom: _origDateStr,
+          _duration: Math.max(15, _duration || 30)
+        };
+      });
 
       horizonDates.forEach(dStr => {
         preservedByDate[dStr] = [];
@@ -4420,9 +4652,9 @@
       const tomorrowStr = addDaysToDateStr(todayStr, 1);
 
       todayFinishCarryovers.forEach(tfItem => {
-        const minStart = Math.max(8 * 60, Math.ceil((currentMinutes + 10) / 5) * 5);
-        const slot = findOptimalSlotOnDate(todayStr, minStart, 23 * 60 + 30, tfItem._duration, occupiedByDate[todayStr]);
-        if (slot.end <= 23 * 60 + 45) {
+        const minStart = Math.min(23 * 60 + 55, Math.ceil((currentMinutes + 5) / 5) * 5);
+        const slot = findOptimalSlotOnDate(todayStr, minStart, 24 * 60, tfItem._duration, occupiedByDate[todayStr]);
+        if (slot.end <= 24 * 60) {
           const { _duration, ...cleanItem } = tfItem;
           preservedByDate[todayStr].push({
             ...cleanItem,
@@ -4438,8 +4670,8 @@
           todayFinishPlacedCount++;
         } else {
           const { _duration, ...cleanItem } = tfItem;
-          const tSlot = findOptimalSlotOnDate(tomorrowStr, 8 * 60, 23 * 60, tfItem._duration, occupiedByDate[tomorrowStr] || []);
-          if (tSlot.end <= 23 * 60 + 30) {
+          const tSlot = findOptimalSlotOnDate(tomorrowStr, 0, 24 * 60, tfItem._duration, occupiedByDate[tomorrowStr] || []);
+          if (tSlot.end <= 24 * 60) {
             if (!preservedByDate[tomorrowStr]) preservedByDate[tomorrowStr] = [];
             if (!occupiedByDate[tomorrowStr]) occupiedByDate[tomorrowStr] = [];
             preservedByDate[tomorrowStr].push({
@@ -4504,8 +4736,8 @@
         }
 
         const dayCapacities = candidateDates.map(dStr => {
-          const minS = dStr === todayStr ? Math.max(8 * 60, Math.ceil((currentMinutes + 10) / 5) * 5) : 8 * 60;
-          return getTotalAvailableMinutesForDate(dStr, minS, 23 * 60, occupiedByDate[dStr] || []);
+          const minS = dStr === todayStr ? Math.min(23 * 60 + 55, Math.ceil((currentMinutes + 5) / 5) * 5) : 0;
+          return getTotalAvailableMinutesForDate(dStr, minS, 24 * 60, occupiedByDate[dStr] || []);
         });
 
         if (prog.taskCategory === 'study') {
@@ -4752,16 +4984,16 @@
         }
 
         interleavedItems.forEach(planItem => {
-          const minStart = dStr === todayStr ? Math.max(8 * 60, Math.ceil((currentMinutes + 10) / 5) * 5) : 8 * 60;
+          const minStart = dStr === todayStr ? Math.min(23 * 60 + 55, Math.ceil((currentMinutes + 5) / 5) * 5) : 0;
           const slot = findOptimalSlotOnDate(
             dStr,
             minStart,
-            23 * 60,
+            24 * 60,
             planItem.durationMinutes,
             occupiedByDate[dStr]
           );
 
-          if (slot.end <= 23 * 60 + 30) {
+          if (slot.end <= 24 * 60) {
             preservedByDate[dStr].push({
               id: generateId(),
               todoId: planItem.todoId,
@@ -4791,12 +5023,12 @@
             const nextDateStr = horizonDates[dIdx + 1];
             const nextSlot = findOptimalSlotOnDate(
               nextDateStr,
-              8 * 60,
-              23 * 60,
+              0,
+              24 * 60,
               planItem.durationMinutes,
               occupiedByDate[nextDateStr]
             );
-            if (nextSlot.end <= 23 * 60 + 30) {
+            if (nextSlot.end <= 24 * 60) {
               preservedByDate[nextDateStr].push({
                 id: generateId(),
                 todoId: planItem.todoId,
@@ -4828,13 +5060,13 @@
         });
       });
 
-      // 5. スケジュール状態へ反映（全日程において完了・早期・超過のステータスのタスクをスケジュール上から削除）
+      // 5. スケジュール状態へ反映（完了・早期・超過のタスク、および前日以前のステータス未設定タスクをスケジュール上から削除）
       for (const dStr of Object.keys(appState.schedule)) {
         if (dStr >= todayStr && !preservedByDate[dStr]) {
           delete appState.schedule[dStr];
         } else if (Array.isArray(appState.schedule[dStr])) {
           const remainingPastItems = appState.schedule[dStr].filter(
-            item => isFixedBlock(item) || !isBlockDoneStatus(item.status)
+            item => isFixedBlock(item) || (dStr < todayStr && Boolean(item.status) && !isBlockDoneStatus(item.status))
           );
           if (remainingPastItems.length > 0) {
             appState.schedule[dStr] = remainingPastItems;
@@ -4871,6 +5103,9 @@
           parts.push(`完了・早期・超過のタスク（${deductedDoneBlocksCount}件）をスケジュール上から削除し、残り範囲を前詰めで再構築しました！`);
         } else {
           parts.push(`合計 ${totalScheduledBlocks}件 のスケジュールを前詰めで再構築しました！`);
+        }
+        if (pastRolloverResult.removedCount > 0) {
+          parts.push(`前日の未設定タスク ${pastRolloverResult.removedCount}件を後日へ繰り越しました`);
         }
         if (todayFinishPlacedCount > 0) parts.push(`今日やり切る ${todayFinishPlacedCount}件を配置`);
         if (todayFinishOverflowToTomorrowCount > 0) parts.push(`入りきらない ${todayFinishOverflowToTomorrowCount}件は翌日へ移動`);
