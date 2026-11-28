@@ -24,6 +24,21 @@ export default {
         });
       }
     }
-    return env.ASSETS.fetch(request);
+
+    const response = await env.ASSETS.fetch(request);
+    const contentType = response.headers.get("content-type") || "";
+    if (url.pathname === "/" && contentType.includes("text/html") && response.ok) {
+      const html = await response.text();
+      const enhancedHtml = html.replace(/<\/body>/i, '  <script src="/enhancements.js" defer></script>\n</body>');
+      const headers = new Headers(response.headers);
+      headers.delete("content-length");
+      headers.delete("content-encoding");
+      return new Response(enhancedHtml, {
+        status: response.status,
+        statusText: response.statusText,
+        headers
+      });
+    }
+    return response;
   }
 };
