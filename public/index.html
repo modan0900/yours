@@ -8,21 +8,47 @@
   <link rel="manifest" href="/manifest.json">
   <meta name="theme-color" content="#ffffff">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="yours">
   <link rel="apple-touch-icon" href="/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23ffffff'/%3E%3Cg transform='translate(64 64) scale(0.75)'%3E%3Cpath fill='%234338ca' d='M184 0c30.9 0 56 25.1 56 56V456c0 30.9-25.1 56-56 56c-28.9 0-52.7-21.9-55.7-50.1c-5.2 1.4-10.7 2.1-16.3 2.1c-35.3 0-64-28.7-64-64c-7.4 1.3-14.6 3.6-21.2 21.2C21.4 367.4 0 338.2 0 304c0-31.9 18.7-59.5 45.8-72.3C37.1 220.8 32 207 32 192c0-30.7 21.6-56.3 50.4-62.6C80.8 123.9 80 118 80 112c0-29.9 20.6-55.1 48.3-62.1C131.3 21.9 155.1 0 184 0zM328 0c28.9 0 52.6 21.9 55.7 49.9c27.8 7 48.3 32.1 48.3 62.1c0 6-.8 11.9-2.4 17.4c28.8 6.2 50.4 31.9 50.4 62.6c0 15-5.1 28.8-13.8 39.7C493.3 244.5 512 272.1 512 304c0 34.2-21.4 63.4-51.6 74.8c2.3 6.6 3.6 13.8 3.6 21.2c0 35.3-28.7 64-64 64c-5.6 0-11.1-.7-16.3-2.1c-3 28.2-26.8 50.1-55.7 50.1c-30.9 0-56-25.1-56-56V56c0-30.9 25.1-56 56-56z'/%3E%3C/g%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-  html, body {
+  html {
     height: 100%;
-    height: 100dvh;
     margin: 0;
     padding: 0;
     background-color: #ffffff;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: -webkit-fill-available;
+    margin: 0;
+    padding: 0;
+    background-color: #ffffff;
+    overflow: hidden;
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* iPhone PWA(ホーム画面追加)起動時の上端ステータスバー領域のぼやけ・透過滲み防止シールド */
+  .ios-statusbar-shield {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-top, 0px);
+    background-color: #ffffff;
+    z-index: 9999;
+    pointer-events: none;
   }
 
   .safe-header {
@@ -91,10 +117,11 @@
 
   #loadingOverlay { backdrop-filter: blur(4px); }
   .day-cb:checked + span { background-color: #4f46e5; color: white; border-color: #4f46e5; }
-  .qb-icon-rb:checked + div { background-color: #fff7ed; border-color: #f97316; color: #c2410c; }
   </style>
 </head>
-<body class="h-[100dvh] w-screen overflow-hidden flex bg-white text-slate-800 font-sans">
+<body class="w-full h-full overflow-hidden flex bg-white text-slate-800 font-sans">
+  <!-- iPhone PWA起動時の上端ぼやけ防止用ソリッドシールド -->
+  <div class="ios-statusbar-shield" aria-hidden="true"></div>
 
   <!-- モバイル用 サイドバー背景 -->
   <div id="sidebarBackdrop" onclick="toggleSidebar()" class="fixed inset-0 bg-gray-900/50 z-30 hidden md:hidden transition-opacity"></div>
@@ -123,24 +150,8 @@
       </div>
     </div>
 
-    <!-- ① マイタグ管理 -->
+    <!-- ① タスク -->
     <div class="space-y-2">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-bold text-indigo-900 flex items-center gap-1.5">
-          <i class="fa-solid fa-tags text-indigo-500"></i> マイタグ（科目・教材）
-        </h2>
-        <span id="tagCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0個</span>
-      </div>
-
-      <div id="tagsList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
-
-      <button type="button" onclick="openTagModal()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-2 px-3 rounded-lg font-extrabold text-xs transition-all flex items-center justify-center gap-1.5">
-        <i class="fa-solid fa-tag"></i> 新しいタグを作成
-      </button>
-    </div>
-
-    <!-- ② タスク -->
-    <div class="space-y-2 pt-3 border-t border-gray-100">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-indigo-800 flex items-center gap-1.5">
           <i class="fa-solid fa-list-check text-indigo-400"></i> 進行中タスク
@@ -155,7 +166,7 @@
       </button>
     </div>
 
-    <!-- ③ 固定スケジュール手動作成・日別管理 -->
+    <!-- ② 固定スケジュール手動作成・日別管理 -->
     <div class="space-y-2 pt-3 border-t border-gray-100">
       <div class="flex items-center justify-between">
         <h2 class="text-sm font-bold text-slate-700 flex items-center gap-1.5">
@@ -171,7 +182,7 @@
       </button>
     </div>
 
-    <!-- ④ ミニカレンダー -->
+    <!-- ③ ミニカレンダー -->
     <div class="flex-1 min-h-[220px] flex flex-col pt-3 border-t border-gray-100 mt-auto">
       <div class="flex justify-between items-center mb-2">
         <h2 class="text-sm font-bold text-gray-700" id="miniCalendarMonthYear">YYYY年 M月</h2>
@@ -241,7 +252,7 @@
 
           <!-- グループ2：ワンボタン AIスケジュール作成・リスケジュール -->
           <div class="flex items-center gap-1.5 flex-shrink-0">
-            <button id="smartScheduleBtn" onclick="generateSchedule()" class="h-9 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3.5 sm:px-4 rounded-lg font-extrabold shadow-sm shadow-indigo-200 transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap flex-shrink-0" title="新規スケジュール作成も、完了・早期・超過・明日やる・今日やり切るを反映したリスケジュールもこのボタン1つで自動実行します">
+            <button id="smartScheduleBtn" onclick="generateSchedule()" class="h-9 bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white px-3.5 sm:px-4 rounded-lg font-extrabold shadow-sm shadow-indigo-200 transition-all inline-flex items-center justify-center gap-1.5 text-xs whitespace-nowrap flex-shrink-0" title="新規スケジュール作成も、完了・早期・超過を反映したリスケジュールもこのボタン1つで自動実行します">
               <i id="smartScheduleBtnIcon" class="fa-solid fa-wand-magic-sparkles"></i>
               <span id="smartScheduleBtnLabel" class="hidden sm:inline">スケジュール作成・リスケ</span>
               <span id="smartScheduleBtnLabelMobile" class="sm:hidden">作成・リスケ</span>
@@ -253,25 +264,6 @@
 
       </div>
     </header>
-
-    <!-- クイックアクションバー -->
-    <div class="bg-orange-50/75 border-b border-orange-200/80 px-4 md:px-8 py-1.5 flex items-center justify-between gap-2 flex-shrink-0 z-10">
-      <div class="flex items-center gap-2 overflow-x-auto py-0.5 flex-1">
-        <button type="button" onclick="shiftTasksFromNow()" class="inline-flex items-center gap-1.5 bg-orange-500 hover:bg-orange-600 text-white border border-orange-600 px-3 py-1 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap flex-shrink-0 active:scale-95" title="現時刻または現時刻よりあとのすべてのタスクを現時刻に合わせてずらします">
-          <i class="fa-solid fa-play text-[10px]"></i>
-          <span>いまから</span>
-        </button>
-        <div class="h-4 w-[1px] bg-orange-200 flex-shrink-0"></div>
-        <span class="text-[11px] font-extrabold text-orange-800 whitespace-nowrap flex items-center gap-1 flex-shrink-0">
-          <i class="fa-solid fa-bolt text-orange-500"></i> 割り込み:
-        </span>
-        <div id="quickInterruptButtonsBar" class="flex items-center gap-1.5 flex-nowrap"></div>
-      </div>
-      <button type="button" onclick="openQuickButtonSettings()" class="text-[11px] font-bold text-orange-700 hover:text-orange-950 bg-white hover:bg-orange-100 border border-orange-200 px-2.5 py-1 rounded-md whitespace-nowrap flex-shrink-0 transition-colors flex items-center gap-1" title="ワンタップ割り込みボタンの追加・時間変更">
-        <i class="fa-solid fa-sliders"></i>
-        <span class="hidden sm:inline">ボタン編集</span>
-      </button>
-    </div>
 
     <!-- 24時間 縦型タイムライン -->
     <div class="flex-1 overflow-y-auto relative scroll-smooth pb-[env(safe-area-inset-bottom,0px)]" id="timelineScroll">
@@ -789,68 +781,20 @@
           </div>
         </div>
 
-        <!-- ワンタップ割り込みボタン設定（最大4つ） -->
-        <div id="quickButtonsSettingsSection" class="space-y-2 pt-3 border-t border-gray-100">
+        <!-- マイタグ管理（科目・教材） -->
+        <div id="myTagsSettingsSection" class="space-y-2 pt-3 border-t border-gray-100">
           <div class="flex items-center justify-between">
             <h4 class="text-xs font-extrabold text-gray-700 flex items-center gap-1.5">
-              <i class="fa-solid fa-bolt text-orange-500"></i> ワンタップ割り込みボタン
+              <i class="fa-solid fa-tags text-indigo-500"></i> マイタグ（科目・教材）
             </h4>
-            <span id="quickButtonsCountBadge" class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-full bg-orange-100 text-orange-800">0 / 4個</span>
+            <span id="tagCountBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">0個</span>
           </div>
 
-          <div id="quickButtonsSettingsList" class="space-y-1.5"></div>
+          <div id="tagsList" class="space-y-1.5 max-h-48 overflow-y-auto pr-1"></div>
 
-          <div id="quickButtonAddForm" class="bg-orange-50/60 p-3 rounded-lg border border-orange-200/80 space-y-2">
-            <div class="grid grid-cols-3 gap-2">
-              <div class="col-span-2">
-                <input type="text" id="qbLabelInput" maxlength="12" placeholder="ボタン名 (例: ご飯 / 休憩)" class="w-full px-2.5 py-1.5 border border-gray-300 rounded-md outline-none text-xs bg-white focus:ring-2 focus:ring-orange-400">
-              </div>
-              <div class="flex items-center gap-1">
-                <input type="number" id="qbDurationInput" min="5" max="240" step="5" value="30" class="w-full px-1.5 py-1.5 border border-gray-300 rounded-md outline-none text-xs font-bold text-center bg-white focus:ring-2 focus:ring-orange-400">
-                <span class="text-[11px] font-bold text-gray-600 flex-shrink-0">分</span>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between gap-1 flex-wrap">
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="setQbDurationPreset(15)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">15分</button>
-                <button type="button" onclick="setQbDurationPreset(30)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">30分</button>
-                <button type="button" onclick="setQbDurationPreset(45)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">45分</button>
-                <button type="button" onclick="setQbDurationPreset(60)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">60分</button>
-                <button type="button" onclick="setQbDurationPreset(90)" class="px-1.5 py-0.5 text-[10px] font-bold bg-white hover:bg-orange-100 border border-orange-200 rounded text-gray-700">90分</button>
-              </div>
-              <div class="flex items-center gap-1">
-                <label class="cursor-pointer">
-                  <input type="radio" name="qbIcon" value="fa-utensils" class="hidden qb-icon-rb" checked>
-                  <div class="w-6 h-6 flex items-center justify-center border border-gray-300 bg-white rounded text-xs transition-all"><i class="fa-solid fa-utensils"></i></div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="qbIcon" value="fa-bath" class="hidden qb-icon-rb">
-                  <div class="w-6 h-6 flex items-center justify-center border border-gray-300 bg-white rounded text-xs transition-all"><i class="fa-solid fa-bath"></i></div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="qbIcon" value="fa-gamepad" class="hidden qb-icon-rb">
-                  <div class="w-6 h-6 flex items-center justify-center border border-gray-300 bg-white rounded text-xs transition-all"><i class="fa-solid fa-gamepad"></i></div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="qbIcon" value="fa-mug-hot" class="hidden qb-icon-rb">
-                  <div class="w-6 h-6 flex items-center justify-center border border-gray-300 bg-white rounded text-xs transition-all"><i class="fa-solid fa-mug-hot"></i></div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="qbIcon" value="fa-bed" class="hidden qb-icon-rb">
-                  <div class="w-6 h-6 flex items-center justify-center border border-gray-300 bg-white rounded text-xs transition-all"><i class="fa-solid fa-bed"></i></div>
-                </label>
-                <label class="cursor-pointer">
-                  <input type="radio" name="qbIcon" value="fa-bolt" class="hidden qb-icon-rb">
-                  <div class="w-6 h-6 flex items-center justify-center border border-gray-300 bg-white rounded text-xs transition-all"><i class="fa-solid fa-bolt"></i></div>
-                </label>
-              </div>
-            </div>
-
-            <button type="button" onclick="addQuickButton()" class="w-full bg-orange-500 hover:bg-orange-600 text-white py-1.5 rounded-md font-bold text-xs transition-colors">
-              ボタンを追加
-            </button>
-          </div>
+          <button type="button" onclick="openTagModal()" class="w-full bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 py-2 px-3 rounded-lg font-extrabold text-xs transition-all flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-tag"></i> 新しいタグを作成
+          </button>
         </div>
 
         <!-- 固定ルーティン設定 -->
@@ -985,7 +929,6 @@
     try {
       await setDoc(doc(db, "users", window.currentUser.uid), {
         tags: state.tags || [],
-        quickButtons: state.quickButtons || [],
         notificationSettings: state.notificationSettings || null,
         routines: state.routines,
         todos: state.todos,
@@ -1005,9 +948,6 @@
         if (Array.isArray(data.tags)) {
           appState.tags = data.tags;
         }
-        if (Array.isArray(data.quickButtons)) {
-          appState.quickButtons = data.quickButtons.slice(0, 4);
-        }
         if (data.notificationSettings && typeof data.notificationSettings === 'object') {
           appState.notificationSettings = {
             ...DEFAULT_NOTIFICATION_SETTINGS,
@@ -1021,7 +961,6 @@
         appState.history = data.history || {};
         
         localStorage.setItem('ai_arch_tags', JSON.stringify(appState.tags));
-        localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
         localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
         localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
         localStorage.setItem('ai_arch_schedule', JSON.stringify(appState.schedule));
@@ -1044,17 +983,11 @@
   // --- タイムライン表示倍率（1分 = 1.6px、1時間 = 96px でタスク縦列を太く見やすく表示） ---
   const PIXELS_PER_MINUTE = 1.6;
 
-  // --- タスク間の必須インターバル（分）＆ 1セッションの適正上限時間 ---
+  // --- タスク間・固定スケジュール間の必須インターバル（分）＆ 1セッションの適正上限時間 ---
   const TASK_GAP_MINUTES = 10;
+  const FIXED_GAP_MINUTES = 10; // 固定スケジュールから最低10分空ける
   const IDEAL_SESSION_MINUTES = 45; // 1ブロックあたりの標準集中単位（分）
   const MAX_SESSION_MINUTES = 60;   // 1ブロックあたりの最大連続時間（分）
-
-  // --- デフォルトのワンタップ割り込みボタン ---
-  const DEFAULT_QUICK_BUTTONS = [
-    { id: 'qb_default_1', label: 'ご飯', duration: 45, icon: 'fa-utensils' },
-    { id: 'qb_default_2', label: 'お風呂', duration: 30, icon: 'fa-bath' },
-    { id: 'qb_default_3', label: '休憩', duration: 30, icon: 'fa-mug-hot' }
-  ];
 
   // --- タグカラー定義 ---
   const TAG_COLOR_STYLES = {
@@ -1082,7 +1015,6 @@
   // --- 状態管理 ---
   let appState = {
     tags: [],
-    quickButtons: [],
     notificationSettings: { ...DEFAULT_NOTIFICATION_SETTINGS },
     routines: [],
     todos: [],
@@ -1226,8 +1158,6 @@
         successCount: 0,
         earlyCount: 0,
         overtimeCount: 0,
-        tomorrowCount: 0,
-        todayFinishCount: 0,
         missedCount: 0,
         totalPlannedMinutes: 0,
         totalActualMinutes: 0,
@@ -1298,11 +1228,6 @@
           stat.totalPlannedMinutes += plannedDur;
           stat.totalActualMinutes += actual;
           stat.totalCompletedUnits += units;
-        } else if (rec.status === 'tomorrow') {
-          stat.tomorrowCount += 1;
-          bStat.negative += 0.8;
-        } else if (rec.status === 'today_finish') {
-          stat.todayFinishCount += 1;
         } else if (rec.status === 'missed') {
           stat.missedCount += 1;
           bStat.negative += 0.8;
@@ -1319,10 +1244,6 @@
           stat.personalizedMinutesPerUnit = Math.max(0.05, Math.round(blendedUnit * 100) / 100);
           stat.personalizedMinutesPerBasis = Math.max(0.5, Math.round(stat.personalizedMinutesPerUnit * stat.unitsPerBasis * 10) / 10);
           stat.paceAdjustmentFactor = Math.round((stat.personalizedMinutesPerUnit / stat.baseMinutesPerUnit) * 100) / 100;
-        } else if (stat.tomorrowCount > 0 && stat.totalCompletedUnits === 0) {
-          stat.personalizedMinutesPerUnit = Math.round(stat.baseMinutesPerUnit * 1.15 * 100) / 100;
-          stat.personalizedMinutesPerBasis = Math.round(stat.personalizedMinutesPerUnit * stat.unitsPerBasis * 10) / 10;
-          stat.paceAdjustmentFactor = 1.15;
         }
 
         let bestKey = 'morning';
@@ -1682,8 +1603,6 @@
 
       let completedMinutes = 0;
       let completedBlocksCount = 0;
-      let tomorrowCount = 0;
-      let todayFinishCount = 0;
 
       const completedUnitSetsByLoop = {};
       const completedCountByLoop = {};
@@ -1744,10 +1663,6 @@
               remToCredit -= add;
             }
           }
-        } else if (b.status === 'tomorrow') {
-          tomorrowCount += 1;
-        } else if (b.status === 'today_finish') {
-          todayFinishCount += 1;
         }
       });
 
@@ -1857,9 +1772,7 @@
         remainingLabel,
         customScopeText: t.customScopeText || '',
         minutesPerUnit: minsPerUnit,
-        completedMinutes,
-        tomorrowCount,
-        todayFinishCount
+        completedMinutes
       };
     });
 
@@ -2013,10 +1926,6 @@
         touchStartX = null;
         return;
       }
-      if (e.target.closest('#quickInterruptButtonsBar')) {
-        touchStartX = null;
-        return;
-      }
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
       touchStartTime = Date.now();
@@ -2066,114 +1975,6 @@
       modal.classList.add('hidden');
       modal.classList.remove('flex');
     }
-  }
-
-  function openQuickButtonSettings() {
-    const modal = document.getElementById('settingsModal');
-    if (modal.classList.contains('hidden')) {
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-    setTimeout(() => {
-      const section = document.getElementById('quickButtonsSettingsSection');
-      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 50);
-  }
-
-  // --- 「いまから」ボタン機能 ---
-  function shiftTasksFromNow() {
-    const now = new Date();
-    const todayStr = toDateString(now);
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-
-    if (nowMin >= 24 * 60) {
-      return showToast('日付が変わる瞬間のためタスクを移動できません', 'error');
-    }
-
-    const todaysItems = [...(appState.schedule[todayStr] || [])].sort(
-      (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
-    );
-
-    const keptTasks = [];
-    const tasksToShift = [];
-
-    todaysItems.forEach(t => {
-      if (isFixedBlock(t) || isBlockDoneStatus(t.status) || timeToMinutes(t.endTime) <= nowMin) {
-        keptTasks.push(t);
-        return;
-      }
-      tasksToShift.push(t);
-    });
-
-    if (tasksToShift.length === 0) {
-      return showToast('現時刻または現時刻よりあとにずらせる未完了タスクがありません', 'info');
-    }
-
-    pushHistoryState();
-
-    const occupiedToday = keptTasks.map(t => ({
-      start: timeToMinutes(t.startTime),
-      end: timeToMinutes(t.endTime),
-      isTask: false
-    }));
-
-    let cursorMin = nowMin;
-    let shiftedCount = 0;
-    let movedToTomorrowCount = 0;
-    let firstShiftedId = null;
-    const tomorrowStr = addDaysToDateStr(todayStr, 1);
-
-    tasksToShift.forEach(task => {
-      const duration = Math.max(10, timeToMinutes(task.endTime) - timeToMinutes(task.startTime));
-      const slot = findNextAvailableSlot(todayStr, cursorMin, duration, occupiedToday, true);
-
-      if (slot.end <= 24 * 60) {
-        const updatedTask = {
-          ...task,
-          startTime: minutesToTime(slot.start),
-          endTime: minutesToTime(slot.end)
-        };
-        keptTasks.push(updatedTask);
-        occupiedToday.push({ start: slot.start, end: slot.end, isTask: true });
-        if (!firstShiftedId) firstShiftedId = updatedTask.id;
-        cursorMin = slot.end + TASK_GAP_MINUTES;
-        shiftedCount++;
-      } else {
-        if (!appState.schedule[tomorrowStr]) appState.schedule[tomorrowStr] = [];
-        const occupiedTomorrow = appState.schedule[tomorrowStr].map(t => ({
-          start: timeToMinutes(t.startTime),
-          end: timeToMinutes(t.endTime),
-          isTask: !isFixedBlock(t)
-        }));
-        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 0, duration, occupiedTomorrow, true);
-        if (tomorrowSlot.end <= 24 * 60) {
-          appState.schedule[tomorrowStr].push({
-            ...task,
-            startTime: minutesToTime(tomorrowSlot.start),
-            endTime: minutesToTime(tomorrowSlot.end)
-          });
-          movedToTomorrowCount++;
-        }
-      }
-    });
-
-    keptTasks.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
-    appState.schedule[todayStr] = keptTasks;
-
-    appState.selectedDate = now;
-    appState.currentCalendarDate = new Date(now.getFullYear(), now.getMonth(), 1);
-    focusedEventId = firstShiftedId;
-
-    saveData();
-    updateUI();
-    scrollToCurrentTime();
-
-    const nowLabel = minutesToTime(nowMin);
-    let msg = `現時刻（${nowLabel}）に合わせて ${shiftedCount}件 のタスクをずらしました`;
-    if (movedToTomorrowCount > 0) {
-      msg += `・${movedToTomorrowCount}件は翌日へ繰り越しました`;
-    }
-    showToast(msg, 'success');
   }
 
   // --- タグ作成・編集・削除 ---
@@ -3033,13 +2834,6 @@
 
   // --- 初期化 ---
   document.addEventListener('DOMContentLoaded', async () => {
-    const savedQuickButtonsRaw = localStorage.getItem('ai_arch_quick_buttons');
-    if (savedQuickButtonsRaw === null) {
-      appState.quickButtons = [...DEFAULT_QUICK_BUTTONS];
-    } else {
-      appState.quickButtons = JSON.parse(savedQuickButtonsRaw) || [];
-    }
-
     const savedNotifySettingsRaw = localStorage.getItem('ai_arch_notification_settings');
     if (savedNotifySettingsRaw) {
       try {
@@ -3098,122 +2892,6 @@
     }
   }
 
-  // --- ワンタップ割り込みボタン管理 ---
-  function setQbDurationPreset(mins) {
-    const input = document.getElementById('qbDurationInput');
-    if (input) input.value = mins;
-  }
-
-  function addQuickButton() {
-    if ((appState.quickButtons || []).length >= 4) {
-      return showToast('ワンタップボタンは最大4つまで作成できます', 'error');
-    }
-    const label = document.getElementById('qbLabelInput').value.trim();
-    const duration = parseInt(document.getElementById('qbDurationInput').value, 10);
-    const iconEl = document.querySelector('input[name="qbIcon"]:checked');
-    const icon = iconEl ? iconEl.value : 'fa-bolt';
-
-    if (!label) {
-      return showToast('ボタン名を入力してください（例: ご飯、休憩）', 'error');
-    }
-    if (isNaN(duration) || duration < 5 || duration > 240) {
-      return showToast('時間は5分〜240分の間で設定してください', 'error');
-    }
-
-    appState.quickButtons.push({
-      id: generateId(),
-      label,
-      duration,
-      icon
-    });
-
-    document.getElementById('qbLabelInput').value = '';
-    saveData();
-    updateUI();
-    showToast(`「${label} (${duration}分)」ボタンを作成しました`, 'success');
-  }
-
-  function updateQuickButtonDuration(id, newDurationStr) {
-    const duration = parseInt(newDurationStr, 10);
-    if (isNaN(duration) || duration < 5 || duration > 240) {
-      showToast('時間は5分〜240分の間で設定してください', 'error');
-      renderQuickButtonsUI();
-      return;
-    }
-    const target = appState.quickButtons.find(b => b.id === id);
-    if (target) {
-      target.duration = duration;
-      saveData();
-      updateUI();
-      showToast(`「${target.label}」の時間を ${duration}分 に変更しました`, 'success');
-    }
-  }
-
-  function deleteQuickButton(id) {
-    appState.quickButtons = (appState.quickButtons || []).filter(b => b.id !== id);
-    saveData();
-    updateUI();
-    showToast('ワンタップボタンを削除しました', 'info');
-  }
-
-  function renderQuickButtonsUI() {
-    const buttons = appState.quickButtons || [];
-    const barContainer = document.getElementById('quickInterruptButtonsBar');
-    const settingsList = document.getElementById('quickButtonsSettingsList');
-    const addForm = document.getElementById('quickButtonAddForm');
-    const countBadge = document.getElementById('quickButtonsCountBadge');
-
-    if (barContainer) {
-      if (buttons.length === 0) {
-        barContainer.innerHTML = `<span class="text-[11px] text-gray-400">クイックボタン未登録</span>`;
-      } else {
-        barContainer.innerHTML = buttons.map(b => `
-          <button type="button" onclick="triggerQuickInterrupt('${b.id}')" class="inline-flex items-center gap-1.5 bg-white hover:bg-orange-500 text-orange-900 hover:text-white border border-orange-300 px-3 py-1 rounded-lg text-xs font-extrabold shadow-sm transition-all whitespace-nowrap active:scale-95">
-            <i class="fa-solid ${b.icon || 'fa-bolt'}"></i>
-            <span>${escapeHtml(b.label)}</span>
-            <span class="text-[10px] opacity-80 font-bold">(${b.duration}分)</span>
-          </button>
-        `).join('');
-      }
-    }
-
-    if (countBadge) {
-      countBadge.innerText = `${buttons.length} / 4個`;
-    }
-
-    if (settingsList) {
-      if (buttons.length === 0) {
-        settingsList.innerHTML = `<p class="text-[11px] text-gray-400 text-center py-1.5 bg-gray-50 rounded border border-dashed border-gray-200">ボタン未登録</p>`;
-      } else {
-        settingsList.innerHTML = buttons.map(b => `
-          <div class="flex items-center justify-between bg-orange-50/40 px-2.5 py-1.5 rounded-md border border-orange-200 gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="w-6 h-6 rounded bg-orange-100 text-orange-700 flex items-center justify-center flex-shrink-0 text-xs">
-                <i class="fa-solid ${b.icon || 'fa-bolt'}"></i>
-              </div>
-              <span class="font-bold text-gray-800 text-xs truncate">${escapeHtml(b.label)}</span>
-            </div>
-            <div class="flex items-center gap-1 flex-shrink-0">
-              <input type="number" min="5" max="240" step="5" value="${b.duration}" onchange="updateQuickButtonDuration('${b.id}', this.value)" class="w-14 px-1.5 py-0.5 border border-orange-300 rounded text-xs font-extrabold text-center bg-white text-orange-900 outline-none" title="時間を変更（分）">
-              <span class="text-[11px] font-bold text-gray-600">分</span>
-              <button type="button" onclick="deleteQuickButton('${b.id}')" class="text-red-400 hover:text-red-600 p-1 ml-0.5 text-xs" title="削除">
-                <i class="fa-solid fa-trash-can"></i>
-              </button>
-            </div>
-          </div>
-        `).join('');
-      }
-    }
-
-    if (addForm) {
-      if (buttons.length >= 4) {
-        addForm.classList.add('hidden');
-      } else {
-        addForm.classList.remove('hidden');
-      }
-    }
-  }
-
   // --- 指定日の固定予定区間・フリー区間・空き容量計算 ---
   function getFixedBlockedIntervalsForDate(dateStr) {
     const intervals = [];
@@ -3241,16 +2919,20 @@
   }
 
   function getDayFreeIntervals(dateStr, minStartMinutes = 0, maxEndMinutes = 24 * 60, extraOccupied = []) {
-    const fixed = getFixedBlockedIntervalsForDate(dateStr);
+    // 固定スケジュールから最低10分（FIXED_GAP_MINUTES）空けてタスクを配置するため、前後10分をバッファとして確保
+    const expandedFixed = getFixedBlockedIntervalsForDate(dateStr).map(iv => ({
+      start: iv.start - FIXED_GAP_MINUTES,
+      end: iv.end + FIXED_GAP_MINUTES
+    }));
     const expandedExtra = extraOccupied.map(iv => {
-      const gap = iv.isTask ? TASK_GAP_MINUTES : 0;
+      const gap = iv.isTask ? TASK_GAP_MINUTES : FIXED_GAP_MINUTES;
       return {
         start: iv.start - gap,
         end: iv.end + gap
       };
     });
 
-    const merged = [...fixed, ...expandedExtra]
+    const merged = [...expandedFixed, ...expandedExtra]
       .map(iv => ({
         start: Math.max(minStartMinutes, iv.start),
         end: Math.min(maxEndMinutes, iv.end)
@@ -3313,7 +2995,8 @@
       moved = false;
       const candidateEnd = candidateStart + durationMin;
       for (const blk of allBlocks) {
-        const gap = (isNewTask && blk.isTask) ? TASK_GAP_MINUTES : 0;
+        // タスク同士も固定スケジュールとの間も、最低10分のインターバルを確保
+        const gap = isNewTask ? (blk.isTask ? TASK_GAP_MINUTES : FIXED_GAP_MINUTES) : 0;
         if (candidateStart < blk.end + gap && candidateEnd > blk.start - gap) {
           candidateStart = blk.end + gap;
           moved = true;
@@ -3343,146 +3026,6 @@
     return findNextAvailableSlot(dateStr, minStartMin, durationMin, occupiedIntervals, true);
   }
 
-  function triggerQuickInterrupt(buttonId) {
-    const btn = (appState.quickButtons || []).find(b => b.id === buttonId);
-    if (!btn) return;
-    executeInterruptAtNow(btn.label, btn.duration, null, {});
-  }
-
-  function executeInterruptAtNow(label, durationMinutes, todoId = null, extraMeta = {}) {
-    const now = new Date();
-    const todayStr = toDateString(now);
-    const nowMin = now.getHours() * 60 + now.getMinutes();
-
-    if (nowMin >= 24 * 60) {
-      return showToast('日付が変わる瞬間のため割り込みできません', 'error');
-    }
-
-    pushHistoryState();
-
-    const intStartMin = nowMin;
-    const intEndMin = Math.min(24 * 60, intStartMin + durationMinutes);
-    const actualDuration = intEndMin - intStartMin;
-
-    if (!appState.schedule[todayStr]) {
-      appState.schedule[todayStr] = [];
-    }
-
-    const todaysItems = [...appState.schedule[todayStr]].sort(
-      (a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime)
-    );
-
-    const keptTasks = [];
-    const tasksToSlide = [];
-
-    todaysItems.forEach(t => {
-      if (isFixedBlock(t) || isBlockDoneStatus(t.status) || timeToMinutes(t.endTime) <= intStartMin) {
-        keptTasks.push(t);
-        return;
-      }
-
-      const tStart = timeToMinutes(t.startTime);
-      const tEnd = timeToMinutes(t.endTime);
-
-      if (tStart < intStartMin && tEnd > intStartMin) {
-        const elapsedMin = intStartMin - tStart;
-        const remainMin = tEnd - intStartMin;
-        if (elapsedMin >= 10) {
-          keptTasks.push({
-            ...t,
-            endTime: minutesToTime(intStartMin)
-          });
-        }
-        if (remainMin >= 10) {
-          tasksToSlide.push({
-            task: { ...t, id: elapsedMin >= 10 ? generateId() : t.id },
-            duration: remainMin
-          });
-        }
-        return;
-      }
-
-      tasksToSlide.push({
-        task: t,
-        duration: Math.max(15, tEnd - tStart)
-      });
-    });
-
-    const interruptBlock = {
-      id: generateId(),
-      todoId: todoId || null,
-      isInterrupt: true,
-      title: label,
-      startTime: minutesToTime(intStartMin),
-      endTime: minutesToTime(intEndMin),
-      type: 'task',
-      status: null,
-      ...extraMeta
-    };
-
-    keptTasks.push(interruptBlock);
-
-    const occupiedToday = keptTasks.map(t => ({
-      start: timeToMinutes(t.startTime),
-      end: timeToMinutes(t.endTime),
-      isTask: !isFixedBlock(t)
-    }));
-
-    let cursorMin = intEndMin + TASK_GAP_MINUTES;
-    let shiftedCount = 0;
-    let movedToTomorrowCount = 0;
-    const tomorrowStr = addDaysToDateStr(todayStr, 1);
-
-    tasksToSlide.forEach(({ task, duration }) => {
-      const slot = findNextAvailableSlot(todayStr, cursorMin, duration, occupiedToday, true);
-      if (slot.end <= 24 * 60) {
-        keptTasks.push({
-          ...task,
-          startTime: minutesToTime(slot.start),
-          endTime: minutesToTime(slot.end)
-        });
-        occupiedToday.push({ start: slot.start, end: slot.end, isTask: true });
-        cursorMin = slot.end + TASK_GAP_MINUTES;
-        shiftedCount++;
-      } else {
-        if (!appState.schedule[tomorrowStr]) appState.schedule[tomorrowStr] = [];
-        const occupiedTomorrow = appState.schedule[tomorrowStr].map(t => ({
-          start: timeToMinutes(t.startTime),
-          end: timeToMinutes(t.endTime),
-          isTask: !isFixedBlock(t)
-        }));
-        const tomorrowSlot = findNextAvailableSlot(tomorrowStr, 0, duration, occupiedTomorrow, true);
-        if (tomorrowSlot.end <= 24 * 60) {
-          appState.schedule[tomorrowStr].push({
-            ...task,
-            startTime: minutesToTime(tomorrowSlot.start),
-            endTime: minutesToTime(tomorrowSlot.end)
-          });
-          movedToTomorrowCount++;
-        }
-      }
-    });
-
-    keptTasks.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
-    appState.schedule[todayStr] = keptTasks;
-
-    appState.selectedDate = now;
-    appState.currentCalendarDate = new Date(now.getFullYear(), now.getMonth(), 1);
-    focusedEventId = interruptBlock.id;
-
-    saveData();
-    updateUI();
-    scrollToCurrentTime();
-
-    let msg = `「${label} (${actualDuration}分)」をいまから割り込みました！`;
-    if (movedToTomorrowCount > 0) {
-      msg += `（後ろの予定をスライドし、${movedToTomorrowCount}件を翌日へ繰り越しました）`;
-    } else if (shiftedCount > 0) {
-      msg += `（後ろの予定 ${shiftedCount}件を自動スライドしました）`;
-    }
-    showToast(msg, 'success');
-  }
-
   // --- 学習用履歴アーカイブ ---
   function archiveTasksToHistory() {
     if (!appState.history || typeof appState.history !== 'object') {
@@ -3492,7 +3035,7 @@
       if (!Array.isArray(tasks)) continue;
       tasks.forEach(t => {
         if (isFixedBlock(t)) return;
-        if (['success', 'early', 'overtime', 'tomorrow', 'today_finish', 'missed'].includes(t.status)) {
+        if (['success', 'early', 'overtime', 'missed'].includes(t.status)) {
           if (!appState.history[dateStr]) appState.history[dateStr] = [];
           const existingIdx = appState.history[dateStr].findIndex(h => h.id === t.id);
           const plannedMins = Math.max(10, timeToMinutes(t.endTime) - timeToMinutes(t.startTime));
@@ -3777,7 +3320,6 @@
   function saveData() {
     archiveTasksToHistory();
     localStorage.setItem('ai_arch_tags', JSON.stringify(appState.tags));
-    localStorage.setItem('ai_arch_quick_buttons', JSON.stringify(appState.quickButtons));
     localStorage.setItem('ai_arch_notification_settings', JSON.stringify(appState.notificationSettings));
     localStorage.setItem('ai_arch_routines', JSON.stringify(appState.routines));
     localStorage.setItem('ai_arch_todos', JSON.stringify(appState.todos));
@@ -3791,7 +3333,6 @@
 
   function updateUI() {
     renderTagsSidebar();
-    renderQuickButtonsUI();
     renderNotificationSettingsUI();
     renderRoutines();
     renderTodos();
@@ -3862,7 +3403,7 @@
         if (dStr >= todayStr && !t.status) {
           hasExistingFutureTasks = true;
         }
-        if (targetDates.has(dStr) && ['success', 'early', 'overtime', 'tomorrow', 'today_finish'].includes(t.status)) {
+        if (targetDates.has(dStr) && ['success', 'early', 'overtime'].includes(t.status)) {
           rescheduleSignalCount++;
         }
       });
@@ -4349,34 +3890,26 @@
         const linkedTag = item.tagId ? (appState.tags || []).find(tg => tg.id === item.tagId) : null;
         const tagStyle = getTagColorStyle(linkedTag ? linkedTag.color : 'indigo');
 
-        let cardColor = `${tagStyle.card} border border-l-[6px]`;
+        // タグ本来の色（左6pxバー・カード背景・タグカラードット）は常に維持し、ステータスは高コントラストなバッジ＆外枠リングで明確に識別させる
+        const cardColor = `${tagStyle.card} border border-l-[6px]`;
+        const tagColorDot = `<span class="inline-block w-2.5 h-2.5 rounded-full ${tagStyle.dot} ring-2 ring-white shadow-2xs mr-1.5 flex-shrink-0" title="タグカラー"></span>`;
+
         let statusTag = '';
+        let statusOutlineClass = '';
         if (item.status === 'success') {
-          cardColor = 'bg-green-50/95 border-green-300 border-l-[6px] border-l-green-600 text-green-950';
-          statusTag = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-green-200/85 text-green-900 ml-1.5 whitespace-nowrap"><i class="fa-solid fa-check mr-0.5"></i>完了</span>';
+          statusOutlineClass = 'ring-2 ring-emerald-500/80 border-emerald-400';
+          statusTag = '<span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-600 text-white shadow-2xs ml-1.5 whitespace-nowrap inline-flex items-center gap-1"><i class="fa-solid fa-check"></i>完了</span>';
         } else if (item.status === 'early') {
-          cardColor = 'bg-sky-50/95 border-sky-300 border-l-[6px] border-l-sky-600 text-sky-950';
-          statusTag = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-200/85 text-sky-900 ml-1.5 whitespace-nowrap"><i class="fa-solid fa-forward-fast mr-0.5"></i>早期完了</span>';
+          statusOutlineClass = 'ring-2 ring-sky-500/80 border-sky-400';
+          statusTag = '<span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-600 text-white shadow-2xs ml-1.5 whitespace-nowrap inline-flex items-center gap-1"><i class="fa-solid fa-forward-fast"></i>早期完了</span>';
         } else if (item.status === 'overtime') {
-          cardColor = 'bg-amber-50/95 border-amber-300 border-l-[6px] border-l-amber-600 text-amber-950';
-          statusTag = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-200/85 text-amber-950 ml-1.5 whitespace-nowrap"><i class="fa-solid fa-hourglass-end mr-0.5"></i>時間超過</span>';
-        } else if (item.status === 'tomorrow') {
-          cardColor = 'bg-purple-50/95 border-purple-300 border-l-[6px] border-l-purple-600 text-purple-950';
-          statusTag = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-purple-200/85 text-purple-900 ml-1.5 whitespace-nowrap"><i class="fa-solid fa-calendar-arrow-up mr-0.5"></i>明日やる</span>';
-        } else if (item.status === 'today_finish') {
-          cardColor = 'bg-rose-50/95 border-rose-300 border-l-[6px] border-l-rose-600 text-rose-950';
-          statusTag = '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-rose-200/85 text-rose-900 ml-1.5 whitespace-nowrap"><i class="fa-solid fa-fire mr-0.5"></i>今日やり切る</span>';
-        } else if (item.isInterrupt) {
-          cardColor = 'bg-orange-50/95 border-orange-300 border-l-[6px] border-l-orange-500 text-orange-950';
+          statusOutlineClass = 'ring-2 ring-amber-500/80 border-amber-400';
+          statusTag = '<span class="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500 text-white shadow-2xs ml-1.5 whitespace-nowrap inline-flex items-center gap-1"><i class="fa-solid fa-hourglass-end"></i>時間超過</span>';
         }
 
         const carriedOverTag = item.carriedOverFrom
           ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 mr-1.5 whitespace-nowrap" title="前日のステータス未設定タスクを繰り越し"><i class="fa-solid fa-rotate-right mr-0.5"></i>前日繰越</span>'
           : '';
-
-        const interruptTag = (item.isInterrupt
-          ? '<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-orange-200/90 text-orange-950 mr-1.5 whitespace-nowrap"><i class="fa-solid fa-bolt mr-0.5"></i>割り込み</span>'
-          : '') + carriedOverTag;
 
         const loopPill = (item.taskCategory === 'study' && item.loopNumber && item.targetLoops > 1)
           ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white mr-1.5 whitespace-nowrap">${item.loopNumber}/${item.targetLoops}周目</span>`
@@ -4386,19 +3919,19 @@
 
         // やる範囲（通常表示用：専用ボックスで極めて見やすく強調）
         const scopeBoxFull = readableScope
-          ? `<div class="inline-flex items-center gap-1.5 bg-white border border-indigo-200/95 text-indigo-950 px-2.5 py-0.5 rounded-md shadow-2xs mt-1 max-w-full">
-               <span class="text-[11px] font-extrabold text-indigo-600 whitespace-nowrap flex items-center gap-1"><i class="fa-solid fa-bullseye text-[10px]"></i>やる範囲:</span>
-               <span class="text-xs font-black text-indigo-950 truncate">${escapeHtml(readableScope)}</span>
+          ? `<div class="inline-flex items-center gap-1.5 bg-white/95 border border-gray-300/80 text-gray-900 px-2.5 py-0.5 rounded-md shadow-2xs mt-1 max-w-full">
+               <span class="text-[11px] font-extrabold text-gray-600 whitespace-nowrap flex items-center gap-1"><i class="fa-solid fa-bullseye text-[10px]"></i>やる範囲:</span>
+               <span class="text-xs font-black text-gray-900 truncate">${escapeHtml(readableScope)}</span>
              </div>`
           : '';
 
         // やる範囲（コンパクト表示用）
         const scopePillCompact = readableScope
-          ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded bg-white border border-indigo-200 text-indigo-950 ml-1.5 whitespace-nowrap shadow-2xs"><i class="fa-solid fa-bullseye text-[9px] text-indigo-600"></i>範囲: ${escapeHtml(readableScope)}</span>`
+          ? `<span class="inline-flex items-center gap-1 text-[11px] font-extrabold px-2 py-0.5 rounded bg-white/95 border border-gray-300/80 text-gray-900 ml-1.5 whitespace-nowrap shadow-2xs"><i class="fa-solid fa-bullseye text-[9px] text-gray-600"></i>範囲: ${escapeHtml(readableScope)}</span>`
           : '';
 
         const isCompact = heightPx < 62 && !isFocused;
-        const focusRingClass = isFocused ? 'ring-2 ring-indigo-500' : 'hover:shadow-md';
+        const focusRingClass = isFocused ? 'ring-2 ring-indigo-600' : (statusOutlineClass || 'hover:shadow-md');
 
         card.className = `schedule-event-card absolute rounded-xl ${cardColor} px-3.5 py-2 shadow-sm flex flex-col justify-between overflow-hidden transition-all cursor-pointer select-none ${focusRingClass}`;
 
@@ -4408,7 +3941,6 @@
           renderTimeline();
         };
 
-        // 15分刻み移動（-15m / +15m）は削除し、直接編集と削除のみ配置
         const quickEditToolbar = `
           <div class="flex items-center gap-1 flex-shrink-0" onclick="event.stopPropagation()">
             <button type="button" onclick="openManualEventModal(null, '${dateStr}', '${item.id}')" class="px-2 py-0.5 rounded bg-white/90 hover:bg-white border border-gray-300/80 text-[10px] font-bold text-gray-600 hover:text-indigo-700" title="時間を直接編集">
@@ -4422,20 +3954,14 @@
 
         const actionButtons = `
           <div class="flex flex-wrap gap-1.5 mt-1.5 pt-1.5 border-t border-black/10" onclick="event.stopPropagation()">
-            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'success')" title="予定時間内に予定通り完了" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'success' ? 'bg-green-600 text-white shadow-sm' : 'bg-white/90 hover:bg-green-100 text-green-800 border border-green-200'}">
+            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'success')" title="予定時間内に予定通り完了" class="px-3 py-1 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'success' ? 'bg-emerald-600 text-white shadow-sm' : 'bg-white/95 hover:bg-emerald-100 text-emerald-800 border border-emerald-300'}">
               <i class="fa-solid fa-check mr-0.5"></i>完了
             </button>
-            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'early')" title="予定時間より早く終わった（次回から効率配分）" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'early' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white/90 hover:bg-sky-100 text-sky-800 border border-sky-200'}">
+            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'early')" title="予定時間より早く終わった（次回から効率配分）" class="px-3 py-1 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'early' ? 'bg-sky-600 text-white shadow-sm' : 'bg-white/95 hover:bg-sky-100 text-sky-800 border border-sky-300'}">
               <i class="fa-solid fa-forward-fast mr-0.5"></i>早期
             </button>
-            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'overtime')" title="予定時間をオーバーして完了した（次回から余裕配分）" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'overtime' ? 'bg-amber-500 text-white shadow-sm' : 'bg-white/90 hover:bg-amber-100 text-amber-900 border border-amber-200'}">
+            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'overtime')" title="予定時間をオーバーして完了した（次回から余裕配分）" class="px-3 py-1 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'overtime' ? 'bg-amber-500 text-white shadow-sm' : 'bg-white/95 hover:bg-amber-100 text-amber-900 border border-amber-300'}">
               <i class="fa-solid fa-hourglass-end mr-0.5"></i>超過
-            </button>
-            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'tomorrow')" title="今日はやらずに明日以降のスケジュールへ繰り越す" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'tomorrow' ? 'bg-purple-600 text-white shadow-sm' : 'bg-white/90 hover:bg-purple-100 text-purple-800 border border-purple-200'}">
-              <i class="fa-solid fa-calendar-arrow-up mr-0.5"></i>明日やる
-            </button>
-            <button type="button" onclick="markTaskStatus('${dateStr}', '${item.id}', 'today_finish')" title="今日の残りの空き時間に移動して今日中にやり切る" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold transition-colors whitespace-nowrap ${item.status === 'today_finish' ? 'bg-rose-600 text-white shadow-sm' : 'bg-white/90 hover:bg-rose-100 text-rose-800 border border-rose-200'}">
-              <i class="fa-solid fa-fire mr-0.5"></i>今日やり切る
             </button>
           </div>
         `;
@@ -4444,7 +3970,7 @@
           card.innerHTML = `
             <div class="flex justify-between items-center gap-1.5 min-w-0">
               <div class="font-bold truncate text-xs md:text-sm min-w-0 flex items-center">
-                ${interruptTag}${loopPill}<span class="truncate">${escapeHtml(item.title)}</span>${scopePillCompact}${statusTag}
+                ${tagColorDot}${carriedOverTag}${loopPill}<span class="truncate">${escapeHtml(item.title)}</span>${scopePillCompact}${statusTag}
               </div>
               <div class="flex items-center gap-1.5 flex-shrink-0">
                 <span class="text-xs font-bold opacity-80 whitespace-nowrap">${item.startTime} - ${item.endTime}</span>
@@ -4457,7 +3983,9 @@
             <div class="flex justify-between items-start gap-2">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center justify-between gap-2">
-                  <div class="font-extrabold truncate text-sm md:text-[15px] leading-snug">${interruptTag}${loopPill}${escapeHtml(item.title)}${statusTag}</div>
+                  <div class="font-extrabold truncate text-sm md:text-[15px] leading-snug flex items-center min-w-0">
+                    ${tagColorDot}${carriedOverTag}${loopPill}<span class="truncate">${escapeHtml(item.title)}</span>${statusTag}
+                  </div>
                   <div class="text-xs font-bold opacity-80 whitespace-nowrap flex-shrink-0">${item.startTime} - ${item.endTime}</div>
                 </div>
                 ${scopeBoxFull}
@@ -4472,7 +4000,7 @@
     });
   }
 
-  // --- タスク進捗ステータス更新（5種類） ---
+  // --- タスク進捗ステータス更新（完了・早期・超過の3種類） ---
   function markTaskStatus(dateStr, taskId, newStatus) {
     if (!appState.schedule[dateStr]) return;
     const task = appState.schedule[dateStr].find(t => t.id === taskId);
@@ -4520,10 +4048,6 @@
       showToast(`「${task.title}」を早期完了で記録しました！（ボタンを押すと進捗範囲を引いて前詰めで再構築します）`, 'success');
     } else if (task.status === 'overtime') {
       showToast(`「${task.title}」を時間超過で記録しました！（ボタンを押すと進捗範囲を引き余裕配分で再構築します）`, 'info');
-    } else if (task.status === 'tomorrow') {
-      showToast(`「${task.title}」に明日やるフラグを設定しました！（ボタンを押すと翌日以降へ再配分します）`, 'info');
-    } else if (task.status === 'today_finish') {
-      showToast(`「${task.title}」に今日やり切るフラグを設定しました！（ボタンを押すと今日の空き時間へ前詰め配置します）`, 'info');
     }
   }
 
@@ -4624,15 +4148,6 @@
             // 完了・早期・超過のステータスのタスクはスケジュール上から削除する
             return;
           }
-          if (dStr === todayStr && item.status === 'today_finish') {
-            const dur = Math.max(15, timeToMinutes(item.endTime) - timeToMinutes(item.startTime));
-            todayFinishCarryovers.push({
-              ...item,
-              status: null,
-              _duration: dur
-            });
-            return;
-          }
         });
       });
 
@@ -4722,15 +4237,8 @@
 
         const subjectKey = todo.tagId || todo.id;
 
-        const hasTomorrowFlagToday = (appState.schedule[todayStr] || []).some(
-          b => b.todoId === todo.id && b.status === 'tomorrow'
-        );
-
         const taskHorizonEnd = prog.endDate;
         let candidateDates = horizonDates.filter(d => d <= taskHorizonEnd);
-        if (hasTomorrowFlagToday && candidateDates.length > 1) {
-          candidateDates = candidateDates.slice(1);
-        }
         if (candidateDates.length === 0) {
           candidateDates = [todayStr];
         }
@@ -5130,7 +4638,7 @@
 
 
   // =========================================================================
-  // タスク開始リマインダー通知エンジン（開始5分前 ＆ 開始時刻・タスク別確実配信）
+  // タスク開始リマインダー通知エンジン（バックグラウンド同期 ＆ タスク別確実配信）
   // =========================================================================
   let nextNotificationTimeoutId = null;
   let notificationPollingIntervalId = null;
@@ -5183,6 +4691,7 @@
       appState.notificationSettings.enabled = true;
       saveData();
       renderNotificationSettingsUI();
+      syncNotificationPlanToServiceWorker();
       if (showFeedback) {
         showToast('OS通知はすでに許可されています！', 'success');
       }
@@ -5204,6 +4713,7 @@
         saveData();
         renderNotificationSettingsUI();
         scheduleNextNotificationTimer();
+        syncNotificationPlanToServiceWorker();
         if (showFeedback) {
           showToast('通知を許可しました！タスク開始5分前と開始時刻にお知らせします', 'success');
         }
@@ -5236,6 +4746,7 @@
       }
       renderNotificationSettingsUI();
       scheduleNextNotificationTimer();
+      syncNotificationPlanToServiceWorker();
       return;
     }
 
@@ -5266,6 +4777,7 @@
     }
     renderNotificationSettingsUI();
     scheduleNextNotificationTimer();
+    syncNotificationPlanToServiceWorker();
   }
 
   function updateNotificationOption(key, value) {
@@ -5274,6 +4786,7 @@
     saveData();
     renderNotificationSettingsUI();
     scheduleNextNotificationTimer();
+    syncNotificationPlanToServiceWorker();
     if (key === 'soundEnabled' && value) {
       playNotificationChime();
     }
@@ -5393,9 +4906,10 @@
       const raw = localStorage.getItem('ai_arch_notified_keys');
       const parsed = raw ? JSON.parse(raw) : {};
       const todayStr = toDateString(new Date());
+      const yesterdayStr = addDaysToDateStr(todayStr, -1);
       const cleaned = {};
       Object.keys(parsed).forEach(k => {
-        if (k.startsWith(`${todayStr}_`)) {
+        if (k.startsWith(`${todayStr}_`) || k.startsWith(`${yesterdayStr}_`)) {
           cleaned[k] = parsed[k];
         }
       });
@@ -5417,6 +4931,99 @@
     saveNotifiedKeysMap(map);
   }
 
+  // IndexedDBへ通知予定リストを保存し、バックグラウンドのService Workerからも直接読み出して配信可能にする
+  function persistNotificationPlanToIDB(payload) {
+    try {
+      if (typeof indexedDB === 'undefined') return;
+      const req = indexedDB.open('yours_notify_db', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('notify_store')) {
+          db.createObjectStore('notify_store');
+        }
+      };
+      req.onsuccess = (e) => {
+        const db = e.target.result;
+        const tx = db.transaction('notify_store', 'readwrite');
+        tx.objectStore('notify_store').put(payload, 'current_plan');
+      };
+    } catch (e) {}
+  }
+
+  // 今日と明日のタスク通知計画をService Workerに同期し、バックグラウンド時でもタスクごとに個別通知できるよう備える
+  async function syncNotificationPlanToServiceWorker() {
+    try {
+      const settings = getNotificationSettings();
+      const now = new Date();
+      const todayStr = toDateString(now);
+      const tomorrowStr = addDaysToDateStr(todayStr, 1);
+
+      const buildTriggersForDate = (dStr) => {
+        const items = getNotifiableItemsForDate(dStr);
+        const triggers = [];
+        items.forEach((item, index) => {
+          if (!item.startTime) return;
+          const startMin = timeToMinutes(item.startTime);
+          const endMin = item.endTime ? timeToMinutes(item.endTime) : (startMin + 30);
+          const startMs = buildDateAtTimeMinutes(dStr, startMin);
+          const endMs = Math.max(buildDateAtTimeMinutes(dStr, endMin), startMs + 10 * 60 * 1000);
+          const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
+          const uid = `${item._uniqueNotifyId}_idx${index}`;
+          const scopeText = item._kind === 'task' ? formatReadableTaskScope(item) : '';
+          const scopeSuffix = scopeText ? `（範囲: ${scopeText}）` : '';
+
+          if (settings.fiveMinBefore) {
+            triggers.push({
+              key: `${dStr}_${uid}_${item.startTime}_5min`,
+              triggerMs: fiveMinBeforeMs,
+              expireMs: settings.atStartTime ? startMs : (startMs + 5 * 60 * 1000),
+              title: `⏰ まもなく開始（5分前）: ${item.title}`,
+              body: `${item.startTime}〜${item.endTime || ''} の予定が始まります${scopeSuffix}`,
+              taskTitle: item.title,
+              startTime: item.startTime
+            });
+          }
+          if (settings.atStartTime) {
+            triggers.push({
+              key: `${dStr}_${uid}_${item.startTime}_start`,
+              triggerMs: startMs,
+              expireMs: endMs,
+              title: `🚀 タスク開始時刻です: ${item.title}`,
+              body: `${item.startTime}〜${item.endTime || ''} の予定を始めましょう！${scopeSuffix}`,
+              taskTitle: item.title,
+              startTime: item.startTime
+            });
+          }
+        });
+        return triggers;
+      };
+
+      const planPayload = {
+        enabled: settings.enabled,
+        sentMap: getNotifiedKeysMap(),
+        triggers: [
+          ...buildTriggersForDate(todayStr),
+          ...buildTriggersForDate(tomorrowStr)
+        ],
+        updatedAt: Date.now()
+      };
+
+      persistNotificationPlanToIDB(planPayload);
+
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.active) {
+          reg.active.postMessage({
+            type: 'SYNC_NOTIFICATION_PLAN',
+            payload: planPayload
+          });
+        }
+      }
+    } catch (e) {
+      console.warn('SW notification plan sync failed:', e);
+    }
+  }
+
   async function dispatchTaskNotification(title, body, uniqueTag) {
     const settings = getNotificationSettings();
     if (settings.soundEnabled) {
@@ -5426,22 +5033,22 @@
     // アプリ内トーストでも通知表示
     showToast(`${title}｜${body}`, 'info');
 
-    // OS / PWA 通知送信
+    // OS / PWA 通知送信（タスクごとに固有のtagを指定し、他のタスク通知を上書き・消去しない）
     if (getOSNotificationPermission() !== 'granted') return;
 
     const options = {
       body,
       icon: '/icon-192.png',
       badge: '/icon-192.png',
-      tag: uniqueTag,
+      tag: `${uniqueTag}_${Date.now()}`,
       renotify: true,
       vibrate: [200, 100, 200],
-      data: { url: '/' }
+      data: { url: '/', notifyKey: uniqueTag }
     };
 
     try {
       if ('serviceWorker' in navigator) {
-        const reg = await navigator.serviceWorker.getRegistration();
+        const reg = await navigator.serviceWorker.ready;
         if (reg && typeof reg.showNotification === 'function') {
           await reg.showNotification(title, options);
           return;
@@ -5462,11 +5069,11 @@
     }
   }
 
-  function getTodayNotifiableItems(todayStr) {
+  function getNotifiableItemsForDate(dateStr) {
     const settings = getNotificationSettings();
     const list = [];
 
-    (appState.schedule[todayStr] || []).forEach((item, idx) => {
+    (appState.schedule[dateStr] || []).forEach((item, idx) => {
       if (!item || !item.startTime) return;
       const uniqueId = item.id || `sched_${idx}_${item.todoId || 'notodo'}_${item.startTime}_${item.title}`;
       if (isFixedBlock(item)) {
@@ -5475,7 +5082,7 @@
         }
         return;
       }
-      if (isBlockDoneStatus(item.status) || item.status === 'tomorrow') {
+      if (isBlockDoneStatus(item.status)) {
         return;
       }
       list.push({ ...item, _uniqueNotifyId: uniqueId, _kind: 'task' });
@@ -5483,7 +5090,7 @@
 
     if (settings.includeFixed) {
       (appState.routines || []).forEach((r, idx) => {
-        if (r && r.start && isRoutineActiveOnDate(r, todayStr)) {
+        if (r && r.start && isRoutineActiveOnDate(r, dateStr)) {
           const uniqueId = `routine_${r.id || idx}_${r.start}`;
           list.push({
             id: uniqueId,
@@ -5497,7 +5104,12 @@
       });
     }
 
+    list.sort((a, b) => timeToMinutes(a.startTime) - timeToMinutes(b.startTime));
     return list;
+  }
+
+  function getTodayNotifiableItems(todayStr) {
+    return getNotifiableItemsForDate(todayStr);
   }
 
   function buildDateAtTimeMinutes(dateStr, timeMinutes) {
@@ -5508,25 +5120,24 @@
     return dt.getTime();
   }
 
-  // スケジュール生成直後に「すでに経過している / 生成直前〜15秒以内の通知トリガー」を事前スキップ登録し、生成直後の誤爆を防ぐ
+  // スケジュール生成時点で「すでに過去になっている通知トリガー」のみ事前スキップ登録する（未来の予定は確実に通知する）
   function acknowledgeTriggersAtGeneration(generatedAtMs) {
     const todayStr = toDateString(new Date(generatedAtMs));
-    const items = getTodayNotifiableItems(todayStr);
+    const items = getNotifiableItemsForDate(todayStr);
     if (items.length === 0) return;
 
     const sentMap = getNotifiedKeysMap();
-    const graceCutoffMs = generatedAtMs + 15 * 1000;
 
-    items.forEach(item => {
+    items.forEach((item, idx) => {
       const startMin = timeToMinutes(item.startTime);
       const startMs = buildDateAtTimeMinutes(todayStr, startMin);
       const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
-      const uid = item._uniqueNotifyId;
+      const uid = `${item._uniqueNotifyId}_idx${idx}`;
 
-      if (fiveMinBeforeMs <= graceCutoffMs) {
+      if (fiveMinBeforeMs < generatedAtMs - 1000) {
         sentMap[`${todayStr}_${uid}_${item.startTime}_5min`] = generatedAtMs;
       }
-      if (startMs <= graceCutoffMs) {
+      if (startMs < generatedAtMs - 1000) {
         sentMap[`${todayStr}_${uid}_${item.startTime}_start`] = generatedAtMs;
       }
     });
@@ -5542,27 +5153,22 @@
     const now = new Date();
     const nowMs = now.getTime();
 
-    // スケジュール生成直後15秒間は通知を送らない
-    if (lastScheduleGeneratedAt > 0 && nowMs - lastScheduleGeneratedAt < 15 * 1000) {
-      return;
-    }
-
     const todayStr = toDateString(now);
-    const items = getTodayNotifiableItems(todayStr);
+    const items = getNotifiableItemsForDate(todayStr);
     if (items.length === 0) return;
 
     const sentMap = getNotifiedKeysMap();
     let updatedSentMap = false;
     const pendingDispatches = [];
 
-    items.forEach(item => {
+    items.forEach((item, idx) => {
       if (!item.startTime) return;
       const startMin = timeToMinutes(item.startTime);
       const endMin = item.endTime ? timeToMinutes(item.endTime) : (startMin + 30);
       const startMs = buildDateAtTimeMinutes(todayStr, startMin);
       const endMs = Math.max(buildDateAtTimeMinutes(todayStr, endMin), startMs + 10 * 60 * 1000);
       const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
-      const uid = item._uniqueNotifyId;
+      const uid = `${item._uniqueNotifyId}_idx${idx}`;
 
       const scopeText = item._kind === 'task' ? formatReadableTaskScope(item) : '';
       const scopeSuffix = scopeText ? `（範囲: ${scopeText}）` : '';
@@ -5570,9 +5176,9 @@
       const key5 = `${todayStr}_${uid}_${item.startTime}_5min`;
       const keyStart = `${todayStr}_${uid}_${item.startTime}_start`;
 
-      // 1. 開始5分前通知（開始5分前〜開始時刻のあいだに確実に1回送信）
+      // 1. 開始5分前通知（バックグラウンド復帰時の取りこぼし防止のため開始時刻まで有効）
       if (settings.fiveMinBefore && !sentMap[key5]) {
-        const fiveMinWindowEnd = settings.atStartTime ? startMs : (startMs + 2 * 60 * 1000);
+        const fiveMinWindowEnd = settings.atStartTime ? startMs : (startMs + 5 * 60 * 1000);
         if (nowMs >= fiveMinBeforeMs && nowMs < fiveMinWindowEnd) {
           sentMap[key5] = nowMs;
           updatedSentMap = true;
@@ -5581,13 +5187,12 @@
           const body = `${item.startTime}〜${item.endTime || ''} の予定が始まります${scopeSuffix}`;
           pendingDispatches.push({ title, body, tag: key5 });
         } else if (nowMs >= fiveMinWindowEnd) {
-          // すでに開始時刻を過ぎた古い5分前通知はスキップ記録
           sentMap[key5] = nowMs;
           updatedSentMap = true;
         }
       }
 
-      // 2. 開始時刻通知（開始時刻〜終了時刻のあいだにタスクごとに確実に1回送信）
+      // 2. 開始時刻通知（タスク終了時刻までのあいだにタスクごとに確実に1回送信）
       if (settings.atStartTime && !sentMap[keyStart]) {
         if (nowMs >= startMs && nowMs < endMs) {
           sentMap[keyStart] = nowMs;
@@ -5601,13 +5206,14 @@
 
     if (updatedSentMap) {
       saveNotifiedKeysMap(sentMap);
+      syncNotificationPlanToServiceWorker();
     }
 
-    // 複数タスクが同時刻にある場合も、タスクごとに確実に個別配信されるよう少しずつずらして送信
+    // 複数タスクが連続・同時刻にある場合でもタスクごとに個別のOS通知として確実に配信
     pendingDispatches.forEach((nItem, idx) => {
       setTimeout(() => {
         dispatchTaskNotification(nItem.title, nItem.body, nItem.tag);
-      }, idx * 250);
+      }, idx * 350);
     });
   }
 
@@ -5624,17 +5230,17 @@
     const now = new Date();
     const nowMs = now.getTime();
     const todayStr = toDateString(now);
-    const items = getTodayNotifiableItems(todayStr);
+    const items = getNotifiableItemsForDate(todayStr);
     const sentMap = getNotifiedKeysMap();
 
     let earliestTriggerMs = null;
 
-    items.forEach(item => {
+    items.forEach((item, idx) => {
       if (!item.startTime) return;
       const startMin = timeToMinutes(item.startTime);
       const startMs = buildDateAtTimeMinutes(todayStr, startMin);
       const fiveMinBeforeMs = startMs - 5 * 60 * 1000;
-      const uid = item._uniqueNotifyId;
+      const uid = `${item._uniqueNotifyId}_idx${idx}`;
 
       if (settings.fiveMinBefore) {
         const key5 = `${todayStr}_${uid}_${item.startTime}_5min`;
@@ -5656,19 +5262,14 @@
     });
 
     if (earliestTriggerMs !== null) {
-      let delay = Math.max(300, Math.min(earliestTriggerMs - nowMs + 150, 2147483647));
-      // スケジュール生成直後15秒の保護期間内にタイマーが発火する場合は保護期間明けまで待機
-      if (lastScheduleGeneratedAt > 0) {
-        const remainingCooldown = (lastScheduleGeneratedAt + 15 * 1000) - nowMs;
-        if (remainingCooldown > delay) {
-          delay = remainingCooldown + 200;
-        }
-      }
+      const delay = Math.max(250, Math.min(earliestTriggerMs - nowMs + 100, 2147483647));
       nextNotificationTimeoutId = setTimeout(() => {
         checkTaskNotifications();
         scheduleNextNotificationTimer();
       }, delay);
     }
+
+    syncNotificationPlanToServiceWorker();
   }
 
   function initNotificationScheduler() {
@@ -5679,24 +5280,30 @@
     if (notificationPollingIntervalId) {
       clearInterval(notificationPollingIntervalId);
     }
+    // 2秒間隔で軽量チェックし、バックグラウンドからの復帰直後や時刻跨ぎを即座に検知
     notificationPollingIntervalId = setInterval(() => {
       checkTaskNotifications();
       scheduleNextNotificationTimer();
-    }, 5000);
+    }, 2000);
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        renderNotificationSettingsUI();
-        checkTaskNotifications();
-        scheduleNextNotificationTimer();
-      }
-    });
-
-    window.addEventListener('focus', () => {
+    const onWakeCheck = () => {
       renderNotificationSettingsUI();
       checkTaskNotifications();
       scheduleNextNotificationTimer();
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        onWakeCheck();
+      } else {
+        // バックグラウンド移行直前に最新の通知予定をService Workerへ確実に同期
+        syncNotificationPlanToServiceWorker();
+      }
     });
+
+    window.addEventListener('focus', onWakeCheck);
+    window.addEventListener('pageshow', onWakeCheck);
+    window.addEventListener('online', onWakeCheck);
   }
 
   async function sendTestNotification() {
@@ -5706,7 +5313,7 @@
     }
     await dispatchTaskNotification(
       '🔔 テスト通知（yours）',
-      'タスク開始5分前と開始時刻にこのようなリマインダーが届きます！',
+      'タスク開始5分前と開始時刻にタスクごとのリマインダーが届きます！',
       `test_notify_${Date.now()}`
     );
   }
@@ -5741,10 +5348,30 @@
   </script>
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('/sw.js').catch((err) => {
+      window.addEventListener('load', async () => {
+        try {
+          const reg = await navigator.serviceWorker.register('/sw.js');
+          // Periodic Background Sync 対応ブラウザではバックグラウンド定期チェックも登録
+          if ('periodicSync' in reg) {
+            try {
+              const status = await navigator.permissions.query({ name: 'periodic-background-sync' });
+              if (status.state === 'granted') {
+                await reg.periodicSync.register('yours-task-reminder-check', {
+                  minInterval: 5 * 60 * 1000
+                });
+              }
+            } catch (e) {}
+          }
+          // SW側で通知が発火した際の送信済みキーをローカルにも同期
+          navigator.serviceWorker.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SW_NOTIFICATION_SENT' && event.data.key) {
+              markNotificationKeySent(event.data.key);
+            }
+          });
+          syncNotificationPlanToServiceWorker();
+        } catch (err) {
           console.error('ServiceWorker registration failed:', err);
-        });
+        }
       });
     }
   </script>
